@@ -39,29 +39,17 @@ class AppCard extends StatelessWidget {
     final colors = context.colors;
     final background = color ?? (tinted ? colors.tint : colors.surface);
 
+    final outline = AppSurfaceStyle.contentOutline(context);
+    final corners = BorderRadius.circular(radius);
     Widget content = Container(
       width: width,
       height: height,
       alignment: alignment,
       padding: padding,
-      foregroundDecoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(radius),
-        border: AppSurfaceStyle.outline(context),
-      ),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(radius),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color.alphaBlend(
-              colors.white.withValues(alpha: colors.isDark ? .025 : .24),
-              background,
-            ),
-            background,
-          ],
-        ),
+        borderRadius: corners,
+        border: outline,
       ),
       child: child,
     );

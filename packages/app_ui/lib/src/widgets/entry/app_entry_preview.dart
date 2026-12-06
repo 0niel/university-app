@@ -1,5 +1,6 @@
 import 'package:app_ui/src/colors/colors.dart';
 import 'package:app_ui/src/spacing/app_spacing.dart';
+import 'package:app_ui/src/theme/app_surface_style.dart';
 import 'package:flutter/material.dart';
 
 class AppEntryPreview extends StatelessWidget {
@@ -29,16 +30,7 @@ class AppEntryPreview extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: colors.canvas,
                     borderRadius: BorderRadius.circular(AppRadius.hero),
-                    border: Border.all(
-                      color: colors.ink.withValues(alpha: .12),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: colors.scrim.withValues(alpha: .12),
-                        blurRadius: 32,
-                        offset: const Offset(0, 12),
-                      ),
-                    ],
+                    border: AppSurfaceStyle.contentOutline(context),
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: MediaQuery(

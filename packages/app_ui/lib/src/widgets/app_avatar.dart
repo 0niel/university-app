@@ -100,8 +100,11 @@ class AppAvatar extends StatelessWidget {
             width: size,
             height: size,
             fit: BoxFit.cover,
-            loadingBuilder: (context, child, progress) =>
-                progress == null ? child : placeholder,
+            cacheWidth: (size * MediaQuery.devicePixelRatioOf(context))
+                .ceil()
+                .clamp(1, 0x7fffffff),
+            frameBuilder: (context, child, frame, wasSynchronouslyLoaded) =>
+                frame == null ? placeholder : child,
             errorBuilder: (context, error, stackTrace) => placeholder,
           ),
         ),

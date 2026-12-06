@@ -66,6 +66,7 @@ void main() {
                   width: 320,
                   child: inner
                       ? AppInnerHeader(
+                          controlTone: AppControlSurfaceTone.glass,
                           title: 'Title',
                           trailingLabel: 'Label',
                           onBack: () => taps[1]++,
@@ -73,6 +74,7 @@ void main() {
                           actions: actions,
                         )
                       : AppScreenHeader(
+                          controlTone: AppControlSurfaceTone.glass,
                           title: 'Title',
                           trailing: nestedGlass('trailing'),
                           actions: actions,
@@ -84,16 +86,24 @@ void main() {
           );
           await tester.pumpAndSettle();
 
-          final first = lensIn(find.byType(AppHeaderCircleButton).first);
-          final second = inner
-              ? find.byType(AppGlassRenderer).first
-              : lensIn(find.byType(AppHeaderCircleButton).last);
+          final firstTargetWidget = find.byWidgetPredicate(
+            (w) =>
+                w is AppHeaderCircleButton &&
+                w.action.semanticsLabel == 'First',
+          );
+          final secondTargetWidget = find.byWidgetPredicate(
+            (w) =>
+                w is AppHeaderCircleButton &&
+                w.action.semanticsLabel == 'Second',
+          );
+          final first = lensIn(firstTargetWidget);
+          final second = lensIn(secondTargetWidget);
           final sharedId = backdrop(tester, second);
           expect(sharedId, isNotNull);
           expect(backdrop(tester, first), isNull);
           expect(
             find.descendant(
-              of: find.byType(AppHeaderCircleButton).first,
+              of: firstTargetWidget,
               matching: find.byType(AppGlassRenderer),
             ),
             findsOneWidget,
@@ -120,20 +130,14 @@ void main() {
           for (final lens in [first, second]) {
             final style = tester.widget<AppGlassRenderer>(lens).style;
             expect(style.liteGlass, isFalse);
-            expect(style.blur, 6);
+            expect(style.blur, 0);
             expect(style.refractionIndex, 1.019);
             expect(style.refractionWidth, 12);
             expect(style.specular, AppGlassStyle.floatingRim);
             expect(style.glow, AppGlassStyle.glow);
           }
-          final firstTarget = tester.getRect(
-            find.byType(AppHeaderCircleButton).first,
-          );
-          final secondTarget = tester.getRect(
-            inner
-                ? find.bySemanticsLabel('Second')
-                : find.byType(AppHeaderCircleButton).last,
-          );
+          final firstTarget = tester.getRect(firstTargetWidget);
+          final secondTarget = tester.getRect(secondTargetWidget);
           expect(firstTarget.overlaps(secondTarget), isFalse);
           await tester.tapAt(firstTarget.center);
           await tester.tapAt(secondTarget.center);

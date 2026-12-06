@@ -23,7 +23,9 @@ void main() {
       expect(pinned.liteGlass, isTrue);
       expect(pinned.refractionIndex, 1);
       expect(pinned.refractionWidth, 0);
-      expect(pinned.blur, inExclusiveRange(0, navigation.blur));
+      expect(pinned.blur, greaterThan(0));
+      expect(navigation.blur, 0);
+      expect(control.blur, 0);
       expect(pinned.color.a, greaterThanOrEqualTo(.9));
       expect(pinned.specular!.thickness, 0);
       expect(pinned.specular!.intensity, 0);
@@ -37,7 +39,7 @@ void main() {
       expect(navigation.refractionIndex, lessThan(control.refractionIndex));
       expect(navigation.refractionIndex, greaterThan(overlay.refractionIndex));
       expect(overlay.refractionIndex, greaterThan(1));
-      expect(navigation.color.a, inExclusiveRange(.75, .9));
+      expect(navigation.color.a, inExclusiveRange(.94, .97));
       expect(overlay.color.a, greaterThanOrEqualTo(.9));
       expect(overlay.color.a, greaterThan(navigation.color.a));
       expect(navigation.color.a, greaterThan(control.color.a));
@@ -158,7 +160,7 @@ void main() {
           lens.style.refractionWidth,
           dark ? inExclusiveRange(0, 8) : inInclusiveRange(8, 16),
         );
-        expect(lens.style.color.a, inExclusiveRange(.5, .85));
+        expect(lens.style.color.a, inInclusiveRange(.92, .94));
         if (dark) {
           expect(
             lens.style.specular!.intensity,
@@ -207,6 +209,115 @@ void main() {
     });
   }
 
+  for (final dark in [false, true]) {
+    for (final highContrast in [false, true]) {
+      testWidgets(
+        'scrolling glass stays legible without filters, $dark/$highContrast',
+        (
+          tester,
+        ) async {
+          final colors = dark ? AppColors.dark : AppColors.light;
+          final controller = TextEditingController(text: '101');
+          addTearDown(controller.dispose);
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: dark ? AppTheme.darkTheme : AppTheme.lightTheme,
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(context)
+                    .copyWith(highContrast: highContrast),
+                child: child!,
+              ),
+              home: ListView(
+                children: [
+                  const Center(
+                    child: RepaintBoundary(
+                      key: Key('capture'),
+                      child: SizedBox(
+                        width: 200,
+                        height: 48,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(
+                                  child: ColoredBox(color: Colors.black),
+                                ),
+                                Expanded(
+                                  child: ColoredBox(color: Colors.white),
+                                ),
+                              ],
+                            ),
+                            AppGlassBatch.controls(
+                              child: AppGlassSurface(
+                                role: AppGlassRole.control,
+                                child: SizedBox.expand(),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Material(
+                    child: AppSearchField(
+                      controller: controller,
+                      tone: AppSearchFieldTone.glass,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(find.byType(AppGlassRenderer), findsNothing);
+          expect(find.byType(renderer.LiquidGlassLayer), findsNothing);
+          expect(tester.layers.whereType<BackdropFilterLayer>(), isEmpty);
+          final capture = tester.renderObject<RenderRepaintBoundary>(
+            find.byKey(const Key('capture')),
+          );
+          final pixels = (await tester.runAsync(() async {
+            final image = await capture.toImage();
+            try {
+              final bytes = (await image.toByteData())!;
+              Color sample(int x, [int y = 24]) {
+                final offset = (y * image.width + x) * 4;
+                return Color.fromARGB(
+                  255,
+                  bytes.getUint8(offset),
+                  bytes.getUint8(offset + 1),
+                  bytes.getUint8(offset + 2),
+                );
+              }
+
+              return [sample(40), sample(160), sample(40, 0)];
+            } finally {
+              image.dispose();
+            }
+          }))!;
+          double contrast(Color a, Color b) {
+            final luminances = [a.computeLuminance(), b.computeLuminance()]
+              ..sort();
+            return (luminances.last + .05) / (luminances.first + .05);
+          }
+
+          if (highContrast) {
+            expect(contrast(pixels[0], pixels[2]), greaterThan(3));
+          } else {
+            expect(pixels[1].r - pixels[0].r, inInclusiveRange(.04, .085));
+          }
+          for (final pixel in pixels.take(2)) {
+            expect(contrast(pixel, colors.ink), greaterThan(4.5));
+          }
+          await tester.enterText(find.byType(EditableText), '102');
+          expect(controller.text, '102');
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+  }
+
   testWidgets('high contrast keeps an opaque readable glass fallback', (
     tester,
   ) async {
@@ -236,7 +347,7 @@ void main() {
       expect(lens.specular, AppGlassStyle.rim);
       expect(lens.glow!.thickness, 0);
     }
-    expect(lenses.single.blur, 8);
+    expect(lenses.single.blur, 0);
     expect(
       find.descendant(
         of: find.byType(AppGlassSurface),

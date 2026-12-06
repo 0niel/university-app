@@ -1,14 +1,18 @@
 part of 'mini_apps_catalog.dart';
 
 class _CatalogFeedback extends StatelessWidget {
-  const _CatalogFeedback({required this.state, required this.onRetry});
+  const _CatalogFeedback({
+    required this.state,
+    required this.hasContent,
+    required this.onRetry,
+  });
 
   final MiniAppsCatalogState state;
+  final bool hasContent;
   final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
-    final hasContent = state.hasVisibleContent;
     final colors = context.colors;
     final reduceMotion =
         MediaQuery.disableAnimationsOf(context) ||

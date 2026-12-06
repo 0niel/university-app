@@ -25,19 +25,12 @@ class PageActionBar extends StatelessWidget {
       padding: EdgeInsets.only(top: topInset(context)),
       child: Row(
         children: [
-          AppBackButton(onPressed: onBack),
+          AppHeaderCircleButton.back(
+            onTap: onBack ?? () => Navigator.of(context).maybePop(),
+          ),
           if (title != null) ...[
             const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppText.displaySmall.copyWith(
-                  color: context.colors.ink,
-                ),
-              ),
-            ),
+            Expanded(child: AppHeaderTitle(title)),
           ] else
             const Spacer(),
           for (var i = 0; i < actions.length; i++) ...[

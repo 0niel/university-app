@@ -49,7 +49,8 @@ class AppBalancedText extends StatelessWidget {
             constraints.maxWidth,
           );
           var upper = constraints.maxWidth;
-          for (var i = 0; i < 12; i++) {
+          final pixel = 1 / MediaQuery.devicePixelRatioOf(context);
+          for (var i = 0; i < 12 && upper - lower > pixel; i++) {
             final middle = (lower + upper) / 2;
             painter.layout(maxWidth: middle);
             if (painter.computeLineMetrics().length > lines) {

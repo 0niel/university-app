@@ -17,11 +17,8 @@ class LostFoundThumbnail extends StatelessWidget {
     return CachedNetworkImage(
       imageUrl: image,
       fit: BoxFit.cover,
-      fadeInDuration:
-          (MediaQuery.disableAnimationsOf(context) ||
-              MediaQuery.accessibleNavigationOf(context))
-          ? Duration.zero
-          : const Duration(milliseconds: 180),
+      memCacheWidth: (56 * MediaQuery.devicePixelRatioOf(context)).ceil(),
+      fadeInDuration: Duration.zero,
       fadeOutDuration: Duration.zero,
       placeholder: (_, _) => placeholder,
       errorWidget: (_, _, _) => placeholder,

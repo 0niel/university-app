@@ -81,112 +81,72 @@ class CommunityDetailPage extends StatelessWidget {
           PageActionBar(
             onBack: () => Navigator.of(context).maybePop(),
             actions: [
-              AppIconButton(
-                icon: const AppLineIconWidget(AppLineIcon.share),
-                tooltip: l10n.share,
-                tone: .surface,
-                shape: .circle,
-                onPressed: () => unawaited(_share(context)),
+              AppHeaderCircleButton(
+                action: AppHeaderAction(
+                  icon: AppLineIcon.share,
+                  semanticsLabel: l10n.share,
+                  onTap: () => unawaited(_share(context)),
+                ),
               ),
             ],
           ),
           const SizedBox(height: AppSpacing.screen),
-          SizedBox(
-            height: 148,
-            child: Stack(
-              children: [
-                Container(
-                  height: 120,
-                  decoration: BoxDecoration(
-                    color: colors.tintOf(tone),
-                    borderRadius: BorderRadius.circular(AppRadius.hero),
-                  ),
-                ),
-                Positioned(
-                  left: 18,
-                  bottom: 0,
-                  child: Container(
-                    padding: const EdgeInsets.all(AppSpacing.xs),
-                    decoration: BoxDecoration(
-                      color: colors.canvas,
-                      borderRadius: BorderRadius.circular(AppRadius.card),
-                    ),
-                    child: CommunityTile(
-                      name: entry.title,
-                      logoUrl: entry.logoUrl,
-                      size: 64,
-                      radius: AppRadius.lg,
-                      background: colors.surface,
-                      foreground: tone,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.gap),
           LayoutBuilder(
             builder: (context, constraints) {
               final stacked =
-                  constraints.maxWidth < 320 ||
+                  constraints.maxWidth < 300 ||
                   MediaQuery.textScalerOf(context).scale(1) > 1.4;
-              final title = Column(
+              final avatar = CommunityTile(
+                name: entry.title,
+                logoUrl: entry.logoUrl,
+                size: 72,
+                radius: AppRadius.card,
+                background: colors.tintOf(tone),
+                foreground: tone,
+              );
+              final identity = Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     entry.title,
-                    style: AppText.displaySmall.copyWith(
-                      color: colors.ink,
-                      height: 1.1,
-                    ),
+                    style: AppText.sectionLarge.copyWith(color: colors.ink),
                   ),
-                  const SizedBox(height: AppSpacing.xsm),
+                  const SizedBox(height: AppSpacing.xs),
                   Text(
-                    communityMeta(
-                      l10n,
-                      entry,
-                      categoryTitle: categoryTitle,
-                    ),
-                    style: AppText.sans(13, FontWeight.w500).copyWith(
-                      color: colors.muted,
-                    ),
+                    communityMeta(l10n, entry, categoryTitle: categoryTitle),
+                    style: AppText.subtext.copyWith(color: colors.muted),
                   ),
                 ],
               );
-              final button = CommunityJoinButton(
-                label: selected ? l10n.communitiesSaved : l10n.communitiesSave,
-                joined: selected,
-                expanded: stacked,
-                onTap: () => saved.toggle(entry.id),
-              );
               return stacked
                   ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        title,
-                        const SizedBox(height: AppSpacing.md),
-                        button,
-                      ],
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: AppSpacing.md,
+                      children: [avatar, identity],
                     )
                   : Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: AppSpacing.lg,
                       children: [
-                        Expanded(child: title),
-                        const SizedBox(width: AppSpacing.md),
-                        button,
+                        avatar,
+                        Expanded(child: identity),
                       ],
                     );
             },
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          CommunityJoinButton(
+            label: selected ? l10n.communitiesSaved : l10n.communitiesSave,
+            joined: selected,
+            onTap: () => saved.toggle(entry.id),
           ),
           if (entry.description.trim().isNotEmpty) ...[
             const SizedBox(height: AppSpacing.sectionGap),
             Text(
               entry.description,
-              style: AppText.sans(
-                14.5,
-                FontWeight.w400,
-                height: 1.5,
-              ).copyWith(color: colors.muted),
+              style: AppText.bodyRegular.copyWith(
+                color: colors.ink,
+                height: 1.45,
+              ),
             ),
           ],
           const SizedBox(height: AppSpacing.fieldGap),
@@ -230,56 +190,41 @@ class _CommunityStats extends StatelessWidget {
         final stacked =
             constraints.maxWidth < 300 ||
             MediaQuery.textScalerOf(context).scale(1) > 1.4;
-        final cards = [
+        final stats = [
           for (final (value, label) in entries)
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.sectionGap),
-              decoration: BoxDecoration(
-                color: colors.surface,
-                borderRadius: BorderRadius.circular(AppRadius.lg),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    value,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.sans(20, FontWeight.w800).copyWith(
-                      color: colors.ink,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xxs),
-                  Text(
-                    label,
-                    style: AppText.sans(12, FontWeight.w500).copyWith(
-                      color: colors.muted,
-                    ),
-                  ),
-                ],
-              ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  value,
+                  style: AppText.headlineStrong.copyWith(color: colors.ink),
+                ),
+                const SizedBox(height: AppSpacing.xxs),
+                Text(
+                  label,
+                  style: AppText.caption.copyWith(color: colors.muted),
+                ),
+              ],
             ),
         ];
-        if (stacked) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (index, card) in cards.indexed) ...[
-                if (index > 0) const SizedBox(height: AppSpacing.sm),
-                card,
-              ],
-            ],
-          );
-        }
-        return IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (index, card) in cards.indexed) ...[
-                if (index > 0) const SizedBox(width: AppSpacing.sm),
-                Expanded(child: card),
-              ],
-            ],
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: BorderRadius.circular(AppRadius.card),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: stacked
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: AppSpacing.md,
+                    children: stats,
+                  )
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: AppSpacing.sm,
+                    children: [for (final stat in stats) Expanded(child: stat)],
+                  ),
           ),
         );
       },

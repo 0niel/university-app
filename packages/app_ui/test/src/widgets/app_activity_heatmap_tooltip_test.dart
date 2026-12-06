@@ -137,6 +137,74 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('visibility changes retain cells and suppress hidden input', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final visible = ValueNotifier(true);
+    addTearDown(visible.dispose);
+    var messageBuilds = 0;
+    await tester.pumpWidget(
+      wrap(
+        ValueListenableBuilder(
+          valueListenable: visible,
+          builder: (_, value, child) =>
+              TooltipVisibility(visible: value, child: child!),
+          child: AppActivityHeatmap(
+            days: days,
+            today: last,
+            weekdayLabels: const ['Monday'],
+            tooltipBuilder: (day, count) {
+              messageBuilds++;
+              return message(day, count);
+            },
+          ),
+        ),
+      ),
+    );
+    final initialBuilds = messageBuilds;
+    final target = find.descendant(
+      of: cell(last),
+      matching: find.byType(GestureDetector),
+    );
+    final initialTarget = tester.element(target);
+    final point = tester.getCenter(target);
+    final hint = message(last, 125);
+    visible.value = false;
+    await tester.pump();
+    expect(messageBuilds, initialBuilds);
+    expect(tester.element(target), same(initialTarget));
+    expect(find.bySemanticsLabel('Monday'), findsOneWidget);
+    expect(
+      find.semantics.byPredicate(
+        (node) => node.getSemanticsData().tooltip == hint,
+      ),
+      findsNothing,
+    );
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    await mouse.moveTo(point);
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.longPressAt(point);
+    await tester.pumpAndSettle();
+    expect(find.byType(Tooltip), findsNothing);
+    await mouse.moveTo(Offset.zero);
+    await mouse.removePointer();
+    visible.value = true;
+    await tester.pump();
+    expect(messageBuilds, initialBuilds);
+    expect(tester.getSemantics(cell(last)).getSemanticsData().tooltip, hint);
+    await tester.longPress(cell(last));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text(hint), findsOneWidget);
+    visible.value = false;
+    await tester.pumpAndSettle();
+    expect(find.text(hint), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+      semantics.dispose();
+  });
+
   testWidgets(
     'disposing a shown tooltip removes routes and delayed callbacks',
     (

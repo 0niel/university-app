@@ -99,12 +99,13 @@ void main() {
             expect(decoration.boxShadow, isNull);
             expect(decoration.gradient, isNull);
             expect(decoration.backgroundBlendMode, isNull);
-            final border = decoration.border! as Border;
-            expect(
-              border.top.color,
-              highContrast ? colors.ink.withValues(alpha: .24) : colors.line,
-            );
-            expect(border.top.width, highContrast ? 1 : .75);
+            if (highContrast) {
+              final border = decoration.border! as Border;
+              expect(border.top.color, colors.ink.withValues(alpha: .24));
+              expect(border.top.width, 1);
+            } else {
+              expect(decoration.border, isNull);
+            }
           }
         }
       }

@@ -9,6 +9,28 @@ import 'package:rtu_mirea_app/mini_apps/widgets/mini_app_card.dart';
 import '../../helpers/pump_app.dart';
 
 void main() {
+  testWidgets('owned card uses the published app icon', (tester) async {
+    const url = 'https://example.test/mini-app.png';
+    await tester.pumpApp(
+      Scaffold(
+        body: MiniAppCard(
+          app: const MiniApp(
+            id: 'owned',
+            slug: 'owned',
+            name: 'Моё приложение',
+            iconUrl: url,
+          ),
+          onTap: () {},
+          showStatus: true,
+        ),
+      ),
+    );
+    expect(
+      tester.widget<MiniAppIconTile>(find.byType(MiniAppIconTile)).iconUrl,
+      url,
+    );
+  });
+
   testWidgets('hidden app dims foreground without isolating its glass', (
     tester,
   ) async {

@@ -4576,6 +4576,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get miniAppsTitle => 'Мини-аппы';
 
   @override
+  String get miniAppsCategories => 'Категории';
+
+  @override
+  String get miniAppsFeaturedPick => 'В подборке';
+
+  @override
   String miniAppsSearchResultsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -4642,7 +4648,7 @@ class AppLocalizationsRu extends AppLocalizations {
       other: '$count запусков',
       few: '$count запуска',
       one: '$count запуск',
-      zero: 'нет запусков',
+      zero: '0 запусков',
     );
     return '$_temp0';
   }
@@ -6864,7 +6870,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get miniAppsSortTop => 'Топ';
 
   @override
-  String get miniAppsRecents => 'Недавно открывали';
+  String get miniAppsRecents => 'Недавние';
 
   @override
   String get miniAppsFeature => 'В подборку';

@@ -151,7 +151,7 @@ void main() {
       expect(find.text('Учебник физики'), findsOneWidget);
     });
 
-    testWidgets('the page header keeps a 44px circular back action', (
+    testWidgets('the page header has a 48dp back target', (
       tester,
     ) async {
       when(() => cubit.load()).thenAnswer((_) async => true);
@@ -161,10 +161,7 @@ void main() {
       expect(button, findsOneWidget);
       expect(
         tester.getSize(button),
-        const Size(
-          AppControlSize.touchTarget,
-          AppControlSize.touchTarget,
-        ),
+        const Size(48, 48),
       );
 
       expect(find.text('Маркет'), findsOneWidget);

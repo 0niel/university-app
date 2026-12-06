@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:app_ui/src/animations/ninja_motion.dart';
 import 'package:flutter/widgets.dart';
 
@@ -67,7 +65,7 @@ class _AppRevealState extends State<AppReveal>
       1,
       curve: NinjaMotion.enter,
     );
-    unawaited(_controller.forward(from: 0));
+    _controller.forward(from: 0);
   }
 
   @override
@@ -84,7 +82,7 @@ class _AppRevealState extends State<AppReveal>
       final remaining = 1 - _curve.transform(_controller.value);
       return Transform.translate(
         offset: Offset(0, remaining * 8),
-        child: Transform.scale(scale: 1 - remaining * .01, child: child),
+        child: child,
       );
     },
   );

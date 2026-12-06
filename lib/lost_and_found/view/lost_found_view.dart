@@ -124,11 +124,10 @@ class _LostFoundViewState extends State<LostFoundView> {
                     AppSpacing.screen,
                     ninjaBottomInset(context) + AppSpacing.lg,
                   ),
-                  sliver: SliverToBoxAdapter(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        AppSegmentedControl<LostFoundTab>(
+                  sliver: SliverMainAxisGroup(
+                    slivers: [
+                      SliverToBoxAdapter(
+                        child: AppSegmentedControl<LostFoundTab>(
                           value: _tab,
                           isOnCanvas: true,
                           onChanged: (value) => setState(() => _tab = value),
@@ -147,18 +146,21 @@ class _LostFoundViewState extends State<LostFoundView> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: AppSpacing.sectionGap),
-                        LostFoundBody(
+                      ),
+                      SliverPadding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.sectionGap,
+                        ),
+                        sliver: LostFoundBody(
                           state: state,
                           tab: _tab,
                           onItemTap: (item) => unawaited(_openItem(item)),
                           onContact: (item) => unawaited(_contact(item)),
                           onRetry: () => unawaited(cubit.load()),
                         ),
-                        const SizedBox(height: AppSpacing.sectionGap),
-                        const LostFoundSecurityCard(),
-                      ],
-                    ),
+                      ),
+                      const SliverToBoxAdapter(child: LostFoundSecurityCard()),
+                    ],
                   ),
                 ),
               ],

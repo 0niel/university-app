@@ -3,6 +3,7 @@ import 'package:app_ui/src/glass/app_glass_surface.dart';
 import 'package:app_ui/src/ninja/surfaces/ninja_skeleton.dart';
 import 'package:app_ui/src/spacing/app_spacing.dart';
 import 'package:app_ui/src/typography/typography.dart';
+import 'package:app_ui/src/widgets/app_line_icon.dart';
 import 'package:app_ui/src/widgets/app_pressable.dart';
 import 'package:flutter/widgets.dart';
 
@@ -71,44 +72,17 @@ class AppServiceTile extends StatelessWidget {
     final colors = context.colors;
     final compact = _style != _ServiceTileStyle.regular;
     final loading = _style == _ServiceTileStyle.skeleton;
-    final radius = compact ? AppRadius.lg : size * .3;
     final labelText = label;
-    final iconContent = Center(
-      child: icon == null
-          ? Text(
-              emoji ?? '',
-              style: AppText.sans(size * .46, FontWeight.w500, height: 1),
-            )
-          : IconTheme(
-              data: IconThemeData(
-                color: solid ? colors.onAccent : color,
-                size: AppIconSize.lg,
-              ),
-              child: SizedBox.square(
-                dimension: AppIconSize.lg,
-                child: FittedBox(child: icon),
-              ),
-            ),
-    );
-    final tile = SizedBox.square(
-      dimension: size,
-      child: loading
-          ? NinjaSkeleton(height: size, width: size, radius: radius)
-          : solid
-          ? DecoratedBox(
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: BorderRadius.circular(radius),
-              ),
-              child: iconContent,
-            )
-          : AppGlassSurface(
-              borderRadius: radius,
-              tint: color,
-              tone: AppGlassTone.subtle,
-              child: iconContent,
-            ),
-    );
+    final tile = loading
+        ? NinjaSkeleton(height: size, width: size, radius: AppRadius.lg)
+        : _ServiceIcon(
+            size: size,
+            color: color,
+            icon: icon,
+            emoji: emoji,
+            solid: solid,
+            compact: compact,
+          );
     final content = Padding(
       padding: compact
           ? const EdgeInsets.symmetric(horizontal: 2, vertical: 8)
@@ -161,6 +135,181 @@ class AppServiceTile extends StatelessWidget {
         ),
         child: Align(widthFactor: 1, heightFactor: 1, child: content),
       ),
+    );
+  }
+}
+
+class AppServiceShortcut extends StatelessWidget {
+  const AppServiceShortcut({
+    required this.title,
+    required this.icon,
+    required this.color,
+    required this.semanticsLabel,
+    required this.onTap,
+    super.key,
+    this.description,
+    this.compact = false,
+    this.favorite,
+  });
+
+  final String title;
+  final AppLineIcon icon;
+  final Color color;
+  final String semanticsLabel;
+  final VoidCallback? onTap;
+  final String? description;
+  final bool compact;
+  final bool? favorite;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final largeText = MediaQuery.textScalerOf(context).scale(16) >= 24;
+    final lines = largeText ? null : 2;
+    final overflow = largeText ? TextOverflow.visible : TextOverflow.ellipsis;
+    final detail = description;
+    final serviceIcon = _ServiceIcon(
+      size: detail == null || compact ? 36 : 40,
+      color: color,
+      icon: AppLineIconWidget(icon),
+      compact: true,
+    );
+    return AppPressable(
+      semanticsLabel: semanticsLabel,
+      semanticsToggled: favorite,
+      semanticsButton: true,
+      enabled: onTap != null,
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: detail != null && !compact
+              ? 60
+              : compact
+              ? AppControlSize.touchTarget
+              : 48,
+        ),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            vertical: detail != null && !compact
+                ? AppSpacing.sm
+                : AppSpacing.xs,
+          ),
+          child: Row(
+            spacing: AppSpacing.sm,
+            children: [
+              if (favorite case final selected?)
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    serviceIcon,
+                    PositionedDirectional(
+                      bottom: -3,
+                      end: -3,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: colors.canvas,
+                          shape: BoxShape.circle,
+                        ),
+                        child: AppLineIconWidget(
+                          selected ? AppLineIcon.check : AppLineIcon.plus,
+                          size: 15,
+                          color: selected ? colors.accent : colors.muted,
+                        ),
+                      ),
+                    ),
+                  ],
+                )
+              else
+                serviceIcon,
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: AppSpacing.xxs,
+                  children: [
+                    Text(
+                      title,
+                      style: AppText.heading.copyWith(color: colors.ink),
+                      maxLines: lines,
+                      overflow: overflow,
+                    ),
+                    if (detail != null)
+                      Text(
+                        detail,
+                        style: (compact ? AppText.subtext : AppText.bodyRegular)
+                            .copyWith(
+                              color: colors.muted,
+                            ),
+                        maxLines: lines,
+                        overflow: overflow,
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ServiceIcon extends StatelessWidget {
+  const _ServiceIcon({
+    required this.size,
+    required this.color,
+    required this.compact,
+    this.icon,
+    this.emoji,
+    this.solid = false,
+  });
+
+  final double size;
+  final Color color;
+  final bool compact;
+  final Widget? icon;
+  final String? emoji;
+  final bool solid;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final radius = compact ? size * AppRadius.lg / 48 : size * .3;
+    final glyphSize = compact ? size / 2 : AppIconSize.lg;
+    final glyph = Center(
+      child: icon == null
+          ? Text(
+              emoji ?? '',
+              style: AppText.sans(size * .46, FontWeight.w500, height: 1),
+            )
+          : IconTheme(
+              data: IconThemeData(
+                color: solid ? colors.onAccent : color,
+                size: glyphSize,
+              ),
+              child: SizedBox.square(
+                dimension: glyphSize,
+                child: FittedBox(child: icon),
+              ),
+            ),
+    );
+    return SizedBox.square(
+      dimension: size,
+      child: solid
+          ? DecoratedBox(
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(radius),
+              ),
+              child: glyph,
+            )
+          : AppGlassSurface(
+              borderRadius: radius,
+              tint: color,
+              color: compact ? colors.tintOf(color) : null,
+              tone: AppGlassTone.subtle,
+              child: glyph,
+            ),
     );
   }
 }

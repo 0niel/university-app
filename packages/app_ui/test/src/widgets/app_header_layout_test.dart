@@ -1,6 +1,7 @@
 import 'package:app_ui/app_ui.dart';
 import 'package:app_ui/src/widgets/app_control_surface.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../kit_harness.dart';
@@ -19,7 +20,114 @@ void main() {
     matching: find.byType(AppControlSurface),
   );
 
-  testWidgets('42px header layout retains a real 44px target in its padding', (
+  for (final inner in [false, true]) {
+    testWidgets('long header title stays readable at 200% (inner=$inner)', (
+      tester,
+    ) async {
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = const Size(320, 1200);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      const title = 'Управление расписанием занятий';
+      var presses = 0;
+      final actions = [
+        AppHeaderAction(
+          icon: AppLineIcon.search,
+          semanticsLabel: 'Поиск',
+          onTap: () => presses++,
+        ),
+        AppHeaderAction(
+          icon: AppLineIcon.tune,
+          semanticsLabel: 'Фильтры',
+          onTap: () => presses++,
+        ),
+      ];
+      await tester.pumpWidget(
+        host(
+          inner
+              ? AppInnerHeader(title: title, onBack: () {}, actions: actions)
+              : AppScreenHeader(
+                  title: title,
+                  leading: AppHeaderCircleButton.back(onTap: () {}),
+                  actions: actions,
+                ),
+          scale: 2,
+        ),
+      );
+
+      final titleFinder = find.text(title);
+      final paragraph = tester.renderObject<RenderParagraph>(titleFinder);
+      final finalLetter = paragraph.getBoxesForSelection(
+        const TextSelection(
+          baseOffset: title.length - 1,
+          extentOffset: title.length,
+        ),
+      );
+      expect(paragraph.didExceedMaxLines, isFalse);
+      expect(finalLetter, isNotEmpty);
+      expect(finalLetter.last.bottom, lessThanOrEqualTo(paragraph.size.height));
+      expect(tester.getSemantics(titleFinder).label, title);
+      for (final label in ['Поиск', 'Фильтры']) {
+        final target = find.byTooltip(label);
+        expect(tester.getSize(target), const Size.square(48));
+        expect(
+          tester.getRect(target).overlaps(tester.getRect(titleFinder)),
+          isFalse,
+        );
+        await tester.tap(target);
+      }
+      expect(presses, 2);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final rtl in [false, true]) {
+    testWidgets('leading back follows direction and media colors rtl=$rtl', (
+      tester,
+    ) async {
+      var taps = 0;
+      await tester.pumpWidget(
+        host(
+          AppScreenHeader(
+            title: 'Title',
+            leading: AppHeaderCircleButton.back(
+              onTap: () => taps++,
+              background: Colors.black87,
+              foreground: Colors.white,
+            ),
+          ),
+          rtl: rtl,
+        ),
+      );
+      final back = find.byTooltip('Back');
+      final glyph = tester.widget<AppLineIconWidget>(
+        find.descendant(
+          of: back,
+          matching: find.byType(AppLineIconWidget),
+        ),
+      );
+      expect(glyph.icon, rtl ? AppLineIcon.chevronR : AppLineIcon.chevronL);
+      expect(glyph.size, 24);
+      expect(glyph.color, Colors.white);
+      expect(tester.widget<AppControlSurface>(circle()).color, Colors.black87);
+      final target = tester.getRect(back);
+      final heading = tester.getRect(find.text('Title'));
+      expect(target.size, const Size.square(48));
+      expect(
+        rtl ? target.left - heading.right : heading.left - target.right,
+        greaterThanOrEqualTo(AppSpacing.md),
+      );
+      expect(
+        tester.getSemantics(find.text('Title')).getSemanticsData().headingLevel,
+        1,
+      );
+      await tester.tap(back);
+      expect(taps, 1);
+    });
+  }
+
+  testWidgets('42px header layout retains a real 48px target in its padding', (
     tester,
   ) async {
     var taps = 0;
@@ -43,11 +151,11 @@ void main() {
     expect(header.height, 98);
     expect(visual.size, const Size.square(42));
     expect(visual.top - header.top, 56);
-    expect(target.size, const Size.square(44));
+    expect(target.size, const Size.square(48));
     expect(header.contains(target.topLeft), isTrue);
     expect(header.contains(target.bottomRight - const Offset(.1, .1)), isTrue);
     final node = tester.getSemantics(find.byType(AppHeaderCircleButton));
-    expect(node.rect.size, const Size.square(44));
+    expect(node.rect.size, const Size.square(48));
     await tester.tapAt(target.topLeft + const Offset(.5, .5));
     expect(taps, 1);
     expect(tester.takeException(), isNull);
@@ -103,8 +211,8 @@ void main() {
             of: find.text('сессия через 12 дн'),
             matching: find.byType(AppPressable),
           );
-          expect(tester.getSize(target).height, greaterThanOrEqualTo(44));
-          expect(tester.getSize(target).width, greaterThanOrEqualTo(44));
+          expect(tester.getSize(target).height, greaterThanOrEqualTo(48));
+          expect(tester.getSize(target).width, greaterThanOrEqualTo(48));
           await tester.tap(target);
           expect(taps, 1);
         },
@@ -135,7 +243,7 @@ void main() {
       final first = tester.getRect(find.byType(AppHeaderCircleButton).first);
       final last = tester.getRect(find.byType(AppHeaderCircleButton).last);
       expect(first.overlaps(last), isFalse);
-      expect(first.size, const Size.square(44));
+      expect(first.size, const Size.square(48));
       for (final target in [first, last]) {
         await tester.tapAt(target.center);
       }
@@ -156,12 +264,12 @@ void main() {
         ),
       ),
     );
-    expect(tester.getSize(find.byType(AppScreenHeader)).height, 44);
-    expect(tester.getSize(find.byType(AppHeaderCircleButton)).height, 44);
+    expect(tester.getSize(find.byType(AppScreenHeader)).height, 48);
+    expect(tester.getSize(find.byType(AppHeaderCircleButton)).height, 48);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('section title keeps its 33px baseline row and 44px hit area', (
+  testWidgets('section title aligns text baselines and has a 48px hit area', (
     tester,
   ) async {
     var taps = 0;
@@ -179,11 +287,21 @@ void main() {
     final section = tester.getRect(find.byType(AppSectionTitle));
     final target = tester.getRect(find.byType(AppPressable));
     final label = tester.getRect(find.text('Все'));
-    expect(section.height, 75);
-    expect(target.height, 44);
-    expect(target.width, greaterThanOrEqualTo(44));
+    expect(
+      section.height,
+      28 + tester.getSize(find.text('Достижения')).height + 14,
+    );
+    expect(
+      tester
+          .getSemantics(find.text('Достижения'))
+          .getSemanticsData()
+          .headingLevel,
+      2,
+    );
+    expect(target.height, 48);
+    expect(target.width, greaterThanOrEqualTo(48));
     expect(target.contains(label.center), isTrue);
-    expect(tester.getSemantics(find.byType(AppPressable)).rect.height, 44);
+    expect(tester.getSemantics(find.byType(AppPressable)).rect.height, 48);
     double baseline(String text) {
       final finder = find.text(text);
       final box = tester.renderObject<RenderBox>(finder);
@@ -218,7 +336,7 @@ void main() {
         ),
       );
       final target = tester.getRect(find.byType(AppPressable));
-      expect(target.height, greaterThanOrEqualTo(44));
+      expect(target.height, greaterThanOrEqualTo(48));
       expect(
         target.contains(tester.getCenter(find.text('Все достижения'))),
         isTrue,

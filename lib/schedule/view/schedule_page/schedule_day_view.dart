@@ -45,6 +45,7 @@ class ScheduleDayView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toString();
+    final timeFormat = DateFormat.Hm(locale);
     final currentTime = now ?? DateTime.now();
     final lessons = applyPreferences(lessonsForDay(schedule, day), preferences);
     final timeline = buildDayTimeline(
@@ -109,10 +110,10 @@ class ScheduleDayView extends StatelessWidget {
           activity.endsAt ?? activity.startsAt.add(const Duration(hours: 1)),
           AppLessonCard(
             title: activity.title,
-            time: DateFormat.Hm(locale).format(activity.startsAt),
+            time: timeFormat.format(activity.startsAt),
             endTime: activity.endsAt == null
                 ? null
-                : DateFormat.Hm(locale).format(activity.endsAt!),
+                : timeFormat.format(activity.endsAt!),
             typeLabel:
                 activity.subtitle ?? activityTypeLabel(l10n, activity.type),
             location: activity.place,
@@ -139,10 +140,10 @@ class ScheduleDayView extends StatelessWidget {
             event.endsAt ?? event.startsAt!.add(const Duration(hours: 1)),
             AppLessonCard(
               title: event.title,
-              time: DateFormat.Hm(locale).format(event.startsAt!),
+              time: timeFormat.format(event.startsAt!),
               endTime: event.endsAt == null
                   ? null
-                  : DateFormat.Hm(locale).format(event.endsAt!),
+                  : timeFormat.format(event.endsAt!),
               typeLabel: l10n.activityTypeEvent,
               location: event.location,
               meta: event.description,
@@ -180,7 +181,7 @@ class ScheduleDayView extends StatelessWidget {
         currentTime.hour * 60 + currentTime.minute >= 540 &&
         currentTime.hour * 60 + currentTime.minute <= 1170;
     final nowLine = ScheduleNowLine(
-      label: DateFormat.Hm(locale).format(currentTime),
+      label: timeFormat.format(currentTime),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

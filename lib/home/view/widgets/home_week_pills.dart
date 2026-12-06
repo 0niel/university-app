@@ -9,9 +9,9 @@ class HomeWeekPills extends StatelessWidget {
     required this.days,
     required this.selectedIndex,
     required this.today,
-    required this.lessonCounts,
     required this.changedDays,
     required this.onSelected,
+    this.lessonCounts = const [],
     this.lessonColors = const [],
     this.onLessonCountForDay,
     this.onLessonColorsForDay,
@@ -38,12 +38,13 @@ class HomeWeekPills extends StatelessWidget {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).languageCode;
     final format = DateFormat.E(locale);
+    final rangeFormat = DateFormat.yMMMd(locale);
+    final dayFormat = DateFormat.yMMMMd(locale);
     String? rangeLabel(int offset) {
       if (first == null || last == null) return null;
       final start = AppWeekPager.offsetWeek(first, offset);
       final end = AppWeekPager.offsetWeek(last, offset);
-      return '${DateFormat.yMMMd(locale).format(start)} — '
-          '${DateFormat.yMMMd(locale).format(end)}';
+      return '${rangeFormat.format(start)} — ${rangeFormat.format(end)}';
     }
 
     AppWeekDay day(DateTime date) {
@@ -59,7 +60,7 @@ class HomeWeekPills extends StatelessWidget {
         isWeekend: date.weekday >= DateTime.saturday,
         isToday: DateUtils.isSameDay(date, today),
         semanticsLabel:
-            '${DateFormat.yMMMMd(locale).format(date)}, '
+            '${dayFormat.format(date)}, '
             '${l10n.scheduleDayLessons(count)}',
         dots:
             onLessonColorsForDay?.call(date) ??

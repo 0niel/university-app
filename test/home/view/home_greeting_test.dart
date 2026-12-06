@@ -5,7 +5,7 @@ import 'package:rtu_mirea_app/home/view/widgets/home_greeting.dart';
 import '../../helpers/pump_app.dart';
 
 void main() {
-  testWidgets('resolved name renders in the accent serif span', (
+  testWidgets('resolved name renders alongside the greeting', (
     tester,
   ) async {
     await tester.pumpApp(

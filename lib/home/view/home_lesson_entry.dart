@@ -1,6 +1,8 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart' hide TimeOfDay;
 import 'package:rtu_mirea_app/home/view/home_bell_time.dart';
+import 'package:rtu_mirea_app/schedule/view/schedule_page/schedule_dates.dart'
+    show minutesOfDay;
 import 'package:schedule_repository/schedule_repository.dart';
 
 class HomeLessonEntry {
@@ -38,19 +40,18 @@ enum HomeHeroKind { before, during, pause, done, other, free }
 List<LessonSchedulePart> homeLessonsForDay(
   List<SchedulePart> schedule,
   DateTime day,
-) {
-  final lessons =
-      schedule
-          .whereType<LessonSchedulePart>()
-          .where((l) => l.dates.any((d) => DateUtils.isSameDay(d, day)))
-          .toList()
-        ..sort(
-          (a, b) => a.lessonBells.startTime
-              .toDateTime(day)
-              .compareTo(b.lessonBells.startTime.toDateTime(day)),
-        );
-  return lessons;
-}
+) => homeSortedLessons(
+  schedule.where(
+    (part) => part.dates.any((date) => DateUtils.isSameDay(date, day)),
+  ),
+);
+
+List<LessonSchedulePart> homeSortedLessons(Iterable<SchedulePart> parts) =>
+    parts.whereType<LessonSchedulePart>().toList()..sort(
+      (a, b) => minutesOfDay(
+        a.lessonBells.startTime,
+      ).compareTo(minutesOfDay(b.lessonBells.startTime)),
+    );
 
 List<HomeLessonEntry> homeDayEntries({
   required DateTime day,

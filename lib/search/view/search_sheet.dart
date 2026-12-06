@@ -401,17 +401,19 @@ class _SearchSheetGroupRow extends StatelessWidget {
       top: first ? const Radius.circular(AppRadius.card) : Radius.zero,
       bottom: last ? const Radius.circular(AppRadius.card) : Radius.zero,
     );
-    final side = AppSurfaceStyle.outline(context).left;
+    final side = AppSurfaceStyle.contentOutline(context)?.left;
     return DecoratedBox(
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(
         borderRadius: radius,
-        border: Border(
-          left: side,
-          right: side,
-          top: first ? side : BorderSide.none,
-          bottom: last ? side : BorderSide.none,
-        ),
+        border: side == null
+            ? null
+            : Border(
+                left: side,
+                right: side,
+                top: first ? side : BorderSide.none,
+                bottom: last ? side : BorderSide.none,
+              ),
       ),
       child: ClipRRect(
         borderRadius: radius,

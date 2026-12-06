@@ -63,9 +63,11 @@ class _SchedulePickerButtonState extends State<SchedulePickerButton> {
               widget.semanticsLabel ??
               widget.name ??
               anchorContext.l10n.schedules,
-          child: AppGlassSurface(
-            role: AppGlassRole.control,
-            borderRadius: AppRadius.full,
+          child: Container(
+            decoration: BoxDecoration(
+              color: colors.surface,
+              borderRadius: BorderRadius.circular(AppRadius.full),
+            ),
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.sectionGap,
               vertical: AppSpacing.gap,

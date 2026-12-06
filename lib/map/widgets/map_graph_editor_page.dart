@@ -1194,7 +1194,7 @@ class _EdgeDialogState extends State<_EdgeDialog> {
                 subtitle: to == null
                     ? 'Поиск по этажу и помещению'
                     : _labels.subtitle(to),
-                trailing: const Icon(Icons.search_rounded),
+                trailing: const AppLineIconWidget(AppLineIcon.search),
                 onTap: () => unawaited(_chooseTarget()),
               ),
               const SizedBox(height: 12),
@@ -1282,57 +1282,77 @@ Future<T?> _showEditorOptions<T>(
   required Map<T, String> options,
   required T selected,
 }) {
-  var query = '';
   return showAppSheet<T>(
     context,
     title: title,
     scrollable: false,
-    child: StatefulBuilder(
-      builder: (context, update) {
-        final entries = options.entries
-            .where(
-              (entry) => entry.value.toLowerCase().contains(query),
-            )
-            .toList();
-        return SizedBox(
-          height: MediaQuery.heightOf(context) * .5,
-          child: Column(
-            children: [
-              if (options.length > 10) ...[
-                AppInputField(
-                  placeholder: 'Найти помещение',
-                  onChanged: (value) =>
-                      update(() => query = value.trim().toLowerCase()),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-              ],
-              Expanded(
-                child: ListView.builder(
-                  itemCount: entries.length,
-                  itemBuilder: (context, index) {
-                    final entry = entries[index];
-                    return AppListRow(
-                      title: entry.value,
-                      titleMaxLines: null,
-                      strong: entry.key == selected,
-                      showChevron: false,
-                      trailing: entry.key == selected
-                          ? const AppLineIconWidget(AppLineIcon.check)
-                          : null,
-                      onTap: () => Navigator.of(
-                        context,
-                        rootNavigator: true,
-                      ).pop(entry.key),
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    ),
+    child: _EditorOptions<T>(options: options, selected: selected),
   );
+}
+
+class _EditorOptions<T> extends StatefulWidget {
+  const _EditorOptions({required this.options, required this.selected});
+
+  final Map<T, String> options;
+  final T selected;
+
+  @override
+  State<_EditorOptions<T>> createState() => _EditorOptionsState<T>();
+}
+
+class _EditorOptionsState<T> extends State<_EditorOptions<T>> {
+  final _search = TextEditingController();
+  var _query = '';
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final entries = widget.options.entries
+        .where((entry) => entry.value.toLowerCase().contains(_query))
+        .toList();
+    return SizedBox(
+      height: MediaQuery.heightOf(context) * .5,
+      child: Column(
+        children: [
+          if (widget.options.length > 10) ...[
+            AppSearchField(
+              controller: _search,
+              hintText: 'Найти помещение',
+              onChanged: (value) =>
+                  setState(() => _query = value.trim().toLowerCase()),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
+          Expanded(
+            child: ListView.builder(
+              itemCount: entries.length,
+              itemBuilder: (context, index) {
+                final entry = entries[index];
+                return AppListRow(
+                  title: entry.value,
+                  titleMaxLines: null,
+                  strong: entry.key == widget.selected,
+                  showChevron: false,
+                  trailing: entry.key == widget.selected
+                      ? const AppLineIconWidget(AppLineIcon.check)
+                      : null,
+                  onTap: () => Navigator.of(
+                    context,
+                    rootNavigator: true,
+                  ).pop(entry.key),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 String _edgeLabel(IndoorEdgeKind kind) => switch (kind) {

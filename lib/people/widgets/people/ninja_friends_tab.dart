@@ -27,6 +27,7 @@ class NinjaFriendsTab extends StatelessWidget {
     final colors = context.colors;
     final l10n = context.l10n;
     final currentTime = now ?? DateTime.now();
+    final textScaler = MediaQuery.textScalerOf(context);
     final live = friends
         .where((friend) {
           final updatedAt = friend.locationUpdatedAt;
@@ -36,100 +37,104 @@ class NinjaFriendsTab extends StatelessWidget {
         })
         .toList(growable: false);
 
-    return ListView(
+    const inset = EdgeInsets.symmetric(horizontal: AppSpacing.screen);
+    return CustomScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const .only(top: 10, bottom: 96),
-      children: [
-        Padding(
-          padding: const .symmetric(
-            horizontal: AppSpacing.screen,
+      slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screen,
+              10,
+              AppSpacing.screen,
+              0,
+            ),
+            child: PeopleMapBanner(live: live),
           ),
-          child: PeopleMapBanner(live: live),
         ),
         if (requests.isNotEmpty) ...[
-          NinjaPeopleSectionHeader(l10n.peopleRequestsLabel(requests.length)),
-          Padding(
-            padding: const .symmetric(
-              horizontal: AppSpacing.screen,
+          SliverToBoxAdapter(
+            child: NinjaPeopleSectionHeader(
+              l10n.peopleRequestsLabel(requests.length),
             ),
-            child: Column(
-              spacing: 10,
-              crossAxisAlignment: .stretch,
-              children: [
-                for (final request in requests)
-                  FriendRequestRow(
-                    request: request,
-                    pending: pendingResponseIds.contains(
-                      request.friendshipId,
-                    ),
-                    onRespond: onRespond,
-                  ),
-              ],
+          ),
+          SliverPadding(
+            padding: inset,
+            sliver: SliverList.separated(
+              itemCount: requests.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 10),
+              itemBuilder: (_, index) {
+                final request = requests[index];
+                return FriendRequestRow(
+                  request: request,
+                  pending: pendingResponseIds.contains(request.friendshipId),
+                  onRespond: onRespond,
+                );
+              },
             ),
           ),
         ],
         if (live.isNotEmpty) ...[
-          NinjaPeopleSectionHeader(l10n.peopleLiveNow),
-          SizedBox(
-            height: 96,
-            child: ListView.separated(
-              scrollDirection: .horizontal,
-              padding: const .symmetric(
-                horizontal: AppSpacing.screen,
-              ),
-              itemCount: live.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 16),
-              itemBuilder: (context, index) => _liveFriend(
-                colors,
-                live[index],
+          SliverToBoxAdapter(
+            child: NinjaPeopleSectionHeader(l10n.peopleLiveNow),
+          ),
+          SliverToBoxAdapter(
+            child: SizedBox(
+              height:
+                  64 + textScaler.scale(12) * 1.3 + textScaler.scale(11) * 1.3,
+              child: ListView.separated(
+                scrollDirection: .horizontal,
+                padding: inset,
+                itemCount: live.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 16),
+                itemBuilder: (context, index) => SizedBox(
+                  width: 72 + textScaler.scale(12),
+                  child: _liveFriend(colors, live[index]),
+                ),
               ),
             ),
           ),
         ],
         if (friends.isEmpty)
-          Padding(
-            padding: const .fromLTRB(
-              AppSpacing.screen,
-              28,
-              AppSpacing.screen,
-              0,
-            ),
-            child: NinjaEmptyState(
-              title: l10n.peopleEmptyFriendsTitle,
-              message: l10n.peopleEmptyFriendsSub,
-              icon: AppLineIconWidget(
-                AppLineIcon.people,
-                color: colors.muted,
-              ),
-              actionLabel: l10n.peopleFindFriends,
-              onAction: () => unawaited(onAdd()),
-            ).animateEmptyState(),
-          )
-        else ...[
-          NinjaPeopleSectionHeader(l10n.peopleAllFriends),
-          for (final (index, friend) in friends.indexed)
-            Padding(
+          SliverToBoxAdapter(
+            child: Padding(
               padding: const .fromLTRB(
                 AppSpacing.screen,
-                0,
+                28,
                 AppSpacing.screen,
-                10,
+                0,
               ),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: colors.surface,
-                  borderRadius: .circular(AppRadius.card),
+              child: NinjaEmptyState(
+                title: l10n.peopleEmptyFriendsTitle,
+                message: l10n.peopleEmptyFriendsSub,
+                icon: AppLineIconWidget(
+                  AppLineIcon.people,
+                  color: colors.muted,
                 ),
-                child: Padding(
-                  padding: const .symmetric(
-                    horizontal: 14,
-                    vertical: 13,
-                  ),
-                  child: PeopleFriendRow(friend: friend, now: currentTime),
+                actionLabel: l10n.peopleFindFriends,
+                onAction: () => unawaited(onAdd()),
+              ).animateEmptyState(),
+            ),
+          )
+        else ...[
+          SliverToBoxAdapter(
+            child: NinjaPeopleSectionHeader(l10n.peopleAllFriends),
+          ),
+          SliverPadding(
+            padding: inset,
+            sliver: SliverList.builder(
+              itemCount: friends.length,
+              itemBuilder: (_, index) => Padding(
+                padding: const .symmetric(vertical: AppSpacing.sm),
+                child: PeopleFriendRow(
+                  friend: friends[index],
+                  now: currentTime,
                 ),
               ),
-            ).animateListItem(index: index),
+            ),
+          ),
         ],
+        const SliverToBoxAdapter(child: SizedBox(height: 96)),
       ],
     );
   }
@@ -172,11 +177,17 @@ class NinjaFriendsTab extends StatelessWidget {
           overflow: .ellipsis,
           style: AppText.caption.copyWith(
             fontWeight: .w600,
+            height: 1.3,
             color: colors.ink,
           ),
         ),
         if (friend.mood.isNotEmpty)
-          Text(friend.mood, style: const TextStyle(fontSize: 11)),
+          Text(
+            friend.mood,
+            maxLines: 1,
+            overflow: .ellipsis,
+            style: const TextStyle(fontSize: 11, height: 1.3),
+          ),
       ],
     );
   }

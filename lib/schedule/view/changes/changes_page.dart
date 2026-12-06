@@ -200,16 +200,9 @@ class _ChangesPageState extends State<ChangesPage> with WidgetsBindingObserver {
               ),
               slivers: [
                 SliverToBoxAdapter(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) => AppInnerHeader(
-                      title: l10n.changesTitle,
-                      titleStyle:
-                          constraints.maxWidth < 360 &&
-                              MediaQuery.textScalerOf(context).scale(14) > 20
-                          ? AppText.headline
-                          : null,
-                      onBack: () => Navigator.of(context).maybePop(),
-                    ),
+                  child: AppInnerHeader(
+                    title: l10n.changesTitle,
+                    onBack: () => Navigator.of(context).maybePop(),
                   ),
                 ),
                 SliverSafeArea(

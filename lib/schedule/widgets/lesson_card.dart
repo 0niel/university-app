@@ -18,7 +18,12 @@ abstract final class LessonCard {
   static Color colorOfFor(
     BuildContext context,
     LessonSchedulePart lesson,
-  ) => colorOf(lesson, overrides: LessonTypePalette.of(context));
+  ) {
+    final color = lesson.color;
+    return color == null
+        ? getColorByTypeFor(context, lesson.lessonType)
+        : Color(color);
+  }
 
   static Color getColorByType(
     LessonType lessonType, {
@@ -44,10 +49,7 @@ abstract final class LessonCard {
   }
 
   static Color getColorByTypeFor(BuildContext context, LessonType lessonType) {
-    return getColorByType(
-      lessonType,
-      overrides: LessonTypePalette.of(context),
-    );
+    return LessonTypePalette.colorOf(context, lessonType.name);
   }
 
   static String getLessonTypeName(

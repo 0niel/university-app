@@ -148,6 +148,7 @@ class _DiscoverGroupsPageState extends State<DiscoverGroupsPage> {
                   controller: _controller,
                   onChanged: _onQueryChanged,
                   hintText: l10n.studyGroupDiscoverSearchHint,
+                  trailingIcon: null,
                 ),
               ),
             ),

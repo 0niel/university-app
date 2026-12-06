@@ -9,12 +9,12 @@ class HomeSectionReveal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final duration = NinjaMotion.of(context, const Duration(milliseconds: 700));
+    final duration = NinjaMotion.of(context, const Duration(milliseconds: 360));
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: duration,
       curve: Interval(
-        (order * .055).clamp(0, .35),
+        (order * .035).clamp(0, .18),
         1,
         curve: Curves.easeOutCubic,
       ),

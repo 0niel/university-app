@@ -2,70 +2,90 @@ part of 'mini_apps_catalog.dart';
 
 class _CatalogBody extends StatelessWidget {
   const _CatalogBody({
+    required this.availableWidth,
     required this.state,
+    required this.owned,
     required this.onOpen,
     required this.onActions,
     required this.onCreate,
     required this.onResetFilters,
     required this.onRetry,
+    required this.onCategoryChanged,
   });
 
   final MiniAppsCatalogState state;
+  final double availableWidth;
+  final List<MiniApp> owned;
   final ValueChanged<MiniApp> onOpen;
   final ValueChanged<MiniApp> onActions;
   final VoidCallback onCreate;
   final VoidCallback onResetFilters;
   final VoidCallback onRetry;
+  final ValueChanged<MiniAppCategory?> onCategoryChanged;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final owned = state.visibleOwnedApps;
     final hasContent = state.apps.isNotEmpty || owned.isNotEmpty;
-    final showRecents =
-        state.showRecents && !_CatalogLayout.compactHeight(context);
-    return SliverPadding(
-      padding: EdgeInsets.only(bottom: _CatalogLayout.bottomInset(context)),
-      sliver: SliverMainAxisGroup(
-        slivers: [
+    final browsing = !state.isSearching && !state.hasFilters;
+    final featured = browsing && state.sort == MiniAppSort.popular
+        ? state.apps.where((app) => app.isFeatured && !app.isHidden).firstOrNull
+        : null;
+    final otherApps = featured == null
+        ? state.apps
+        : state.apps
+              .where((app) => app.id != featured.id)
+              .toList(growable: false);
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(
+          child: hasContent
+              ? const SizedBox.shrink(key: ValueKey('catalog-content'))
+              : _statePanel(context),
+        ),
+        if (featured != null)
           SliverToBoxAdapter(
-            child: hasContent
-                ? const SizedBox.shrink(key: ValueKey('catalog-content'))
-                : _statePanel(context),
+            child: _CatalogFeaturedApp(
+              key: ValueKey('featured-${featured.id}'),
+              app: featured,
+              onOpen: () => onOpen(featured),
+              onActions: () => onActions(featured),
+            ),
           ),
-          if (hasContent) ...[
-            if (showRecents)
-              SliverToBoxAdapter(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _CatalogSectionLabel(title: l10n.miniAppsRecents),
-                    _RecentMiniApps(apps: state.recents, onOpen: onOpen),
-                  ],
-                ),
-              ),
-            if (owned.isNotEmpty) ...[
-              SliverToBoxAdapter(
-                child: _CatalogSectionLabel(title: l10n.miniAppsMyApps),
-              ),
-              _cards(owned, showStatus: true),
-            ],
-            if (state.apps.isNotEmpty) ...[
-              if (owned.isNotEmpty || showRecents)
-                SliverToBoxAdapter(
-                  child: _CatalogSectionLabel(
-                    title: l10n.miniAppsCatalogSection,
-                  ),
-                )
-              else
-                const SliverToBoxAdapter(
-                  child: SizedBox(height: AppSpacing.sm),
-                ),
-              _cards(state.apps),
-            ],
-          ],
+        if (featured != null && otherApps.isNotEmpty)
+          SliverToBoxAdapter(
+            child: _CatalogSectionLabel(
+              title: l10n.miniAppsCatalogSection,
+              bottomPadding: 0,
+            ),
+          ),
+        if (otherApps.isNotEmpty)
+          _CatalogAppPages(
+            key: ValueKey((state.query, state.category, state.sort)),
+            width: availableWidth,
+            apps: otherApps,
+            onOpen: onOpen,
+            onActions: onActions,
+          ),
+        if (browsing && state.recents.isNotEmpty)
+          SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _CatalogSectionLabel(title: l10n.miniAppsRecents),
+                _RecentMiniApps(apps: state.recents, onOpen: onOpen),
+              ],
+            ),
+          ),
+        if (browsing && hasContent)
+          _CatalogCategories(onChanged: onCategoryChanged),
+        if (owned.isNotEmpty) ...[
+          SliverToBoxAdapter(
+            child: _CatalogSectionLabel(title: l10n.miniAppsMyApps),
+          ),
+          _ownedCards(),
         ],
-      ),
+      ],
     );
   }
 
@@ -107,11 +127,11 @@ class _CatalogBody extends StatelessWidget {
     );
   }
 
-  Widget _cards(List<MiniApp> apps, {bool showStatus = false}) {
-    final prefix = showStatus ? 'owned' : 'catalog';
+  Widget _ownedCards() {
+    final apps = owned;
     final positions = {
       for (var index = 0; index < apps.length; index++)
-        ValueKey('$prefix-${apps[index].id}'): index,
+        ValueKey('owned-${apps[index].id}'): index,
     };
     return SliverList.builder(
       itemCount: apps.length,
@@ -119,7 +139,7 @@ class _CatalogBody extends StatelessWidget {
       itemBuilder: (context, index) {
         final app = apps[index];
         return Padding(
-          key: ValueKey('$prefix-${app.id}'),
+          key: ValueKey('owned-${app.id}'),
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.screen,
             0,
@@ -128,7 +148,7 @@ class _CatalogBody extends StatelessWidget {
           ),
           child: MiniAppCard(
             app: app,
-            showStatus: showStatus,
+            showStatus: true,
             onTap: () => onOpen(app),
             onLongPress: () => onActions(app),
           ),

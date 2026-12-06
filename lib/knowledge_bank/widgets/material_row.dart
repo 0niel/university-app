@@ -78,9 +78,10 @@ class MaterialRow extends StatelessWidget {
         material.title,
         meta,
         if (!material.hasFile)
-          material.requiresRepublish
-              ? l10n.knowledgeMaterialRepublishRequired
-              : l10n.knowledgeMaterialNoAttachment,
+          if (material.requiresRepublish)
+            l10n.knowledgeMaterialRepublishRequired
+          else
+            l10n.knowledgeMaterialNoAttachment,
       ].join(', '),
       child: AppPressable(
         onTap: enabled ? onOpen : null,
@@ -115,7 +116,7 @@ class MaterialRow extends StatelessWidget {
                         material.subjects.join(' · '),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: AppText.sans(11.5, FontWeight.w600).copyWith(
+                        style: AppText.caption.copyWith(
                           color: colors.muted,
                         ),
                       ),
@@ -125,10 +126,7 @@ class MaterialRow extends StatelessWidget {
                       material.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppText.sans(
-                        14.5,
-                        FontWeight.w600,
-                      ).copyWith(color: colors.ink),
+                      style: AppText.headline.copyWith(color: colors.ink),
                     ),
                     const SizedBox(height: 3),
                     Row(

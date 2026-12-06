@@ -97,6 +97,7 @@ class ScheduleWeekDayData {
       .toList();
 
   List<CalendarSchedulePart> eventsIn(LessonBellSlotConfig slot) {
+    if (events.isEmpty) return const [];
     final start = dateOnly(day).add(Duration(minutes: slot.startMinutes));
     final end = dateOnly(day).add(Duration(minutes: slot.endMinutes));
     return events

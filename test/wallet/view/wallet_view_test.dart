@@ -3,6 +3,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gamification_repository/gamification_repository.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rtu_mirea_app/l10n/l10n.dart';
 import 'package:rtu_mirea_app/wallet/cubit/wallet_cubit.dart';
@@ -98,6 +99,38 @@ void main() {
       );
       expect(find.byType(CircularProgressIndicator), findsNothing);
     });
+  });
+
+  testWidgets('long wallet history builds rows as they enter view', (
+    tester,
+  ) async {
+    final cubit = MockWalletCubit();
+    when(() => cubit.state).thenReturn(
+      WalletState(
+        status: WalletStatus.populated,
+        tab: WalletTab.history,
+        history: List.generate(
+          150,
+          (index) => ShurikenEntry(title: 'Entry $index'),
+        ),
+      ),
+    );
+    await tester.pumpWidget(
+      _wrap(
+        BlocProvider<WalletCubit>.value(
+          value: cubit,
+          child: const WalletView(),
+        ),
+        reduceMotion: true,
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Entry 0'), findsOneWidget);
+    expect(find.text('Entry 149', skipOffstage: false), findsNothing);
+    await tester.scrollUntilVisible(find.text('Entry 149'), 600);
+    expect(find.text('Entry 149'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   group('WalletView failure state', () {

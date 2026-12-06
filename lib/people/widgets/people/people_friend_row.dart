@@ -39,7 +39,7 @@ class PeopleFriendRow extends StatelessWidget {
                     child: Text(
                       friend.fullName,
                       overflow: .ellipsis,
-                      style: AppText.body.copyWith(color: colors.ink),
+                      style: AppText.headline.copyWith(color: colors.ink),
                     ),
                   ),
                   if (friend.mood.isNotEmpty) ...[

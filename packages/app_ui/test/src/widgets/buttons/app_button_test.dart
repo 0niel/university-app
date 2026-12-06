@@ -31,7 +31,7 @@ void main() {
 
       expect(decorationOf(tester).color, kitColors.accent);
       expect(kitStyleOf(tester, 'Ок')?.color, kitColors.onAccent);
-      expect(kitStyleOf(tester, 'Ок')?.fontSize, 13.5);
+      expect(kitStyleOf(tester, 'Ок')?.fontSize, 14);
     });
 
     testWidgets('secondary uses surface2 and ink', (tester) async {
@@ -194,7 +194,7 @@ void main() {
       );
     });
 
-    testWidgets('primary has a subtle highlight without a second rim', (
+    testWidgets('primary uses a solid accent surface', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -204,7 +204,7 @@ void main() {
       final decoration = decorationOf(tester);
       expect(decoration.boxShadow, isNull);
       expect(decoration.border, isNull);
-      expect(decoration.gradient, isA<LinearGradient>());
+      expect(decoration.gradient, isNull);
       final surface = tester.widget<AnimatedContainer>(
         find.descendant(
           of: find.byType(AppButton),

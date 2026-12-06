@@ -64,15 +64,10 @@ class _GroupPickerSheetState extends State<_GroupPickerSheet> {
         mainAxisSize: .min,
         spacing: AppSpacing.md,
         children: [
-          AppInputField(
+          AppSearchField(
             controller: _controller,
             autofocus: true,
-            placeholder: context.l10n.comparePickerHint,
-            leading: AppLineIconWidget(
-              .search,
-              size: 17,
-              color: context.colors.muted,
-            ),
+            hintText: context.l10n.comparePickerHint,
             onChanged: (query) {
               _debounce?.cancel();
               _revision++;

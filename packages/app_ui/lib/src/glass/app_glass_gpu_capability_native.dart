@@ -1,4 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter_gpu/gpu.dart' as gpu;
+
+bool get compositesGlass => Platform.isAndroid;
 
 bool supportsFlutterGpu() {
   try {

@@ -90,20 +90,19 @@ class WalletView extends StatelessWidget {
                     AppSpacing.screen,
                     ninjaBottomInset(context) + AppSpacing.lg,
                   ),
-                  sliver: SliverToBoxAdapter(
-                    child: NinjaStateSwitcher(
-                      duration: NinjaMotion.fast,
-                      child: switch (state.tab) {
-                        .earn => const WalletEarnTab(key: ValueKey('earn')),
-                        .spend => const WalletSpendTab(key: ValueKey('spend')),
-                        .history => WalletHistoryTab(
-                          key: const ValueKey('history'),
+                  sliver: state.tab == WalletTab.history
+                      ? WalletHistorySliver(
                           entries: state.history,
                           loading: loading,
+                        )
+                      : SliverToBoxAdapter(
+                          child: NinjaStateSwitcher(
+                            duration: NinjaMotion.fast,
+                            child: state.tab == WalletTab.earn
+                                ? const WalletEarnTab(key: ValueKey('earn'))
+                                : const WalletSpendTab(key: ValueKey('spend')),
+                          ),
                         ),
-                      },
-                    ),
-                  ),
                 ),
               ],
             ],

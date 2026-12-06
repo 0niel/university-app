@@ -59,7 +59,7 @@ class PeopleView extends StatelessWidget {
               SliverToBoxAdapter(
                 child: NinjaPeopleHeader(
                   title: context.l10n.peopleTitle,
-                  search: const GlobalSearchButton(),
+                  search: globalSearchAction(context),
                   addLabel: context.l10n.friendsAddFriend,
                   onAdd: () => unawaited(onAdd()),
                 ),

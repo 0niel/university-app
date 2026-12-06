@@ -45,7 +45,7 @@ class NinjaPeopleGroupMemberCard extends StatelessWidget {
                   Text(
                     member.fullName,
                     overflow: .ellipsis,
-                    style: AppText.body.copyWith(color: colors.ink),
+                    style: AppText.headline.copyWith(color: colors.ink),
                   ),
                   if (handle != null && handle.isNotEmpty)
                     Text(

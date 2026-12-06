@@ -18,47 +18,54 @@ class AppSliverAdaptiveGrid extends StatelessWidget {
   final double runSpacing;
 
   @override
-  Widget build(BuildContext context) => SliverLayoutBuilder(
-    builder: (context, constraints) {
-      final columns = AppAdaptiveGrid.columnsFor(
-        context,
-        constraints.crossAxisExtent,
-      );
-      final rows = (itemCount / columns).ceil();
-      return SliverList(
-        delegate: SliverChildBuilderDelegate(
-          (context, row) {
-            final offset = row * columns;
-            Widget itemAt(int index) => IndexedSemantics(
-              index: index,
-              child: itemBuilder(context, index),
-            );
-            final child = columns == 1
-                ? itemAt(offset)
-                : IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (var column = 0; column < columns; column++) ...[
-                          if (column != 0) SizedBox(width: spacing),
-                          Expanded(
-                            child: offset + column < itemCount
-                                ? itemAt(offset + column)
-                                : const SizedBox.shrink(),
-                          ),
-                        ],
+  Widget build(BuildContext context) {
+    final layouts = <int, Widget>{};
+    return SliverLayoutBuilder(
+      builder: (context, constraints) {
+        final columns = AppAdaptiveGrid.columnsFor(
+          context,
+          constraints.crossAxisExtent,
+        );
+        return layouts.putIfAbsent(columns, () => _buildRows(columns));
+      },
+    );
+  }
+
+  Widget _buildRows(int columns) {
+    final rows = (itemCount / columns).ceil();
+    return SliverList(
+      delegate: SliverChildBuilderDelegate(
+        (context, row) {
+          final offset = row * columns;
+          Widget itemAt(int index) => IndexedSemantics(
+            index: index,
+            child: itemBuilder(context, index),
+          );
+          final child = columns == 1
+              ? itemAt(offset)
+              : IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var column = 0; column < columns; column++) ...[
+                        if (column != 0) SizedBox(width: spacing),
+                        Expanded(
+                          child: offset + column < itemCount
+                              ? itemAt(offset + column)
+                              : const SizedBox.shrink(),
+                        ),
                       ],
-                    ),
-                  );
-            return Padding(
-              padding: EdgeInsets.only(top: row == 0 ? 0 : runSpacing),
-              child: child,
-            );
-          },
-          childCount: rows,
-          addSemanticIndexes: false,
-        ),
-      );
-    },
-  );
+                    ],
+                  ),
+                );
+          return Padding(
+            padding: EdgeInsets.only(top: row == 0 ? 0 : runSpacing),
+            child: child,
+          );
+        },
+        childCount: rows,
+        addSemanticIndexes: false,
+      ),
+    );
+  }
 }

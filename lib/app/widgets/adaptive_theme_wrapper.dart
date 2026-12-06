@@ -24,8 +24,9 @@ class AdaptiveThemeWrapper extends StatelessWidget {
           dark: darkTheme,
           initial: .dark,
           builder: (theme, _) => AppThemeBuilder(
-            theme: theme,
-            themeCubit: themeCubit,
+            brightness: theme.brightness,
+            lightTheme: lightTheme,
+            darkTheme: darkTheme,
             router: router,
           ),
         );

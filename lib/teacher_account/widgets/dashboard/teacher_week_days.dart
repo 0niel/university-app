@@ -29,11 +29,13 @@ class TeacherWeekDays extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final dateFormat = DateFormat.E(l10n.localeName);
+    final fullDateFormat = DateFormat.MMMMEEEEd(l10n.localeName);
     List<AppWeekDay> days(DateTime start) => [
       for (var index = 0; index < 7; index++)
         _day(
           context,
           dateFormat,
+          fullDateFormat,
           DateTime(start.year, start.month, start.day + index),
         ),
     ];
@@ -57,13 +59,20 @@ class TeacherWeekDays extends StatelessWidget {
     );
   }
 
-  AppWeekDay _day(BuildContext context, DateFormat format, DateTime date) {
+  AppWeekDay _day(
+    BuildContext context,
+    DateFormat format,
+    DateFormat fullDateFormat,
+    DateTime date,
+  ) {
     final l10n = context.l10n;
-    final lessons = _activeLessons(date);
     final selectedWeek = date.subtract(Duration(days: date.weekday - 1));
     final available =
         DateUtils.isSameDay(selectedWeek, workload.weekStart) &&
         schedule.data != null;
+    final lessons = available
+        ? _activeLessons(date)
+        : const <TeacherLessonOccurrence>[];
     final summary = available
         ? l10n.scheduleDayLessons(lessons.length)
         : l10n.loadingContent;
@@ -73,11 +82,10 @@ class TeacherWeekDays extends StatelessWidget {
       isWeekend: date.weekday >= DateTime.saturday,
       isToday: DateUtils.isSameDay(now, date),
       semanticsLabel:
-          '${DateFormat.MMMMEEEEd(l10n.localeName).format(date)}, '
+          '${fullDateFormat.format(date)}, '
           '$summary',
       dots: [
-        for (final lesson in available ? lessons : <TeacherLessonOccurrence>[])
-          lessonAccentOf(context, lesson.lesson),
+        for (final lesson in lessons) lessonAccentOf(context, lesson.lesson),
       ],
     );
   }

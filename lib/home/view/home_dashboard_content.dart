@@ -26,13 +26,14 @@ import 'package:rtu_mirea_app/navigation/routes/routes.dart';
 import 'package:rtu_mirea_app/profile/cubit/ui_preferences_cubit.dart';
 import 'package:rtu_mirea_app/promo/promo.dart';
 import 'package:rtu_mirea_app/schedule/schedule.dart';
+import 'package:rtu_mirea_app/schedule/utils/schedule_date_index.dart';
 import 'package:rtu_mirea_app/schedule/view/schedule_page/lesson_text.dart';
 import 'package:rtu_mirea_app/search/search.dart';
 import 'package:rtu_mirea_app/teacher_account/cubit/account_persona_cubit.dart';
 import 'package:rtu_mirea_app/teacher_account/widgets/teacher_account_shortcut.dart';
 import 'package:schedule_repository/schedule_repository.dart';
 
-class HomeDashboardContent extends StatelessWidget {
+class HomeDashboardContent extends StatefulWidget {
   const HomeDashboardContent({
     required this.now,
     required this.selectedDay,
@@ -50,7 +51,17 @@ class HomeDashboardContent extends StatelessWidget {
   final VoidCallback onRetry;
 
   @override
+  State<HomeDashboardContent> createState() => _HomeDashboardContentState();
+}
+
+class _HomeDashboardContentState extends State<HomeDashboardContent> {
+  SelectedSchedule? _indexedSchedule;
+  ScheduleDateIndex? _dateIndex;
+
+  @override
   Widget build(BuildContext context) {
+    final now = widget.now;
+    final selectedDay = widget.selectedDay;
     final l10n = context.l10n;
     final config = context.read<UniversityConfig>();
     final persona = context.watch<AccountPersonaCubit?>()?.state;
@@ -73,7 +84,12 @@ class HomeDashboardContent extends StatelessWidget {
         : userName;
     final nameLoading = identityCubit != null && identity?.isLoaded != true;
     final state = context.watch<ScheduleBloc>().state;
-    final schedule = state.selectedSchedule?.schedule ?? const <SchedulePart>[];
+    final selected = state.selectedSchedule;
+    final schedule = selected?.schedule ?? const <SchedulePart>[];
+    if (!identical(selected, _indexedSchedule)) {
+      _indexedSchedule = selected;
+      _dateIndex = selected == null ? null : ScheduleDateIndex(schedule);
+    }
     final changesCubit = context.watch<ScheduleChangesCubit>();
     final target = homeScheduleTarget(state.selectedSchedule);
     final changes =
@@ -84,7 +100,7 @@ class HomeDashboardContent extends StatelessWidget {
     List<LessonSchedulePart> lessonsForDay(DateTime day) =>
         lessonsByDay.putIfAbsent(
           DateUtils.dateOnly(day),
-          () => homeLessonsForDay(schedule, day),
+          () => homeSortedLessons(_dateIndex?.partsForDay(day) ?? const []),
         );
     final days = homeWeekDays(selectedDay);
     final lessons = lessonsForDay(selectedDay);
@@ -104,10 +120,16 @@ class HomeDashboardContent extends StatelessWidget {
             state.status == ScheduleStatus.loading);
     final failed = state.status == ScheduleStatus.failure;
     final deadlines = context.watch<DeadlinesCubit>().state;
-    final active = [...deadlines.activeDeadlines]
-      ..sort((a, b) => a.dueAt.compareTo(b.dueAt));
+    Deadline? nextDeadline;
+    for (final deadline in deadlines.deadlines) {
+      if (!deadline.isDone &&
+          (nextDeadline == null ||
+              deadline.dueAt.isBefore(nextDeadline.dueAt))) {
+        nextDeadline = deadline;
+      }
+    }
     final preferences = context.watch<UiPreferencesCubit>().state;
-    final exam = homeNextExam(schedule, now);
+    final exam = isTeacher ? null : homeNextExam(schedule, now);
     final tomorrow = DateUtils.dateOnly(now).add(const Duration(days: 1));
     final dayLabel = DateUtils.isSameDay(selectedDay, now)
         ? l10n.today
@@ -138,7 +160,7 @@ class HomeDashboardContent extends StatelessWidget {
       child: Stack(
         children: [
           ListView(
-            controller: scrollController,
+            controller: widget.scrollController,
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.only(
               top: top,
@@ -160,7 +182,7 @@ class HomeDashboardContent extends StatelessWidget {
                   userName: userName,
                   now: now,
                   kind: kind,
-                  searchKey: searchKey,
+                  searchKey: widget.searchKey,
                   changes: changes,
                 ),
               ),
@@ -205,16 +227,6 @@ class HomeDashboardContent extends StatelessWidget {
                   for (final lesson in lessonsForDay(day))
                     lessonAccentOf(context, lesson),
                 ],
-                lessonCounts: [
-                  for (final day in days) lessonsForDay(day).length,
-                ],
-                lessonColors: [
-                  for (final day in days)
-                    [
-                      for (final lesson in lessonsForDay(day))
-                        lessonAccentOf(context, lesson),
-                    ],
-                ],
                 changedDays: {
                   for (final (index, day) in days.indexed)
                     if (changes.any(
@@ -225,9 +237,9 @@ class HomeDashboardContent extends StatelessWidget {
                 onSelected: (index) {
                   if (index < 0) return;
                   final day = days.elementAtOrNull(index);
-                  if (day != null) onSelectedDay(day);
+                  if (day != null) widget.onSelectedDay(day);
                 },
-                onWeekChanged: (step) => onSelectedDay(
+                onWeekChanged: (step) => widget.onSelectedDay(
                   DateTime(
                     selectedDay.year,
                     selectedDay.month,
@@ -247,7 +259,7 @@ class HomeDashboardContent extends StatelessWidget {
                             message: l10n.scheduleLoadingError,
                             tone: AppBannerTone.warn,
                             actionLabel: l10n.retry,
-                            onAction: onRetry,
+                            onAction: widget.onRetry,
                           ),
                         if (loading)
                           AppSkeletonGroup(
@@ -270,7 +282,7 @@ class HomeDashboardContent extends StatelessWidget {
                             kind: kind,
                             tomorrow: lessonsForDay(tomorrow),
                             now: now,
-                            deadline: active.firstOrNull,
+                            deadline: nextDeadline,
                             onOpen: open,
                             onRoute:
                                 config.isEnabled(UniversityCapability.campusMap)
@@ -281,7 +293,7 @@ class HomeDashboardContent extends StatelessWidget {
                             onFreeRooms: () =>
                                 const FreeRoomsRoute().go(context),
                             onDeadlines: openDeadlines,
-                            onTomorrow: () => onSelectedDay(tomorrow),
+                            onTomorrow: () => widget.onSelectedDay(tomorrow),
                           ),
                           HomeLessonsGroup(
                             entries: entries,
@@ -307,7 +319,7 @@ class HomeDashboardContent extends StatelessWidget {
                 child: HomeDashboardStatusStrip(
                   deadlines: deadlines.deadlines,
                   now: now,
-                  exam: isTeacher ? null : exam,
+                  exam: exam,
                   onProfile: () => const ProfileRoute().go(context),
                   onDeadlines: openDeadlines,
                   onExam: () => const ScheduleSessionRoute().go(context),
@@ -369,7 +381,7 @@ class HomeDashboardContent extends StatelessWidget {
               builder: (context, shown) => shown
                   ? const SizedBox.shrink()
                   : SearchCoachOverlay(
-                      anchorKey: searchKey,
+                      anchorKey: widget.searchKey,
                       onDismiss: () =>
                           context.read<HomeCubit>().dismissSearchCoach(),
                     ),

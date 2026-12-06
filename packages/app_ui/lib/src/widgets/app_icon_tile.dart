@@ -40,17 +40,6 @@ class AppIconTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: background ?? colors.surface2,
         borderRadius: BorderRadius.circular(radius),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color.alphaBlend(
-              colors.white.withValues(alpha: colors.isDark ? .07 : .3),
-              background ?? colors.surface2,
-            ),
-            background ?? colors.surface2,
-          ],
-        ),
       ),
       child:
           child ??

@@ -35,11 +35,7 @@ class MiniAppCardInfo extends StatelessWidget {
                 app.name,
                 maxLines: 2,
                 overflow: .ellipsis,
-                style: AppText.sans(
-                  17,
-                  FontWeight.w600,
-                  height: 1.2,
-                ).copyWith(color: colors.ink, letterSpacing: -.25),
+                style: AppText.heading.copyWith(color: colors.ink),
               ),
             ),
           ],
@@ -50,9 +46,7 @@ class MiniAppCardInfo extends StatelessWidget {
             app.description,
             maxLines: 2,
             overflow: .ellipsis,
-            style: AppText.sans(13, FontWeight.w400).copyWith(
-              color: colors.muted,
-            ),
+            style: AppText.bodyRegular.copyWith(color: colors.muted),
           ),
         ],
         const SizedBox(height: 6),

@@ -81,7 +81,7 @@ void main() {
         tester.getCenter(action('Удалить')).dy,
       );
       expect(kitStyleOf(tester, 'Удалить')?.color, kitColors.white);
-      expect(kitStyleOf(tester, 'Удалить')?.fontSize, 14);
+      expect(kitStyleOf(tester, 'Удалить')?.fontSize, 15);
     });
 
     testWidgets('non-destructive confirm is accent and stacks at large text', (

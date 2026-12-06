@@ -8,13 +8,13 @@ class MiniAppCardSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textScale = MediaQuery.textScalerOf(context).scale(1);
-    final titleHeight = 20 * textScale;
-    final detailHeight = 17 * textScale;
+    final scaler = MediaQuery.textScalerOf(context);
+    double lineHeight(TextStyle style) =>
+        scaler.scale(style.fontSize!) * style.height!;
     return AppGlassSurface(
-      tone: featured ? AppGlassTone.accent : AppGlassTone.subtle,
+      tone: AppGlassTone.subtle,
       borderRadius: AppRadius.card,
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(
         children: [
           const NinjaSkeleton(
@@ -27,11 +27,17 @@ class MiniAppCardSkeleton extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                NinjaSkeleton.bar(height: titleHeight, widthFactor: .65),
+                NinjaSkeleton.bar(
+                  height: lineHeight(AppText.heading),
+                  widthFactor: .65,
+                ),
                 const SizedBox(height: 3),
-                NinjaSkeleton.bar(height: detailHeight),
+                NinjaSkeleton.bar(height: lineHeight(AppText.bodyRegular)),
                 const SizedBox(height: 6),
-                NinjaSkeleton.bar(height: 14 * textScale, widthFactor: .45),
+                NinjaSkeleton.bar(
+                  height: lineHeight(AppText.captionSmall),
+                  widthFactor: .45,
+                ),
               ],
             ),
           ),

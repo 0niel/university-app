@@ -30,19 +30,17 @@ class AppTourOverlay extends StatefulWidget {
 
 class _AppTourOverlayState extends State<AppTourOverlay>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
-  static const Duration _pulseDuration = Duration(milliseconds: 1700);
-  static const Duration _trackingInterval = Duration(milliseconds: 120);
+  static const Duration _pulseDuration = Duration(milliseconds: 700);
 
   late final AppTourController _controller =
       widget.controller ?? AppTourController.instance;
   late final AnimationController _pulse;
-  late bool _isTourActive;
-  Timer? _trackingTimer;
+  int? _highlightedStep;
+  bool _trackingScheduled = false;
 
   @override
   void initState() {
     super.initState();
-    _isTourActive = _controller.isActive;
     _pulse = AnimationController(vsync: this, duration: _pulseDuration);
     _controller
       ..router = widget.router
@@ -68,14 +66,13 @@ class _AppTourOverlayState extends State<AppTourOverlay>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _controller.removeListener(_onTourChanged);
-    _trackingTimer?.cancel();
     _pulse.dispose();
     super.dispose();
   }
 
   @override
   Future<bool> didPopRoute() async {
-    if (!_isTourActive) return false;
+    if (!_controller.isActive) return false;
     _controller.stop();
     return true;
   }
@@ -83,39 +80,40 @@ class _AppTourOverlayState extends State<AppTourOverlay>
   void _onTourChanged() {
     if (!mounted) return;
     _syncPulse();
-    setState(() => _isTourActive = _controller.isActive);
+    setState(() {});
   }
 
   void _syncPulse() {
-    final media = MediaQuery.maybeOf(context);
     final reduceMotion =
-        (media?.disableAnimations ?? false) ||
-        (media?.accessibleNavigation ?? false);
-    if (_isTourActive) {
-      _trackingTimer ??= Timer.periodic(
-        _trackingInterval,
-        (_) => _trackAnchor(),
-      );
-      _trackAnchor();
-    } else {
-      _trackingTimer?.cancel();
-      _trackingTimer = null;
-    }
-    final shouldAnimate = _isTourActive && !reduceMotion;
-    if (shouldAnimate == _pulse.isAnimating) return;
-    if (shouldAnimate) {
-      unawaited(_pulse.repeat());
-    } else {
+        (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+        (MediaQuery.maybeAccessibleNavigationOf(context) ?? false);
+    if (_controller.step?.target != null) _scheduleAnchorTracking();
+    if (!_controller.isActive || reduceMotion) {
+      _highlightedStep = null;
       _pulse
         ..stop()
         ..value = 0;
+    } else if (!_controller.isMoving &&
+        _controller.hole != null &&
+        _highlightedStep != _controller.index) {
+      _highlightedStep = _controller.index;
+      _pulse.forward(from: 0);
     }
   }
 
-  void _trackAnchor() {
-    final target = _controller.step?.target;
-    if (target == null) return;
-    _controller.syncHole(AppTourAnchors.rectOf(target));
+  void _scheduleAnchorTracking() {
+    if (_trackingScheduled) return;
+    _trackingScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _trackingScheduled = false;
+      if (!mounted) return;
+      final target = _controller.step?.target;
+      if (target == null) return;
+      if (!_controller.isMoving) {
+        _controller.syncHole(AppTourAnchors.rectOf(target));
+      }
+      _scheduleAnchorTracking();
+    });
   }
 
   Rect? _localHole(Rect? hole) {

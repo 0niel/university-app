@@ -1,4 +1,3 @@
-import 'package:app_ui/app_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:rtu_mirea_app/services/models/service_entry.dart';
 import 'package:rtu_mirea_app/services/view/widgets/service_row.dart';
@@ -34,11 +33,39 @@ class ServicesGrid extends StatelessWidget {
   final bool compact;
   final bool _sliver;
 
-  static int columnsFor(BuildContext context, double width) =>
-      AppAdaptiveGrid.columnsFor(context, width);
+  static int columnsFor(BuildContext context, double width) {
+    if (MediaQuery.textScalerOf(context).scale(16) >= 24 || width < 245) {
+      return 1;
+    }
+    if (width >= 900) return 4;
+    if (width >= 620) return 3;
+    return 2;
+  }
+
+  static Widget row(
+    int offset,
+    int columns,
+    int count,
+    IndexedWidgetBuilder itemBuilder,
+    BuildContext context,
+  ) => Row(
+    children: [
+      for (var column = 0; column < columns; column++) ...[
+        if (column != 0) const SizedBox(width: 12),
+        Expanded(
+          child: offset + column < count
+              ? IndexedSemantics(
+                  index: offset + column,
+                  child: itemBuilder(context, offset + column),
+                )
+              : const SizedBox.shrink(),
+        ),
+      ],
+    ],
+  );
 
   Widget _buildItem(BuildContext context, int index) {
-    final entry = entries.elementAtOrNull(index)!;
+    final entry = entries[index];
     return ServiceRow(
       key: ValueKey(entry.id),
       entry: entry,
@@ -51,15 +78,39 @@ class ServicesGrid extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => _sliver
-      ? AppSliverAdaptiveGrid(
-          itemCount: entries.length,
-          itemBuilder: _buildItem,
-        )
-      : AppAdaptiveGrid(
-          children: [
-            for (var index = 0; index < entries.length; index++)
-              _buildItem(context, index),
-          ],
+  Widget build(BuildContext context) {
+    if (!_sliver) {
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final columns = columnsFor(context, constraints.maxWidth);
+          return Column(
+            children: [
+              for (var index = 0; index < entries.length; index += columns)
+                row(index, columns, entries.length, _buildItem, context),
+            ],
+          );
+        },
+      );
+    }
+    final layouts = <int, Widget>{};
+    return SliverLayoutBuilder(
+      builder: (context, constraints) {
+        final columns = columnsFor(context, constraints.crossAxisExtent);
+        return layouts.putIfAbsent(
+          columns,
+          () => SliverList.builder(
+            itemCount: (entries.length / columns).ceil(),
+            addSemanticIndexes: false,
+            itemBuilder: (context, index) => row(
+              index * columns,
+              columns,
+              entries.length,
+              _buildItem,
+              context,
+            ),
+          ),
         );
+      },
+    );
+  }
 }

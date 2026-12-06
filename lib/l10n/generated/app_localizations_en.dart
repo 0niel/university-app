@@ -4486,6 +4486,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get miniAppsTitle => 'Mini apps';
 
   @override
+  String get miniAppsCategories => 'Categories';
+
+  @override
+  String get miniAppsFeaturedPick => 'Featured';
+
+  @override
   String miniAppsSearchResultsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -4548,7 +4554,7 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: '$count launches',
       one: '$count launch',
-      zero: 'no launches',
+      zero: '0 launches',
     );
     return '$_temp0';
   }
@@ -6739,7 +6745,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get miniAppsSortTop => 'Top rated';
 
   @override
-  String get miniAppsRecents => 'Recently opened';
+  String get miniAppsRecents => 'Recent';
 
   @override
   String get miniAppsFeature => 'Feature in catalog';

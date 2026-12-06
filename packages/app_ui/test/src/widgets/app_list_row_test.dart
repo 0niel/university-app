@@ -93,7 +93,7 @@ void main() {
 
       final text = tester.widget<Text>(find.text('Итог'));
       expect(text.style?.fontWeight, FontWeight.w600);
-      expect(text.style?.fontSize, 14);
+      expect(text.style?.fontSize, 15);
     });
 
     testWidgets('a trailing button keeps handling its own tap', (tester) async {

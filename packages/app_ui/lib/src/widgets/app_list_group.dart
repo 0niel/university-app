@@ -44,26 +44,17 @@ class AppListGroup extends StatelessWidget {
       }
     }
 
-    Widget group = DecoratedBox(
+    final corners = BorderRadius.circular(radius);
+    final outline = AppSurfaceStyle.contentOutline(context);
+    Widget group = Container(
+      padding: EdgeInsets.zero,
       decoration: BoxDecoration(
         color: color ?? colors.surface,
-        borderRadius: BorderRadius.circular(radius),
-        gradient: color == null
-            ? LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Color.alphaBlend(
-                    colors.white.withValues(alpha: colors.isDark ? .025 : .22),
-                    colors.surface,
-                  ),
-                  colors.surface,
-                ],
-              )
-            : null,
+        borderRadius: corners,
+        border: outline,
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(radius),
+        borderRadius: corners,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -72,14 +63,6 @@ class AppListGroup extends StatelessWidget {
       ),
     );
 
-    group = DecoratedBox(
-      position: DecorationPosition.foreground,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(radius),
-        border: AppSurfaceStyle.outline(context),
-      ),
-      child: group,
-    );
     if (margin != null) {
       group = Padding(padding: margin!, child: group);
     }

@@ -35,10 +35,9 @@ class MiniAppCard extends StatelessWidget {
       pressedScale: 1,
       haptics: true,
       child: AppGlassSurface(
-        tone: app.isFeatured ? AppGlassTone.accent : AppGlassTone.subtle,
-        tint: accent,
+        tone: AppGlassTone.subtle,
         borderRadius: AppRadius.card,
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         child: Opacity(
           opacity: app.isHidden ? 0.55 : 1,
           child: Row(
@@ -46,6 +45,7 @@ class MiniAppCard extends StatelessWidget {
               ExcludeSemantics(
                 child: MiniAppIconTile(
                   emoji: app.iconEmoji,
+                  iconUrl: app.iconUrl,
                   accent: accent,
                   size: 48,
                 ),

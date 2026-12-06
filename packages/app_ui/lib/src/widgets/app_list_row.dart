@@ -14,14 +14,17 @@ class AppListRow extends StatelessWidget {
     this.leading,
     this.subtitle,
     this.titleMaxLines = 1,
+    this.footer,
     this.meta,
     this.trailing,
     this.isFirst = false,
     this.dense = false,
+    this.horizontalPadding = AppSpacing.lg,
     this.strong = false,
     this.destructive = false,
     this.showChevron,
     this.onTap,
+    this.onLongPress,
     this.onDelete,
   });
 
@@ -29,14 +32,17 @@ class AppListRow extends StatelessWidget {
   final String title;
   final String? subtitle;
   final int? titleMaxLines;
+  final Widget? footer;
   final String? meta;
   final Widget? trailing;
   final bool isFirst;
   final bool dense;
+  final double horizontalPadding;
   final bool strong;
   final bool destructive;
   final bool? showChevron;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
   final VoidCallback? onDelete;
 
   @override
@@ -62,17 +68,18 @@ class AppListRow extends StatelessWidget {
 
     Widget row = AppPressable(
       onTap: onTap,
-      semanticsButton: onTap != null,
+      onLongPress: onLongPress,
+      semanticsButton: onTap != null || onLongPress != null,
       child: AppControlSurface(
         color: const Color(0x00000000),
         borderRadius: AppRadius.none,
         tone: AppControlSurfaceTone.quiet,
-        enabled: onTap != null,
+        enabled: onTap != null || onLongPress != null,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48),
           child: Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
+              horizontal: horizontalPadding,
               vertical: vertical,
             ),
             child: Row(
@@ -103,6 +110,10 @@ class AppListRow extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: AppText.caption.copyWith(color: colors.muted),
                         ),
+                      ],
+                      if (footer != null) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        footer!,
                       ],
                     ],
                   ),

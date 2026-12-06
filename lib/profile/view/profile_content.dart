@@ -11,7 +11,7 @@ class _ProfileContent extends StatefulWidget {
 
 class _ProfileContentState extends State<_ProfileContent> {
   final ScrollController _scrollController = ScrollController();
-  String? _version;
+  late final Future<String?> _version = _loadVersion();
 
   ProfileState get state => widget.state;
 
@@ -19,7 +19,6 @@ class _ProfileContentState extends State<_ProfileContent> {
   void initState() {
     super.initState();
     TabReselectNotifier.instance.addListener(_onTabReselect);
-    unawaited(_loadVersion());
   }
 
   @override
@@ -29,14 +28,15 @@ class _ProfileContentState extends State<_ProfileContent> {
     super.dispose();
   }
 
-  Future<void> _loadVersion() async {
+  Future<String?> _loadVersion() async {
     try {
       final info = await PackageInfo.fromPlatform();
-      if (mounted) setState(() => _version = info.version);
+      return info.version;
     } on Exception catch (error, stackTrace) {
       FlutterError.reportError(
         FlutterErrorDetails(exception: error, stack: stackTrace),
       );
+      return null;
     }
   }
 
@@ -214,12 +214,15 @@ class _ProfileContentState extends State<_ProfileContent> {
                   title: l10n.settingsTitle,
                   onTap: () => const ProfileSettingsRoute().push<void>(context),
                 ),
-                ProfileLinkRow(
-                  icon: AppLineIcon.info,
-                  title: l10n.aboutApp,
-                  meta: _version,
-                  showChevron: false,
-                  onTap: () => const AboutAppRoute().push<void>(context),
+                FutureBuilder<String?>(
+                  future: _version,
+                  builder: (context, version) => ProfileLinkRow(
+                    icon: AppLineIcon.info,
+                    title: l10n.aboutApp,
+                    meta: version.data,
+                    showChevron: false,
+                    onTap: () => const AboutAppRoute().push<void>(context),
+                  ),
                 ),
               ],
             ),

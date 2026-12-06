@@ -194,15 +194,10 @@ class _NinjaInviteSheetState extends State<NinjaInviteSheet> {
           style: AppText.captionSmall.copyWith(color: colors.muted),
         ),
         const SizedBox(height: 28),
-        NinjaInput(
+        AppSearchField(
           controller: _controller,
           onChanged: _onQueryChanged,
-          placeholder: l10n.studyGroupInviteSearchHint,
-          leadingIcon: AppLineIconWidget(
-            .search,
-            size: 17,
-            color: colors.muted,
-          ),
+          hintText: l10n.studyGroupInviteSearchHint,
         ),
         const SizedBox(height: 14),
         NinjaStateSwitcher(

@@ -20,13 +20,9 @@ class SchedulePageHeader extends StatelessWidget {
       ),
       child: Row(
         children: [
-          AppIconButton(
-            icon: const AppLineIconWidget(
-              .chevronL,
-              size: 20,
-            ),
-            tooltip: context.l10n.back,
-            onPressed: () => Navigator.of(context).maybePop(),
+          AppHeaderCircleButton.back(
+            semanticsLabel: context.l10n.back,
+            onTap: () => Navigator.of(context).maybePop(),
           ),
           Expanded(
             child: Text(

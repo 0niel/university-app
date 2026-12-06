@@ -99,40 +99,18 @@ class FreeRoomsList extends StatelessWidget {
             ),
           DecoratedSliver(
             key: const ValueKey('free-rooms-list'),
-            position: DecorationPosition.foreground,
             decoration: BoxDecoration(
+              color: colors.surface,
               borderRadius: radius,
-              border: AppSurfaceStyle.outline(context),
+              border: AppSurfaceStyle.contentOutline(context),
             ),
-            sliver: DecoratedSliver(
-              decoration: BoxDecoration(
-                color: colors.surface,
-                borderRadius: radius,
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    Color.alphaBlend(
-                      colors.white.withValues(
-                        alpha: colors.isDark ? .025 : .22,
-                      ),
-                      colors.surface,
-                    ),
-                    colors.surface,
-                  ],
-                ),
-              ),
-              sliver: SliverList.separated(
-                itemCount: rooms.length,
-                addRepaintBoundaries: false,
-                itemBuilder: (context, index) =>
-                    _row(context, rooms[index], current),
-                separatorBuilder: (context, index) => AppDivider(
-                  color: colors.line.withValues(
-                    alpha: colors.line.a * (colors.isDark ? .62 : .75),
-                  ),
-                ),
-              ),
+            sliver: SliverList.separated(
+              itemCount: rooms.length,
+              addRepaintBoundaries: false,
+              itemBuilder: (context, index) =>
+                  _row(context, rooms[index], current),
+              separatorBuilder: (context, index) =>
+                  AppDivider(indent: 72, color: colors.line),
             ),
           ),
         ],
@@ -163,6 +141,7 @@ class FreeRoomsList extends StatelessWidget {
           else
             AppListGroup(
               key: const ValueKey('free-rooms-list'),
+              dividerIndent: 72,
               children: [
                 for (final room in rooms) _row(context, room, current),
               ],

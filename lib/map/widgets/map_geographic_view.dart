@@ -57,7 +57,6 @@ class _MapGeographicViewState extends State<MapGeographicView> {
       children: [
         AppInnerHeader(
           title: '${widget.campusName} · на карте',
-          titleStyle: AppText.title,
           onBack: () => Navigator.pop(context),
         ),
         Expanded(

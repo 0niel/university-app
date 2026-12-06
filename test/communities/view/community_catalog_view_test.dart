@@ -89,7 +89,7 @@ void main() {
       textScaler: const TextScaler.linear(2),
     );
     expect(find.byType(AppChipRow<String?>), findsOneWidget);
-    expect(find.byType(AppSearchBar), findsNothing);
+    expect(find.byType(AppSearchField), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -159,9 +159,11 @@ void main() {
     await tester.pumpApp(
       subject(const CommunityCatalogState(status: .success, catalog: catalog)),
     );
-    await tester.ensureVisible(find.text('Поиск'));
-    await tester.tap(find.text('Поиск'));
+    final search = find.bySemanticsLabel('Поиск');
+    expect(search, findsOneWidget);
+    await tester.tap(search);
     await tester.pumpAndSettle();
+    expect(find.byType(AppSearchField), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'robot');
     verify(() => cubit.queryChanged('robot')).called(1);
     await tester.testTextInput.receiveAction(TextInputAction.done);

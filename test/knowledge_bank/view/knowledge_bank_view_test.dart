@@ -530,7 +530,7 @@ void main() {
       verify(() => cubit.typeChanged('all')).called(1);
     });
 
-    testWidgets('the header matches the design and pull refresh stays wired', (
+    testWidgets('header has a 48dp back target and pull to refresh works', (
       tester,
     ) async {
       when(() => cubit.state).thenReturn(
@@ -553,7 +553,7 @@ void main() {
       expect(button, findsOneWidget);
       expect(
         tester.getSize(button),
-        const Size(44, 44),
+        const Size(48, 48),
       );
 
       final title = tester.widget<Text>(find.text('Банк знаний'));

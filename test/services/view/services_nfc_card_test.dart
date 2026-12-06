@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:rtu_mirea_app/l10n/l10n.dart';
 import 'package:rtu_mirea_app/nfc_pass/bloc/nfc_hce_cubit.dart';
 import 'package:rtu_mirea_app/nfc_pass/bloc/nfc_pass_cubit.dart';
 import 'package:rtu_mirea_app/nfc_pass/bloc/pass_security_cubit.dart';
@@ -96,6 +97,25 @@ void main() {
     verifyNever(pass.claimTurnstilePriority);
   });
 
+  testWidgets('a bound pass names unavailable and disabled NFC accurately', (
+    tester,
+  ) async {
+    when(() => hce.state).thenReturn(const NfcHceState(loaded: true));
+    await tester.pumpApp(subject());
+    final control = find.byKey(const ValueKey('services-nfc-card'));
+    final l10n = tester.element(control).l10n;
+    expect(find.text(l10n.servicesNfcUnavailableSub), findsOneWidget);
+    expect(find.text(l10n.servicesNfcOpenTitle), findsNothing);
+
+    when(() => hce.state).thenReturn(
+      const NfcHceState(available: true, enabled: false, loaded: true),
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpApp(subject());
+    expect(find.text(l10n.biometricOff), findsOneWidget);
+    expect(find.text(l10n.servicesNfcOpenTitle), findsNothing);
+  });
+
   testWidgets('successful unlock activates for exactly thirty seconds', (
     tester,
   ) async {
@@ -103,10 +123,40 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('services-nfc-card')));
     await tester.pump();
     verify(pass.claimTurnstilePriority).called(1);
+    final l10n = tester.element(find.byType(ServicesNfcCard)).l10n;
+    expect(find.text(l10n.servicesNfcActiveSub), findsOneWidget);
     await tester.pump(const Duration(seconds: 29));
     verifyNever(pass.releaseTurnstilePriority);
     await tester.pump(const Duration(seconds: 1));
     verify(pass.releaseTurnstilePriority).called(1);
+  });
+
+  testWidgets('the active pass card is a single accessible cancel action', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpApp(subject(), size: const Size(320, 700));
+    final card = find.byKey(const ValueKey('services-nfc-card'));
+    expect(
+      find.descendant(of: card, matching: find.byType(AppCard)),
+      findsOneWidget,
+    );
+    final bounds = tester.getRect(card);
+    final edge = Offset(bounds.right - 3, bounds.center.dy);
+    await tester.tapAt(edge);
+    await tester.pump();
+    final l10n = tester.element(card).l10n;
+    expect(
+      find.bySemanticsLabel(
+        '${l10n.servicesNfcActiveTitle}, ${l10n.servicesNfcActiveSub}',
+      ),
+      findsOneWidget,
+    );
+    await tester.tapAt(edge);
+    await tester.pump();
+    expect(find.text(l10n.servicesNfcOpenTitle), findsOneWidget);
+    verify(pass.releaseTurnstilePriority).called(1);
+    semantics.dispose();
   });
 
   testWidgets('disposal releases active priority without looking up context', (

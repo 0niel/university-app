@@ -321,12 +321,17 @@ abstract final class ServicesDirectory {
       '/services/mentorship',
       '/services/team-finder',
     ];
+    final campusEntries = campus(context, config);
+    final studyEntries = study(context, examDays: examDays);
+    final communityEntries = community(context);
+    final studentLifeEntries = studentLife(context);
+    final usefulEntries = useful(context, config);
     final owned = _unique([
-      ...campus(context, config),
-      ...study(context, examDays: examDays),
-      ...community(context),
-      ...studentLife(context),
-      ...useful(context, config),
+      ...campusEntries,
+      ...studyEntries,
+      ...communityEntries,
+      ...studentLifeEntries,
+      ...usefulEntries,
     ]);
     const unpinnedRoutes = {
       '/services/free-rooms',
@@ -362,27 +367,27 @@ abstract final class ServicesDirectory {
       ServiceSectionEntries(
         key: sectionCampus,
         title: l10n.servicesSectionCampus,
-        entries: campus(context, config).where(unpinned).toList(),
+        entries: campusEntries.where(unpinned).toList(),
       ),
       ServiceSectionEntries(
         key: sectionStudy,
         title: l10n.servicesSectionStudy,
-        entries: study(context, examDays: examDays).where(unpinned).toList(),
+        entries: studyEntries.where(unpinned).toList(),
       ),
       ServiceSectionEntries(
         key: sectionCommunity,
         title: l10n.servicesSectionCommunity,
-        entries: community(context).where(unpinned).toList(),
+        entries: communityEntries.where(unpinned).toList(),
       ),
       ServiceSectionEntries(
         key: sectionStudentLife,
         title: l10n.servicesSectionStudentLife,
-        entries: studentLife(context).where(unpinned).toList(),
+        entries: studentLifeEntries.where(unpinned).toList(),
       ),
       ServiceSectionEntries(
         key: sectionUseful,
         title: l10n.servicesSectionUseful,
-        entries: useful(context, config).where(unpinned).toList(),
+        entries: usefulEntries.where(unpinned).toList(),
       ),
     ];
     final remote = [...?catalog?.sections]

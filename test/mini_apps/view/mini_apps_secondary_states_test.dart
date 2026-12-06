@@ -390,7 +390,7 @@ void main() {
     },
   );
 
-  testWidgets('inner header keeps 20px margin and 44px back target', (
+  testWidgets('inner header keeps 20dp margin and 48dp back target', (
     tester,
   ) async {
     var returned = false;
@@ -412,7 +412,7 @@ void main() {
       AppSpacing.screenTop,
     );
     expect(backRect.center.dy, titleRect.center.dy);
-    expect(tester.getSize(back), const Size(44, 44));
+    expect(tester.getSize(back), const Size(48, 48));
     final title = tester.widget<Text>(find.text('Мини-аппы'));
     expect(title.style?.fontFamily, AppText.displaySmall.fontFamily);
     expect(title.style?.fontSize, 28);

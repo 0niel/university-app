@@ -4,7 +4,6 @@ import 'dart:math' as math;
 
 import 'package:app_ui/app_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rtu_mirea_app/l10n/l10n.dart';
 import 'package:video_player/video_player.dart';
 
@@ -31,20 +30,10 @@ class NfcPassCard extends StatelessWidget {
   static const double previewWidth = 280;
   static const double textScrimOpacity = .72;
 
-  static LinearGradient backgroundGradient(BuildContext context) {
-    return LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [
-        Color.alphaBlend(
-          context.colors.accent.withValues(alpha: .16),
-          AppColors.dark.surface2,
-        ),
-        AppColors.dark.surface,
-        AppColors.dark.canvas,
-      ],
-    );
-  }
+  static Color backgroundColor(BuildContext context) => Color.alphaBlend(
+    context.colors.accent.withValues(alpha: .12),
+    AppColors.dark.surface,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -54,53 +43,45 @@ class NfcPassCard extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: maxWidth),
         child: LayoutBuilder(
-          builder: (context, constraints) => AppGlassSurface(
+          builder: (context, constraints) => ClipRRect(
             key: const ValueKey('nfc-pass-wallet'),
-            borderRadius: AppRadius.card,
-            color: AppColors.dark.surface,
-            child: Padding(
-              padding: const EdgeInsets.all(1.5),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadius.card - 1.5),
-                child: Stack(
-                  children: [
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            child: ColoredBox(
+              color: backgroundColor(context),
+              child: Stack(
+                children: [
+                  if (filePath == null)
                     Positioned.fill(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: backgroundGradient(context),
+                      child: CustomPaint(
+                        painter: _NfcCardDecoration(
+                          accent: context.colors.accent,
                         ),
-                        child: CustomPaint(
-                          painter: _NfcCardDecoration(
-                            accent: context.colors.accent,
-                          ),
-                        ),
+                      ),
+                    )
+                  else ...[
+                    Positioned.fill(
+                      child: _NfcCardBackground(
+                        filePath: filePath,
+                        isVideo: isVideo,
                       ),
                     ),
-                    if (filePath != null) ...[
-                      Positioned.fill(
-                        child: _NfcCardBackground(
-                          filePath: filePath,
-                          isVideo: isVideo,
-                        ),
-                      ),
-                      const Positioned.fill(
-                        child: ColoredBox(
-                          key: ValueKey('nfc-pass-media-scrim'),
-                          color: Color.fromRGBO(0, 0, 0, textScrimOpacity),
-                        ),
-                      ),
-                    ],
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minHeight: constraints.maxWidth / aspectRatio - 3,
-                      ),
-                      child: _NfcCardContent(
-                        passId: passId,
-                        emulationOff: emulationOff,
+                    const Positioned.fill(
+                      child: ColoredBox(
+                        key: ValueKey('nfc-pass-media-scrim'),
+                        color: Color.fromRGBO(0, 0, 0, textScrimOpacity),
                       ),
                     ),
                   ],
-                ),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxWidth / aspectRatio,
+                    ),
+                    child: _NfcCardContent(
+                      passId: passId,
+                      emulationOff: emulationOff,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

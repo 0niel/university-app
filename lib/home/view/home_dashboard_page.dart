@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:app_ui/app_ui.dart';
-import 'package:flutter/foundation.dart';
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rtu_mirea_app/community/cubit/deadlines/deadlines.dart';
@@ -14,6 +14,7 @@ import 'package:rtu_mirea_app/home/view/home_dashboard_metrics.dart';
 import 'package:rtu_mirea_app/navigation/tab_reselect_notifier.dart';
 import 'package:rtu_mirea_app/promo/promo.dart';
 import 'package:rtu_mirea_app/schedule/schedule.dart';
+import 'package:rtu_mirea_app/schedule/view/schedule_page/schedule_clock_ticker.dart';
 import 'package:rtu_mirea_app/services/services.dart';
 import 'package:rtu_mirea_app/top_discussions/top_discussions.dart';
 
@@ -25,7 +26,7 @@ class HomeDashboardPage extends StatefulWidget {
 }
 
 class _HomeDashboardPageState extends State<HomeDashboardPage>
-    with WidgetsBindingObserver {
+    with ScheduleClockTicker<HomeDashboardPage> {
   final _scrollController = ScrollController();
   final GlobalKey _searchKey = GlobalKey();
   late final DeadlinesCubit _deadlines;
@@ -33,17 +34,14 @@ class _HomeDashboardPageState extends State<HomeDashboardPage>
   late final HomeGamificationCubit _gamification;
   late final HomeIdentityCubit _identity;
   final HomeStoriesCubit _stories = HomeStoriesCubit();
-  DateTime _now = DateTime.now();
+  DateTime _now = clock.now();
   late DateTime _selectedDay = DateUtils.dateOnly(_now);
-  Timer? _clock;
   StreamSubscription<ScheduleState>? _scheduleSubscription;
-  ValueListenable<TickerModeData>? _tickerMode;
   bool _catalogRequested = false;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
     TabReselectNotifier.instance.addListener(_onTabReselect);
     _deadlines = DeadlinesCubit(repository: context.read());
     _discourse = DiscourseBloc(context.read())
@@ -84,47 +82,26 @@ class _HomeDashboardPageState extends State<HomeDashboardPage>
       unawaited(context.read<ServiceCatalogCubit>().load(locale: locale));
       unawaited(context.read<PromoBannersCubit>().load(locale: locale));
     }
-    final mode = TickerMode.getValuesNotifier(context);
-    if (identical(mode, _tickerMode)) return;
-    _tickerMode?.removeListener(_syncClock);
-    _tickerMode = mode;
-    _tickerMode?.addListener(_syncClock);
-    _restartClock();
-  }
-
-  void _syncClock() {
-    if (mounted) setState(_restartClock);
-  }
-
-  void _restartClock() {
-    _clock?.cancel();
-    _clock = null;
-    if (_tickerMode?.value.enabled != true) return;
-    _updateClock();
-    _clock = Timer.periodic(const Duration(seconds: 30), (_) {
-      if (mounted) setState(_updateClock);
-    });
-  }
-
-  void _updateClock() {
-    final next = DateTime.now();
-    if (DateUtils.isSameDay(_selectedDay, _now)) {
-      _selectedDay = DateUtils.dateOnly(next);
-    }
-    _now = next;
   }
 
   @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    switch (state) {
-      case AppLifecycleState.resumed:
-        _syncClock();
-      case AppLifecycleState.paused || AppLifecycleState.hidden:
-        _clock?.cancel();
-        _clock = null;
-      case AppLifecycleState.detached || AppLifecycleState.inactive:
-        break;
+  bool get isClockTickNeeded => true;
+
+  @override
+  void onClockTick() {
+    final next = clock.now();
+    if (DateUtils.isSameDay(next, _now) &&
+        next.hour == _now.hour &&
+        next.minute == _now.minute &&
+        next.timeZoneOffset == _now.timeZoneOffset) {
+      return;
     }
+    setState(() {
+      if (DateUtils.isSameDay(_selectedDay, _now)) {
+        _selectedDay = DateUtils.dateOnly(next);
+      }
+      _now = next;
+    });
   }
 
   void _onTabReselect() {
@@ -186,10 +163,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage>
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
     TabReselectNotifier.instance.removeListener(_onTabReselect);
-    _tickerMode?.removeListener(_syncClock);
-    _clock?.cancel();
     _scrollController.dispose();
     unawaited(_scheduleSubscription?.cancel());
     unawaited(_deadlines.close());

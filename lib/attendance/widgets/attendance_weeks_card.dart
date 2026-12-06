@@ -82,19 +82,17 @@ class AttendanceWeekBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final ratio = week.ratio ?? AttendanceWeeksCard.emptyRatio;
+    final color = colorOf(colors, week);
     return Align(
       alignment: Alignment.bottomCenter,
       child: FractionallySizedBox(
         heightFactor: ratio.clamp(AttendanceWeeksCard.emptyRatio, 1),
-        child: Opacity(
-          opacity: 0.85,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: colorOf(colors, week),
-              borderRadius: BorderRadius.circular(AppRadius.xs),
-            ),
-            child: const SizedBox.expand(),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: color.a * .85),
+            borderRadius: BorderRadius.circular(AppRadius.xs),
           ),
+          child: const SizedBox.expand(),
         ),
       ),
     );

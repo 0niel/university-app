@@ -1,5 +1,4 @@
 import 'package:academic_calendar/academic_calendar.dart';
-import 'package:collection/collection.dart';
 import 'package:equatable/equatable.dart';
 import 'package:rtu_mirea_app/attendance/models/models.dart';
 import 'package:schedule_repository/schedule_repository.dart';
@@ -28,107 +27,104 @@ class AttendanceState extends Equatable {
 
   bool get isEmpty => lessons.isEmpty && absences.isEmpty;
 
-  List<Absence> get semesterAbsences => [
-    for (final absence in absences)
-      if (_inSemester(absence.day)) absence,
-  ];
-
-  List<AttendanceSubject> get subjects {
-    final order = <String>[];
-    final held = <String, int>{};
-    for (final lesson in lessons) {
-      final name = lesson.subject.trim();
-      if (name.isEmpty) continue;
-      if (!held.containsKey(name)) order.add(name);
-      held[name] =
-          (held[name] ?? 0) +
-          lesson.dates.toSet().where((date) => _isHeld(lesson, date)).length;
-    }
-    final recordedAbsences = semesterAbsences;
-    for (final absence in recordedAbsences) {
-      if (held.containsKey(absence.subject)) continue;
-      order.add(absence.subject);
-      held[absence.subject] = 0;
-    }
+  List<Absence> get semesterAbsences {
+    final start = semesterStart;
+    final end = today;
     return [
-      for (final name in order)
-        AttendanceSubject(
-          subject: name,
-          total: held[name] ?? 0,
-          misses: recordedAbsences
-              .where((absence) => absence.subject == name)
-              .sorted(
-                (a, b) => b.date.compareTo(a.date),
-              ),
-        ),
+      for (final absence in absences)
+        if (!absence.day.isBefore(start) && !absence.day.isAfter(end)) absence,
     ];
   }
 
-  int? get totalPercent {
-    var total = 0;
-    var attended = 0;
-    for (final subject in subjects) {
-      total += subject.total;
-      attended += subject.attended;
-    }
-    return total == 0 ? null : (attended / total * 100).round();
-  }
-
+  List<AttendanceSubject> get subjects => summary.subjects;
+  int? get totalPercent => summary.totalPercent;
   int get missedCount => semesterAbsences.length;
-
-  int get riskCount => subjects.where((subject) => subject.isRisk).length;
-
-  AttendanceSubject? get riskSubject =>
-      subjects.firstWhereOrNull((subject) => subject.isRisk);
+  int get riskCount => summary.riskSubjects.length;
+  AttendanceSubject? get riskSubject => summary.riskSubjects.firstOrNull;
 
   int get currentWeekIndex =>
       (today.difference(semesterStart).inDays ~/ 7).clamp(0, weekCount - 1);
 
-  List<AttendanceWeek> get weeks {
-    final start = semesterStart;
-    final recordedAbsences = semesterAbsences;
-    return [
-      for (var index = 0; index < weekCount; index++)
-        _week(index, start.add(Duration(days: 7 * index)), recordedAbsences),
-    ];
-  }
+  List<AttendanceWeek> get weeks => summary.weeks;
 
-  AttendanceWeek _week(
-    int index,
-    DateTime start,
-    List<Absence> recordedAbsences,
-  ) {
-    final end = start.add(const Duration(days: 7));
-    bool inWeek(DateTime day) => !day.isBefore(start) && day.isBefore(end);
-    var total = 0;
+  AttendanceSummary get summary {
+    final current = now ?? DateTime.now();
+    final today = _dayOnly(current);
+    final start = _dayOnly(getSemesterStartWithPeriod(getPeriod(today)));
+    final currentWeek = (today.difference(start).inDays ~/ 7).clamp(
+      0,
+      weekCount - 1,
+    );
+    final weeklyTotals = List<int>.filled(weekCount, 0);
+    final weeklyMisses = List<int>.filled(weekCount, 0);
+    final held = <String, int>{};
+    final misses = <String, List<Absence>>{};
+
     for (final lesson in lessons) {
-      total += lesson.dates.toSet().where((date) {
+      final name = lesson.subject.trim();
+      var total = 0;
+      final end = lesson.lessonBells.endTime;
+      for (final date in lesson.dates.toSet()) {
         final day = _dayOnly(date);
-        return inWeek(day) && _isHeld(lesson, date);
-      }).length;
+        if (day.isBefore(start) || day.isAfter(today)) continue;
+        final finished = DateTime(
+          day.year,
+          day.month,
+          day.day,
+          end.hour,
+          end.minute,
+        );
+        if (finished.isAfter(current)) continue;
+        total++;
+        final week = day.difference(start).inDays ~/ 7;
+        if (week < weekCount) weeklyTotals[week]++;
+      }
+      if (name.isNotEmpty) held[name] = (held[name] ?? 0) + total;
     }
-    return AttendanceWeek(
-      index: index,
-      total: total,
-      misses: recordedAbsences.where((absence) => inWeek(absence.day)).length,
-      isCurrent: index == currentWeekIndex,
-    );
-  }
 
-  bool _inSemester(DateTime day) =>
-      !day.isBefore(semesterStart) && !day.isAfter(today);
+    var missedCount = 0;
+    for (final absence in absences) {
+      final day = absence.day;
+      if (day.isBefore(start) || day.isAfter(today)) continue;
+      missedCount++;
+      final week = day.difference(start).inDays ~/ 7;
+      if (week < weekCount) weeklyMisses[week]++;
+      (misses[absence.subject] ??= []).add(absence);
+      held.putIfAbsent(absence.subject, () => 0);
+    }
 
-  bool _isHeld(LessonSchedulePart lesson, DateTime date) {
-    if (!_inSemester(_dayOnly(date))) return false;
-    final end = lesson.lessonBells.endTime;
-    final finished = DateTime(
-      date.year,
-      date.month,
-      date.day,
-      end.hour,
-      end.minute,
+    final subjects = <AttendanceSubject>[];
+    final riskSubjects = <AttendanceSubject>[];
+    var total = 0;
+    var attended = 0;
+    for (final entry in held.entries) {
+      final subjectMisses = misses[entry.key]
+        ?..sort((a, b) => b.date.compareTo(a.date));
+      final subject = AttendanceSubject(
+        subject: entry.key,
+        total: entry.value,
+        misses: subjectMisses ?? const [],
+      );
+      subjects.add(subject);
+      if (subject.isRisk) riskSubjects.add(subject);
+      total += subject.total;
+      attended += subject.attended;
+    }
+    return AttendanceSummary(
+      subjects: subjects,
+      riskSubjects: riskSubjects,
+      missedCount: missedCount,
+      totalPercent: total == 0 ? null : (attended / total * 100).round(),
+      weeks: [
+        for (var week = 0; week < weekCount; week++)
+          AttendanceWeek(
+            index: week,
+            total: weeklyTotals[week],
+            misses: weeklyMisses[week],
+            isCurrent: week == currentWeek,
+          ),
+      ],
     );
-    return !finished.isAfter(now ?? DateTime.now());
   }
 
   static DateTime _dayOnly(DateTime date) =>
@@ -155,3 +151,19 @@ class AttendanceState extends Equatable {
 }
 
 enum AttendanceStatus { initial, loading, ready, failure }
+
+class AttendanceSummary {
+  const AttendanceSummary({
+    required this.subjects,
+    required this.riskSubjects,
+    required this.weeks,
+    required this.missedCount,
+    required this.totalPercent,
+  });
+
+  final List<AttendanceSubject> subjects;
+  final List<AttendanceSubject> riskSubjects;
+  final List<AttendanceWeek> weeks;
+  final int missedCount;
+  final int? totalPercent;
+}

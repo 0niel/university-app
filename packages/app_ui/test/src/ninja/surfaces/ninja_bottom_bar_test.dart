@@ -98,6 +98,63 @@ void main() {
       );
     }
 
+    for (final scale in [1.0, 2.0]) {
+      testWidgets('flat bar labels, hit targets and safe area at ${scale}x', (
+        tester,
+      ) async {
+        late double extent;
+        var selection = 0;
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.generateTheme(
+              AppColors.light,
+              Brightness.light,
+              glassEnabled: false,
+            ),
+            home: Center(
+              child: MediaQuery(
+                data: MediaQueryData(
+                  padding: const EdgeInsets.only(bottom: 24),
+                  textScaler: TextScaler.linear(scale),
+                ),
+                child: SizedBox(
+                  width: 320,
+                  child: Builder(
+                    builder: (context) {
+                      extent = NinjaBottomBar.extentOf(context);
+                      return NinjaBottomBar(
+                        items: items,
+                        currentIndex: selection,
+                        onSelected: (index) => selection = index,
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(tester.getSize(find.byType(NinjaBottomBar)).height, extent);
+        if (scale == 1) expect(extent, 64 + 24);
+        expect(find.byType(AppGlassSurface), findsNothing);
+        expect(
+          find.byKey(const ValueKey('navigation-selection')),
+          findsNothing,
+        );
+        for (final item in items) {
+          expect(find.text(item.label), findsOneWidget);
+          final target = tester.getSize(find.bySemanticsLabel(item.label));
+          expect(target.width, greaterThanOrEqualTo(44));
+          expect(target.height, greaterThanOrEqualTo(44));
+        }
+        expect(kitStyleOf(tester, 'Дом')?.color, kitColors.accent);
+        expect(kitStyleOf(tester, 'Карта')?.color, kitColors.muted);
+        await tester.tap(find.text('Карта'));
+        expect(selection, 2);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
     testWidgets('keeps the glass bar compact with one moving selection', (
       tester,
     ) async {

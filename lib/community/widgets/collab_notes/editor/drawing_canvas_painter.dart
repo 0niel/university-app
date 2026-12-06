@@ -35,14 +35,16 @@ class DrawingCanvasPainter extends CustomPainter {
     final bounds = Offset.zero & (canvasSize ?? size);
     canvas
       ..drawRect(bounds, Paint()..color = backgroundColor)
-      ..clipRect(bounds)
-      ..saveLayer(bounds, Paint());
+      ..clipRect(bounds);
+    if (strokes.any((stroke) => stroke.isEraser)) {
+      canvas.saveLayer(bounds, Paint());
+    }
+    final ink = Paint();
     for (final stroke in strokes) {
       canvas.drawPath(
         paths[stroke] ?? pathFor(stroke),
-        Paint()
+        ink
           ..color = stroke.color
-          ..style = PaintingStyle.fill
           ..blendMode = stroke.isEraser ? BlendMode.clear : BlendMode.srcOver,
       );
     }

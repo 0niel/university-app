@@ -44,11 +44,11 @@ class AppColors extends ThemeExtension<AppColors> {
   static const mapCanvasDark = Color(0xFF171A20);
 
   static const AppColors light = AppColors(
-    canvas: Color(0xFFF5F7FC),
+    canvas: Color(0xFFF3F4F6),
     surface: Color(0xFFFFFFFF),
-    surface2: Color(0xFFEBEFF7),
-    ink: Color(0xFF111724),
-    muted: Color(0xFF647086),
+    surface2: Color(0xFFEBEDF0),
+    ink: Color(0xFF17191C),
+    muted: Color(0xFF5D6570),
     muted2: Color(0xFFA3A8B3),
     line: Color.fromRGBO(21, 23, 28, .08),
     accent: Color(0xFF3063DE),

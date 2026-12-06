@@ -48,6 +48,7 @@ class MapCartographicLayer extends StatefulWidget {
 
 class _MapCartographicLayerState extends State<MapCartographicLayer> {
   List<_Feature> _features = [];
+  _LabelsPainter? _labels;
   double _scale = 1;
   late final MapScaleRepaint _strokeScale;
 
@@ -58,7 +59,10 @@ class _MapCartographicLayerState extends State<MapCartographicLayer> {
     _index();
     _scale = _currentScale();
     widget.transform?.addListener(_zoomChanged);
+    PaintingBinding.instance.systemFonts.addListener(_clearLabelLayouts);
   }
+
+  void _clearLabelLayouts() => _labels?.disposeLayouts();
 
   void _index() {
     widget.hitIndex?.clear();
@@ -161,8 +165,25 @@ class _MapCartographicLayerState extends State<MapCartographicLayer> {
   void dispose() {
     widget.hitIndex?.clear();
     widget.transform?.removeListener(_zoomChanged);
+    PaintingBinding.instance.systemFonts.removeListener(_clearLabelLayouts);
+    _labels?.disposeLayouts();
     _strokeScale.dispose();
     super.dispose();
+  }
+
+  _LabelsPainter _labelsPainter(BuildContext context) {
+    final next = _LabelsPainter(
+      _features,
+      context.colors,
+      _scale,
+      widget.selectedRoomId,
+      MediaQuery.textScalerOf(context).scale(11).clamp(11, 16),
+      widget.hitIndex,
+    );
+    final previous = _labels;
+    if (previous != null && !next.shouldRepaint(previous)) return previous;
+    previous?.disposeLayouts();
+    return _labels = next;
   }
 
   CustomPainter _painter(CustomPainter painter) => widget.viewportSize == null
@@ -209,14 +230,7 @@ class _MapCartographicLayerState extends State<MapCartographicLayer> {
         RepaintBoundary(
           child: CustomPaint(
             painter: _painter(
-              _LabelsPainter(
-                _features,
-                context.colors,
-                _scale,
-                widget.selectedRoomId,
-                MediaQuery.textScalerOf(context).scale(11).clamp(11, 16),
-                widget.hitIndex,
-              ),
+              _labelsPainter(context),
             ),
           ),
         ),
@@ -273,7 +287,7 @@ class _Feature {
     '',
   );
 
-  Color accent(AppColors colors) => switch (mapPlaceKindLabel(kind)) {
+  Color accent(AppColors colors) => switch (category) {
     'Еда' || 'Автомат' => colors.warn,
     'Библиотека' || 'Для учёбы' => colors.lab,
     'Медпункт' => colors.exam,
@@ -303,6 +317,10 @@ class _RoomsPainter extends CustomPainter {
         colors.surface,
       );
     final roomFill = Paint();
+    final defaultFill = Color.alphaBlend(
+      colors.accent.withValues(alpha: colors.isDark ? .07 : .035),
+      colors.surface2,
+    );
     final selectedOutline = Paint()
       ..style = PaintingStyle.stroke
       ..strokeJoin = StrokeJoin.round
@@ -318,10 +336,7 @@ class _RoomsPainter extends CustomPainter {
           ? colors.surface
           : feature.service && !feature.detachedService
           ? colors.tintOf(feature.accent(colors), colors.isDark ? .24 : .17)
-          : Color.alphaBlend(
-              colors.accent.withValues(alpha: colors.isDark ? .07 : .035),
-              colors.surface2,
-            );
+          : defaultFill;
       canvas
         ..drawPath(feature.room.path, roomFill..color = fill)
         ..drawPath(feature.room.path, outline);
@@ -352,20 +367,60 @@ class _Label {
 }
 
 class _LabelsPainter extends CustomPainter {
-  const _LabelsPainter(
+  _LabelsPainter(
     this.features,
     this.colors,
     this.scale,
     this.selectedId,
     this.fontSize,
     this.hitIndex,
-  );
+  ) : super(repaint: PaintingBinding.instance.systemFonts);
   final List<_Feature> features;
   final AppColors colors;
   final double scale;
   final String? selectedId;
   final double fontSize;
   final MapLabelHitIndex? hitIndex;
+
+  var _captions = <_Feature, TextPainter>{};
+  final _icons = <(IconData, Color), TextPainter>{};
+  late final Set<String> _overviewLabels = _overviewLandmarks();
+
+  Set<String> _overviewLandmarks() {
+    final overviewLabels = <String>{};
+    final landmarks =
+        features
+            .where(
+              (feature) =>
+                  feature.landmarkPriority > 0 && feature.label.isNotEmpty,
+            )
+            .toList()
+          ..sort((a, b) {
+            final priority = b.landmarkPriority.compareTo(a.landmarkPriority);
+            return priority == 0
+                ? a.room.roomId.compareTo(b.room.roomId)
+                : priority;
+          });
+    final categories = <String>{};
+    for (final landmark in landmarks) {
+      if (categories.add(landmark.category)) {
+        overviewLabels.add(landmark.room.roomId);
+      }
+      if (overviewLabels.length == 4) break;
+    }
+    return overviewLabels;
+  }
+
+  void disposeLayouts() {
+    for (final painter in _captions.values) {
+      painter.dispose();
+    }
+    for (final painter in _icons.values) {
+      painter.dispose();
+    }
+    _captions.clear();
+    _icons.clear();
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -376,29 +431,8 @@ class _LabelsPainter extends CustomPainter {
     final labels = <MapLabelCandidate, _Label>{};
     final candidates = <MapLabelCandidate>[];
     final overview = scale < .5;
-    final overviewLabels = <String>{};
-    if (overview) {
-      final landmarks =
-          features
-              .where(
-                (feature) =>
-                    feature.landmarkPriority > 0 && feature.label.isNotEmpty,
-              )
-              .toList()
-            ..sort((a, b) {
-              final priority = b.landmarkPriority.compareTo(a.landmarkPriority);
-              return priority == 0
-                  ? a.room.roomId.compareTo(b.room.roomId)
-                  : priority;
-            });
-      final categories = <String>{};
-      for (final landmark in landmarks) {
-        if (categories.add(landmark.category)) {
-          overviewLabels.add(landmark.room.roomId);
-        }
-        if (overviewLabels.length == 4) break;
-      }
-    }
+    final previousCaptions = _captions;
+    _captions = {};
     for (final feature in features) {
       final width = feature.bounds.width * scale;
       final height = feature.bounds.height * scale;
@@ -426,14 +460,15 @@ class _LabelsPainter extends CustomPainter {
           feature.label.isNotEmpty &&
           (selected ||
               !service ||
-              overviewLabels.contains(feature.room.roomId) ||
+              (overview && _overviewLabels.contains(feature.room.roomId)) ||
               (feature.connector && width >= 58 && height >= 38) ||
               (!overview && width >= 80 && height >= 44));
       TextPainter? text;
       if (withText) {
         final detail = width >= 130 && height >= 55;
         text =
-            TextPainter(
+            previousCaptions.remove(feature) ??
+            (TextPainter(
               text: TextSpan(
                 text: selected || detail
                     ? feature.label
@@ -448,10 +483,6 @@ class _LabelsPainter extends CustomPainter {
                       ? colors.muted
                       : colors.ink,
                   height: 1.2,
-                  shadows: [
-                    Shadow(color: colors.surface, blurRadius: 3),
-                    Shadow(color: colors.surface, blurRadius: 2),
-                  ],
                   letterSpacing: feature.passage ? .4 : 0,
                 ),
               ),
@@ -460,11 +491,11 @@ class _LabelsPainter extends CustomPainter {
               ellipsis: '…',
             )..layout(
               maxWidth: selected || service ? 160 : math.min(180, width * .9),
-            );
+            ));
+        _captions[feature] = text;
         if (!selected &&
             !service &&
             (text.didExceedMaxLines && !detail || text.height > height - 8)) {
-          text.dispose();
           continue;
         }
       }
@@ -526,40 +557,31 @@ class _LabelsPainter extends CustomPainter {
           rect.inflate(2),
           const Radius.circular(AppRadius.checkbox),
         );
-        canvas
-          ..drawRRect(
-            rounded.shift(const Offset(0, 2)),
-            Paint()..color = colors.scrim.withValues(alpha: .15),
-          )
-          ..drawRRect(rounded, Paint()..color = colors.surface);
+        canvas.drawRRect(rounded, Paint()..color = colors.surface);
       }
       if (label.icon case final icon?) {
         final center = Offset(0, rect.top + 11 + (selected ? 4 : 0));
-        canvas
-          ..drawCircle(
-            center + const Offset(0, 1),
-            12,
-            Paint()..color = colors.scrim.withValues(alpha: .12),
-          )
-          ..drawCircle(center, 11, Paint()..color = colors.surface);
-        final painter = TextPainter(
-          text: TextSpan(
-            text: String.fromCharCode(icon.codePoint),
-            style: TextStyle(
-              fontFamily: icon.fontFamily,
-              package: icon.fontPackage,
-              fontSize: 16,
-              color: label.feature.accent(colors),
+        canvas.drawCircle(center, 11, Paint()..color = colors.surface);
+        final color = label.feature.accent(colors);
+        final painter = _icons.putIfAbsent(
+          (icon, color),
+          () => TextPainter(
+            text: TextSpan(
+              text: String.fromCharCode(icon.codePoint),
+              style: TextStyle(
+                fontFamily: icon.fontFamily,
+                package: icon.fontPackage,
+                fontSize: 16,
+                color: color,
+              ),
             ),
-          ),
-          textDirection: TextDirection.ltr,
-        )..layout();
-        painter
-          ..paint(
-            canvas,
-            center - Offset(painter.width / 2, painter.height / 2),
-          )
-          ..dispose();
+            textDirection: TextDirection.ltr,
+          )..layout(),
+        );
+        painter.paint(
+          canvas,
+          center - Offset(painter.width / 2, painter.height / 2),
+        );
         if (label.feature.closed) {
           final badge = center + const Offset(8, 8);
           canvas
@@ -597,8 +619,8 @@ class _LabelsPainter extends CustomPainter {
         label.anchor.dy + target.bottom / scale,
       );
     }
-    for (final label in labels.values) {
-      label.text?.dispose();
+    for (final painter in previousCaptions.values) {
+      painter.dispose();
     }
     hitIndex?.replace(hitBounds);
   }

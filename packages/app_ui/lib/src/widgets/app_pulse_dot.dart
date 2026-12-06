@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:app_ui/src/colors/colors.dart';
 import 'package:flutter/widgets.dart';
 
@@ -29,7 +27,7 @@ class _AppPulseDotState extends State<AppPulseDot>
     if (reduceMotion || !TickerMode.valuesOf(context).enabled) {
       _controller.stop();
     } else if (!_controller.isAnimating) {
-      unawaited(_controller.repeat());
+      _controller.repeat();
     }
   }
 
@@ -46,36 +44,52 @@ class _AppPulseDotState extends State<AppPulseDot>
         (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
         (MediaQuery.maybeAccessibleNavigationOf(context) ?? false);
 
-    final dot = DecoratedBox(
-      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-      child: SizedBox.square(dimension: widget.size),
-    );
-
-    if (reduceMotion) return dot;
-
-    return RepaintBoundary(
-      child: SizedBox.square(
+    if (reduceMotion) {
+      return SizedBox.square(
         dimension: widget.size,
-        child: Stack(
-          clipBehavior: Clip.none,
-          alignment: Alignment.center,
-          children: [
-            AnimatedBuilder(
-              animation: _controller,
-              builder: (context, child) {
-                final t = _controller.value;
-                final wave = t < .5 ? t * 2 : (1 - t) * 2;
-                return Opacity(
-                  opacity: (.6 - .6 * wave).clamp(0, 1).toDouble(),
-                  child: Transform.scale(scale: 1 + .4 * wave, child: child),
-                );
-              },
-              child: dot,
-            ),
-            dot,
-          ],
+        child: DecoratedBox(
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+      );
+    }
+
+    final pulseSize = widget.size * _PulsePainter.diameterScale;
+    return SizedBox.square(
+      dimension: widget.size,
+      child: OverflowBox(
+        minWidth: pulseSize,
+        maxWidth: pulseSize,
+        minHeight: pulseSize,
+        maxHeight: pulseSize,
+        child: RepaintBoundary(
+          child: CustomPaint(painter: _PulsePainter(color, _controller)),
         ),
       ),
     );
   }
+}
+
+class _PulsePainter extends CustomPainter {
+  _PulsePainter(this.color, this.phase) : super(repaint: phase);
+
+  static const diameterScale = 1.4;
+
+  final Color color;
+  final Animation<double> phase;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final radius = size.shortestSide / (2 * diameterScale);
+    final wave = 1 - (phase.value * 2 - 1).abs();
+    final paint = Paint()
+      ..color = color.withValues(alpha: color.a * .6 * (1 - wave));
+    canvas
+      ..drawCircle(center, radius * (1 + (diameterScale - 1) * wave), paint)
+      ..drawCircle(center, radius, paint..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_PulsePainter oldDelegate) =>
+      color != oldDelegate.color || phase != oldDelegate.phase;
 }

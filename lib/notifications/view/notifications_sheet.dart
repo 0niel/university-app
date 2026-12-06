@@ -176,35 +176,26 @@ class _NotificationGroupRow extends StatelessWidget {
       top: first ? const Radius.circular(AppRadius.card) : Radius.zero,
       bottom: last ? const Radius.circular(AppRadius.card) : Radius.zero,
     );
-    final side = AppSurfaceStyle.outline(context).left;
+    final outline = AppSurfaceStyle.contentOutline(context);
     return DecoratedBox(
-      position: DecorationPosition.foreground,
       decoration: BoxDecoration(
+        color: colors.surface,
         borderRadius: radius,
-        border: Border(
-          left: side,
-          right: side,
-          top: first ? side : BorderSide.none,
-          bottom: last ? side : BorderSide.none,
-        ),
+        border: outline == null
+            ? null
+            : Border(
+                left: outline.left,
+                right: outline.right,
+                top: first ? outline.top : BorderSide.none,
+                bottom: last ? outline.bottom : BorderSide.none,
+              ),
       ),
-      child: ClipRRect(
-        borderRadius: radius,
-        child: ColoredBox(
-          color: colors.surface,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              child,
-              if (!last)
-                AppDivider(
-                  color: colors.line.withValues(
-                    alpha: colors.line.a * (colors.isDark ? .62 : .75),
-                  ),
-                ),
-            ],
-          ),
-        ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          child,
+          if (!last) AppDivider(color: colors.line),
+        ],
       ),
     );
   }

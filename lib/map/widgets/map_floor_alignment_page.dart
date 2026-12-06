@@ -402,7 +402,6 @@ class _MapFloorAlignmentPageState extends State<MapFloorAlignmentPage> {
         children: [
           AppInnerHeader(
             title: 'Привязка плана',
-            titleStyle: AppText.title,
             padding: EdgeInsets.fromLTRB(
               AppSpacing.screen,
               MediaQuery.paddingOf(context).top + AppSpacing.sm,

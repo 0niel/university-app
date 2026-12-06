@@ -32,10 +32,13 @@ abstract class TeacherWorkload with _$TeacherWorkload {
     weekStart: weekStart,
     changes: changes,
   );
-  List<TeacherLessonOccurrence> occurrencesForDay(DateTime day) => [
-    for (final occurrence in occurrences)
-      if (occurrence.date == DateTime(day.year, day.month, day.day)) occurrence,
-  ];
+  List<TeacherLessonOccurrence> occurrencesForDay(DateTime day) {
+    final date = DateTime(day.year, day.month, day.day);
+    return [
+      for (final occurrence in occurrences)
+        if (occurrence.date == date) occurrence,
+    ];
+  }
 
   TeacherLessonOccurrence? currentAt(DateTime now) => occurrences
       .where(

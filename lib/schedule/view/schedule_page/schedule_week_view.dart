@@ -60,6 +60,8 @@ class ScheduleWeekView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toString();
+    final weekdayFormat = DateFormat.E(locale);
+    final dateFormat = DateFormat.yMMMMd(locale);
     final dates = weekDaysFor(day);
     final currentTime = now ?? DateTime.now();
     final dayData = {
@@ -123,7 +125,7 @@ class ScheduleWeekView extends StatelessWidget {
     }
 
     String dayLabel(DateTime date) =>
-        '${DateFormat.yMMMMd(locale).format(date)}, '
+        '${dateFormat.format(date)}, '
         '${scheduleDayLabel(context, date)}';
 
     final configured =
@@ -259,9 +261,9 @@ class ScheduleWeekView extends StatelessWidget {
                                     selected: isSameDate(date, day),
                                     day: AppWeekDay(
                                       '${date.day}',
-                                      short: DateFormat.E(
-                                        locale,
-                                      ).format(date).toUpperCase(),
+                                      short: weekdayFormat
+                                          .format(date)
+                                          .toUpperCase(),
                                       isToday: isSameDate(
                                         date,
                                         currentTime,
@@ -443,7 +445,7 @@ class ScheduleWeekView extends StatelessWidget {
     final own = data.activitiesIn(bell);
     final events = data.eventsIn(bell);
     if (lessons.isNotEmpty || own.isNotEmpty || events.isNotEmpty) {
-      final friendFree = occupancy.isFree(bell.startMinutes, bell.endMinutes);
+      final friendFree = !busy && !uncertain;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.xs,

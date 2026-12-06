@@ -11,7 +11,9 @@ class ServicesPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.colors.canvas,
-      body: ServicesView(initialEditMode: initialEditMode),
+      body: AppStatusBarViewport(
+        child: ServicesView(initialEditMode: initialEditMode),
+      ),
     );
   }
 }

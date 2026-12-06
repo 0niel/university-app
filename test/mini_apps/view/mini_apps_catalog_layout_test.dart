@@ -10,10 +10,14 @@ import 'package:rtu_mirea_app/l10n/l10n.dart';
 import 'package:rtu_mirea_app/mini_apps/cubit/mini_apps_catalog_cubit.dart';
 import 'package:rtu_mirea_app/mini_apps/view/mini_apps_page.dart';
 
+import '../../gallery/gallery_fonts.dart';
+
 class _Catalog extends MockCubit<MiniAppsCatalogState>
     implements MiniAppsCatalogCubit {}
 
 void main() {
+  setUpAll(loadGalleryFonts);
+
   const longName = 'Свободные аудитории для самостоятельной подготовки';
   const recent = MiniApp(id: 'recent', slug: 'recent', name: longName);
   late _Catalog catalog;
@@ -29,7 +33,13 @@ void main() {
             id: '$index',
             slug: 'app-$index',
             name: 'Приложение $index',
-            description: 'Полезный сервис для учёбы и жизни в университете',
+            iconEmoji: '',
+            launchCount: index == 0 ? 124 : 0,
+            ratingCount: index == 0 ? 7 : 0,
+            ratingAvg: index == 0 ? 4.7 : 0,
+            description: index == 1
+                ? ''
+                : 'Задания и сроки сдачи по курсу $index',
           ),
         ),
         recents: const [
@@ -101,64 +111,138 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  for (final width in [320.0, 768.0]) {
+  Future<void> reveal(WidgetTester tester, Finder finder) async {
+    await tester.scrollUntilVisible(
+      finder,
+      220,
+      scrollable: find
+          .descendant(
+            of: find.byType(CustomScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+  }
+
+  for (final width in [320.0, 390.0, 768.0]) {
     for (final scale in [1.0, 2.0]) {
       testWidgets(
-        'catalog fits width=$width text=$scale without overlapping actions',
+        'catalog sections remain reachable at width=$width text=$scale',
         (tester) async {
           await pump(tester, width, scale);
-          expect(tester.takeException(), isNull);
+          final l10n = tester.element(find.byType(MiniAppsView)).l10n;
+          expect(find.text(l10n.miniAppsTitle).hitTestable(), findsOneWidget);
+          expect(
+            find.byTooltip(l10n.miniAppsSearch).hitTestable(),
+            findsOneWidget,
+          );
+          expect(find.text(l10n.miniAppsSubtitle(12)), findsNothing);
           expect(find.byType(AppFab), findsNothing);
-          final categories = find.byKey(const ValueKey('mini-apps-categories'));
-          expect(tester.getSize(categories).width, width);
-          final sort = find.byKey(const ValueKey('mini-apps-sort-button'));
           expect(
-            tester.getRect(sort).bottom,
-            lessThanOrEqualTo(tester.getRect(categories).top),
+            find.byKey(const ValueKey('mini-apps-categories')),
+            findsNothing,
           );
-          expect(find.text('Популярные'), findsOneWidget);
+          final first = find.byKey(const ValueKey('catalog-0'));
+          final second = find.byKey(const ValueKey('catalog-1'));
+          final third = find.byKey(const ValueKey('catalog-2'));
+          expect(first.hitTestable(), findsOneWidget);
+          final firstApp = catalog.state.apps.first;
+          final description = firstApp.description;
+          final detail = find.descendant(
+            of: first,
+            matching: find.text(description),
+          );
+          final title = find.descendant(
+            of: first,
+            matching: find.text(firstApp.name),
+          );
+          expect(detail, findsOneWidget);
+          final secondTexts = tester.widgetList<Text>(
+            find.descendant(of: second, matching: find.byType(Text)),
+          );
+          expect(secondTexts.map((text) => text.data), [
+            catalog.state.apps[1].name,
+            '—',
+            l10n.miniAppsLaunches(0),
+          ]);
           expect(
-            tester.getTopLeft(find.text('Мини-аппы')).dx,
-            AppSpacing.screen,
+            find.descendant(of: first, matching: find.text('4.7')),
+            findsOneWidget,
           );
-          final heading = find.text('Недавно открывали');
-          expect(tester.getTopLeft(heading).dx, AppSpacing.screen);
           expect(
-            tester.getTopLeft(heading).dy - tester.getRect(categories).bottom,
-            lessThan(35),
+            find.descendant(
+              of: first,
+              matching: find.text(l10n.miniAppsLaunches(124)),
+            ),
+            findsOneWidget,
           );
-          await tester.drag(categories, const Offset(-1800, 0));
-          await tester.pumpAndSettle();
-          await tester.tap(find.text('Другое'));
+          final name = RegExp.escape(firstApp.name);
+          final accessibleLabel = RegExp(
+            '$name[\\s\\S]*${RegExp.escape(description)}',
+          );
+          expect(find.bySemanticsLabel(accessibleLabel), findsOneWidget);
+          final a = tester.getRect(first);
+          final b = tester.getRect(second);
+          final c = tester.getRect(third);
+          expect(tester.getTopLeft(detail).dx, tester.getTopLeft(title).dx);
+          expect(
+            tester.getRect(detail).top,
+            greaterThanOrEqualTo(tester.getRect(title).bottom),
+          );
+          if (width <= 390 || scale == 2) {
+            expect(find.byType(PageView), findsNothing);
+            expect(b.left, a.left);
+            expect(b.top, greaterThanOrEqualTo(a.bottom));
+            expect(c.top, greaterThanOrEqualTo(b.bottom));
+          } else {
+            expect(find.byType(PageView), findsOneWidget);
+            expect(b.top, lessThan(a.bottom));
+            expect(a.top, lessThan(b.bottom));
+            expect(a.right, lessThanOrEqualTo(b.left));
+            expect(c.top, greaterThanOrEqualTo(a.bottom));
+            expect(c.left, a.left);
+          }
+          expect(tester.takeException(), isNull);
+
+          final recent = find.byKey(const ValueKey('recent-recent'));
+          await reveal(tester, recent);
+          expect(recent.hitTestable(), findsOneWidget);
+          final category = find.text(l10n.miniAppsCategoryOther);
+          await reveal(tester, category);
+          await tester.tap(category);
           verify(
             () => catalog.categoryChanged(MiniAppCategory.other),
           ).called(1);
-          await tester.drag(
-            find.byType(CustomScrollView),
-            const Offset(0, -6000),
-          );
-          await tester.pumpAndSettle();
+
+          final owned = find.byKey(const ValueKey('owned-own'));
+          await reveal(tester, owned);
           expect(
-            find.byKey(const ValueKey('mini-apps-create-button')).hitTestable(),
-            findsNothing,
+            find.descendant(
+              of: owned,
+              matching: find.text(l10n.miniAppsStatusPending),
+            ),
+            findsOneWidget,
           );
-          final last = find.byKey(const ValueKey('catalog-11'));
-          await tester.scrollUntilVisible(
-            last,
-            500,
-            scrollable: find
-                .descendant(
-                  of: find.byType(CustomScrollView),
-                  matching: find.byType(Scrollable),
-                )
-                .first,
+
+          final sort = find.byKey(const ValueKey('mini-apps-sort-button'));
+          final create = find.byKey(const ValueKey('mini-apps-create-button'));
+          await reveal(tester, sort);
+          expect(
+            find.descendant(
+              of: sort,
+              matching: find.text(l10n.miniAppsSortPopular),
+            ),
+            findsOneWidget,
           );
-          await tester.drag(
-            find.byType(CustomScrollView),
-            const Offset(0, -1000),
+          expect(
+            tester.getRect(sort).overlaps(tester.getRect(create)),
+            isFalse,
           );
-          await tester.pumpAndSettle();
-          expect(tester.getRect(last).bottom, lessThanOrEqualTo(900 - 34));
+          await reveal(tester, create);
+          expect(create.hitTestable(), findsOneWidget);
+          expect(tester.getRect(create).bottom, lessThanOrEqualTo(900 - 34));
+
           expect(tester.takeException(), isNull);
         },
       );
@@ -171,10 +255,21 @@ void main() {
     final landscapeState = catalog.state.copyWith(myApps: const []);
     when(() => catalog.state).thenReturn(landscapeState);
     await pump(tester, 844, 1, height: 390);
-    expect(find.byKey(const ValueKey('mini-apps-recents')), findsNothing);
+    final recent = find.byKey(const ValueKey('recent-recent'));
+    final lastOnPage = find.byKey(const ValueKey('catalog-5'));
     final firstCard = find.byKey(const ValueKey('catalog-0'));
     expect(firstCard.hitTestable(), findsOneWidget);
     expect(tester.getRect(firstCard).bottom, lessThan(390 - 34));
+    final catalogEnd = tester.getRect(lastOnPage).bottom;
+    await reveal(tester, recent);
+    expect(recent.hitTestable(), findsOneWidget);
+    final catalogScroll = tester.widget<CustomScrollView>(
+      find.byType(CustomScrollView),
+    );
+    expect(
+      catalogScroll.controller!.offset + tester.getRect(recent).top,
+      greaterThanOrEqualTo(catalogEnd),
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -182,7 +277,9 @@ void main() {
     tester,
   ) async {
     await pump(tester, 320, 2);
-    await tester.tap(find.byKey(const ValueKey('mini-apps-create-button')));
+    final create = find.byKey(const ValueKey('mini-apps-create-button'));
+    await reveal(tester, create);
+    await tester.tap(create);
     await tester.pumpAndSettle();
     expect(find.text('Editor opened'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -194,9 +291,10 @@ void main() {
     final semantics = tester.ensureSemantics();
     await pump(tester, 320, 2);
     final card = find.byKey(const ValueKey('recent-recent'));
+    await reveal(tester, card);
     final name = find.descendant(of: card, matching: find.byType(Text));
     expect(tester.widget<Text>(name.first).data, isNotEmpty);
-    expect(find.bySemanticsLabel(longName), findsWidgets);
+    expect(tester.getSemantics(card).label, contains(longName));
     final names = tester
         .widgetList<Text>(name)
         .where((text) => text.data == longName);

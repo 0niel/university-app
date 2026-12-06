@@ -383,7 +383,7 @@ void main() {
     final localizations = MaterialLocalizations.of(
       tester.element(find.byType(TextField)),
     );
-    await tester.tap(find.bySemanticsLabel(localizations.deleteButtonTooltip));
+    await tester.tap(find.bySemanticsLabel(localizations.clearButtonTooltip));
     await tester.pumpAndSettle();
     expect(queries, ['А-101', '']);
     expect(closed, 0);

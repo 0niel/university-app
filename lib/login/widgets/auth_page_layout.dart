@@ -53,8 +53,8 @@ class AuthPageLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppAmbientBackground(
-      accentColor: context.colors.accent,
+    return ColoredBox(
+      color: context.colors.canvas,
       child: AppEntryLayout(
         title: title,
         titleAccent: titleAccent,
@@ -104,30 +104,13 @@ class AuthPageLayout extends StatelessWidget {
             ),
             if (headerContent != null) ...[
               const SizedBox(height: 16),
-              AppGlassSurface(
-                borderRadius: AppRadius.card,
-                tone: AppGlassTone.subtle,
-                padding: const EdgeInsets.all(AppSpacing.xs),
-                child: headerContent!,
-              ),
+              headerContent!,
             ],
           ],
         ),
-        actions: actions == null
-            ? null
-            : AppGlassSurface(
-                tone: AppGlassTone.subtle,
-                padding: const EdgeInsets.all(AppSpacing.md),
-                child: actions!,
-              ),
+        actions: actions,
         child: surfaceBody
-            ? AuthContentReveal(
-                identity: contentIdentity,
-                child: AppGlassSurface(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  child: child,
-                ),
-              )
+            ? AuthContentReveal(identity: contentIdentity, child: child)
             : child,
       ),
     );

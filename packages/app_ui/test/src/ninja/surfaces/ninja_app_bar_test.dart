@@ -9,71 +9,77 @@ void main() {
   Widget host(Widget child) => wrapKit(SizedBox(width: 390, child: child));
 
   group('AppScreenHeader', () {
-    testWidgets('renders display title, overline, subtitle and 42px circles', (
-      tester,
-    ) async {
-      var taps = 0;
-      await tester.pumpWidget(
-        host(
-          AppScreenHeader(
-            title: 'Главная',
-            overline: 'среда',
-            subtitle: '4 пары',
-            actions: [
-              AppHeaderAction(
-                icon: AppLineIcon.bell,
-                badge: true,
-                onTap: () => taps++,
-              ),
-            ],
+    testWidgets(
+      'renders title, overline, subtitle and quiet actions',
+      (
+        tester,
+      ) async {
+        var taps = 0;
+        await tester.pumpWidget(
+          host(
+            AppScreenHeader(
+              title: 'Главная',
+              overline: 'среда',
+              subtitle: '4 пары',
+              actions: [
+                AppHeaderAction(
+                  icon: AppLineIcon.bell,
+                  badge: true,
+                  onTap: () => taps++,
+                ),
+              ],
+            ),
           ),
-        ),
-      );
+        );
 
-      final title = kitStyleOf(tester, 'Главная');
-      expect(title?.fontSize, 34);
-      expect(title?.fontFamily, AppText.sansFamily);
-      expect(title?.fontWeight, FontWeight.w600);
-      expect(find.text('СРЕДА'), findsOneWidget);
-      expect(kitStyleOf(tester, '4 пары')?.color, kitColors.muted);
+        final title = kitStyleOf(tester, 'Главная');
+        expect(title?.fontSize, 22);
+        expect(title?.fontFamily, AppText.sansFamily);
+        expect(title?.fontWeight, FontWeight.w600);
+        expect(find.text('СРЕДА'), findsOneWidget);
+        expect(kitStyleOf(tester, '4 пары')?.color, kitColors.muted);
 
-      final top = tester.widget<Padding>(
-        find
-            .descendant(
-              of: find.byType(AppScreenHeader),
-              matching: find.byType(Padding),
-            )
-            .first,
-      );
-      expect(top.padding.resolve(TextDirection.ltr).top, AppSpacing.screenTop);
-
-      final circle = tester.widget<AppControlSurface>(
-        find.descendant(
-          of: find.byType(AppHeaderCircleButton),
-          matching: find.byType(AppControlSurface),
-        ),
-      );
-      expect(circle.color, kitColors.surface);
-      expect(circle.borderRadius, AppRadius.full);
-      expect(circle.tone, AppControlSurfaceTone.glass);
-      expect(
-        tester.getSize(find.byType(AppHeaderCircleButton)).width,
-        AppControlSize.touchTarget,
-      );
-      expect(
-        tester.getSize(
+        final top = tester.widget<Padding>(
           find
               .descendant(
-                of: find.byType(AppHeaderCircleButton),
-                matching: find.byType(AppControlSurface),
+                of: find.byType(AppScreenHeader),
+                matching: find.byType(Padding),
               )
               .first,
-        ),
-        const Size.square(AppControlSize.iconButtonCompact),
-      );
-      await tester.tap(find.byType(AppHeaderCircleButton));
-      expect(taps, 1);
-    });
+        );
+        expect(
+          top.padding.resolve(TextDirection.ltr).top,
+          AppSpacing.screenTop,
+        );
+
+        final circle = tester.widget<AppControlSurface>(
+          find.descendant(
+            of: find.byType(AppHeaderCircleButton),
+            matching: find.byType(AppControlSurface),
+          ),
+        );
+        expect(circle.color, Colors.transparent);
+        expect(circle.borderRadius, AppRadius.full);
+        expect(circle.tone, AppControlSurfaceTone.quiet);
+        expect(
+          tester.getSize(find.byType(AppHeaderCircleButton)).width,
+          AppControlSize.buttonMedium,
+        );
+        expect(
+          tester.getSize(
+            find
+                .descendant(
+                  of: find.byType(AppHeaderCircleButton),
+                  matching: find.byType(AppControlSurface),
+                )
+                .first,
+          ),
+          const Size.square(AppControlSize.iconButtonCompact),
+        );
+        await tester.tap(find.byType(AppHeaderCircleButton));
+        expect(taps, 1);
+      },
+    );
 
     testWidgets('pill button shows label with a chevron', (tester) async {
       await tester.pumpWidget(
@@ -91,7 +97,7 @@ void main() {
       );
     });
 
-    testWidgets('text action keeps reference layout with a 44px touch target', (
+    testWidgets('text action keeps reference layout with a 48px touch target', (
       tester,
     ) async {
       var taps = 0;
@@ -114,10 +120,13 @@ void main() {
       final action = tester.getRect(find.byKey(actionKey));
       final label = tester.getRect(find.text('Настроить'));
       expect(title.left - header.left, AppSpacing.screen);
-      expect(title.top - header.top, AppSpacing.screenTop);
+      expect(
+        title.top - header.top,
+        greaterThanOrEqualTo(AppSpacing.screenTop),
+      );
       expect(header.bottom, title.bottom);
-      expect(action.height, AppControlSize.touchTarget);
-      expect(action.width, greaterThanOrEqualTo(AppControlSize.touchTarget));
+      expect(action.height, AppControlSize.buttonMedium);
+      expect(action.width, greaterThanOrEqualTo(AppControlSize.buttonMedium));
       expect(label.right, header.right - AppSpacing.screen);
       expect(label.bottom, header.bottom - AppSpacing.sm);
       expect(kitStyleOf(tester, 'Настроить')?.color, kitColors.accent);
@@ -153,8 +162,11 @@ void main() {
         final action = tester.getRect(
           find.byKey(const ValueKey('header-text-action')),
         );
-        expect(action.height, greaterThanOrEqualTo(AppControlSize.touchTarget));
-        expect(action.width, greaterThanOrEqualTo(AppControlSize.touchTarget));
+        expect(
+          action.height,
+          greaterThanOrEqualTo(AppControlSize.buttonMedium),
+        );
+        expect(action.width, greaterThanOrEqualTo(AppControlSize.buttonMedium));
         expect(header.contains(action.topLeft), isTrue);
         expect(
           header.contains(action.bottomRight - const Offset(1, 1)),
@@ -166,46 +178,49 @@ void main() {
   });
 
   group('AppInnerHeader', () {
-    testWidgets('renders a 44px back circle, 28px title and muted trailing', (
-      tester,
-    ) async {
-      var backs = 0;
-      await tester.pumpWidget(
-        host(
-          AppInnerHeader(
-            title: 'Дедлайны',
-            subtitle: '3 активных',
-            onBack: () => backs++,
-            trailingLabel: 'Изменить',
+    testWidgets(
+      'renders shared back, inner title and muted trailing',
+      (
+        tester,
+      ) async {
+        var backs = 0;
+        await tester.pumpWidget(
+          host(
+            AppInnerHeader(
+              title: 'Дедлайны',
+              subtitle: '3 активных',
+              onBack: () => backs++,
+              trailingLabel: 'Изменить',
+            ),
           ),
-        ),
-      );
+        );
 
-      final title = kitStyleOf(tester, 'Дедлайны');
-      expect(title?.fontSize, 28);
-      expect(title?.fontFamily, AppText.sansFamily);
-      expect(title?.fontWeight, FontWeight.w600);
-      final back = find
-          .ancestor(
-            of: find.byType(AppLineIconWidget),
-            matching: find.byType(AppControlSurface),
-          )
-          .first;
-      expect(
-        tester.getSize(back),
-        const Size.square(AppControlSize.iconButton),
-      );
-      expect(
-        tester.widget<AppControlSurface>(back).tone,
-        AppControlSurfaceTone.glass,
-      );
-      final trailing = kitStyleOf(tester, 'Изменить');
-      expect(trailing?.fontSize, 13);
-      expect(trailing?.color, kitColors.muted);
+        final title = kitStyleOf(tester, 'Дедлайны');
+        expect(title?.fontSize, 20);
+        expect(title?.fontFamily, AppText.sansFamily);
+        expect(title?.fontWeight, FontWeight.w600);
+        final back = find
+            .ancestor(
+              of: find.byType(AppLineIconWidget),
+              matching: find.byType(AppControlSurface),
+            )
+            .first;
+        expect(
+          tester.getSize(back),
+          const Size.square(AppControlSize.iconButtonCompact),
+        );
+        expect(
+          tester.widget<AppControlSurface>(back).tone,
+          AppControlSurfaceTone.quiet,
+        );
+        final trailing = kitStyleOf(tester, 'Изменить');
+        expect(trailing?.fontSize, 13);
+        expect(trailing?.color, kitColors.muted);
 
-      await tester.tap(find.byType(AppLineIconWidget));
-      expect(backs, 1);
-    });
+        await tester.tap(find.byType(AppLineIconWidget));
+        expect(backs, 1);
+      },
+    );
   });
 
   group('AppSectionTitle / AppOverline', () {
@@ -234,13 +249,14 @@ void main() {
       expect(taps, 1);
     });
 
-    testWidgets('meta variant is 13/500 muted', (tester) async {
+    testWidgets('meta uses muted secondary typography', (tester) async {
       await tester.pumpWidget(
         host(const AppSectionTitle(title: 'Сегодня', meta: '4 пары')),
       );
 
       final meta = kitStyleOf(tester, '4 пары');
-      expect(meta?.fontWeight, FontWeight.w500);
+      expect(meta?.fontSize, AppText.subtext.fontSize);
+      expect(meta?.fontWeight, AppText.subtext.fontWeight);
       expect(meta?.color, kitColors.muted);
     });
 

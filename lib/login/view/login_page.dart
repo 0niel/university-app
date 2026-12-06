@@ -71,7 +71,9 @@ class _LoginPageViewState extends State<_LoginPageView> {
         context.watch<AccountEntryIntentCubit?>()?.state ??
         (_teacherEntry ? AccountRole.teacher : AccountRole.student);
     final teacherEntry = role == AccountRole.teacher;
-    final busy = context.watch<LoginBloc>().state.status.isInProgress;
+    final busy = context.select<LoginBloc, bool>(
+      (bloc) => bloc.state.status.isInProgress,
+    );
     final roleSelector = AccountRoleSelector(
       key: const Key('loginPage_roleSelector'),
       role: role,

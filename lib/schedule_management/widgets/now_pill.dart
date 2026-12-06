@@ -32,61 +32,53 @@ class _NowPill extends StatelessWidget {
       meta = null;
     }
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: colors.ink.withValues(alpha: .1),
-        borderRadius: BorderRadius.circular(AppRadius.field),
-      ),
-      child: Row(
-        spacing: 8,
-        children: [
-          if (ongoing != null) ...[
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: colors.ink,
-                shape: BoxShape.circle,
-              ),
-              child: const SizedBox.square(dimension: 8),
+    return Row(
+      spacing: 8,
+      children: [
+        if (ongoing != null)
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.accent,
+              shape: BoxShape.circle,
             ),
-            const SizedBox(width: 8),
-          ],
-          Expanded(
-            child: Column(
-              crossAxisAlignment: .start,
-              mainAxisSize: .min,
-              spacing: 2,
-              children: [
+            child: const SizedBox.square(dimension: 8),
+          ),
+
+        Expanded(
+          child: Column(
+            crossAxisAlignment: .start,
+            mainAxisSize: .min,
+            spacing: 2,
+            children: [
+              Text(
+                headline,
+                maxLines: 2,
+                overflow: .ellipsis,
+                style: AppText.body.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: colors.ink,
+                ),
+              ),
+              if (meta != null)
                 Text(
-                  headline,
+                  meta,
                   maxLines: 2,
                   overflow: .ellipsis,
-                  style: AppText.body.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: colors.ink,
-                  ),
-                ),
-                if (meta != null)
-                  Text(
-                    meta,
-                    maxLines: 2,
-                    overflow: .ellipsis,
-                    style: AppText.tabular(
-                      AppText.subtext.copyWith(
-                        color: colors.muted,
-                      ),
+                  style: AppText.tabular(
+                    AppText.subtext.copyWith(
+                      color: colors.muted,
                     ),
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
-          AppLineIconWidget(
-            AppLineIcon.chevronR,
-            size: 16,
-            color: colors.muted,
-          ),
-        ],
-      ),
+        ),
+        AppLineIconWidget(
+          AppLineIcon.chevronR,
+          size: 16,
+          color: colors.muted,
+        ),
+      ],
     );
   }
 

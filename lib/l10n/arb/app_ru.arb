@@ -2617,6 +2617,8 @@
   "loginWithCode": "Войти по коду",
   "loginGenericError": "Не удалось войти. Проверьте данные и попробуйте снова.",
   "miniAppsTitle": "Мини-аппы",
+  "miniAppsCategories": "Категории",
+  "miniAppsFeaturedPick": "В подборке",
   "miniAppsSearchResultsCount": "{count, plural, =0{Нет совпадений} one{{count} результат} few{{count} результата} many{{count} результатов} other{{count} результата}}",
   "@miniAppsSearchResultsCount": {
     "placeholders": {
@@ -2643,7 +2645,7 @@
   "miniAppsEmptySubtitle": "Создай полезное мини-приложение и поделись им с университетом",
   "miniAppsNothingFound": "Ничего не нашлось",
   "miniAppsNothingFoundSubtitle": "Попробуй другой запрос или категорию",
-  "miniAppsLaunches": "{count, plural, =0{нет запусков} one{{count} запуск} few{{count} запуска} other{{count} запусков}}",
+  "miniAppsLaunches": "{count, plural, =0{0 запусков} one{{count} запуск} few{{count} запуска} other{{count} запусков}}",
   "@miniAppsLaunches": {
     "placeholders": {
       "count": {
@@ -3302,7 +3304,7 @@
   "miniAppsSortPopular": "Популярные",
   "miniAppsSortNew": "Новые",
   "miniAppsSortTop": "Топ",
-  "miniAppsRecents": "Недавно открывали",
+  "miniAppsRecents": "Недавние",
   "miniAppsFeature": "В подборку",
   "miniAppsUnfeature": "Убрать из подборки",
   "miniAppsQr": "QR-код",

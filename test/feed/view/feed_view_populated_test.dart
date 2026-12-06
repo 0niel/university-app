@@ -145,7 +145,7 @@ void main() {
     },
   );
 
-  testWidgets('lazy rows preserve group corners, outline and separators', (
+  testWidgets('lazy rows preserve group corners and an inset separator', (
     tester,
   ) async {
     when(() => feed.state).thenReturn(
@@ -168,31 +168,19 @@ void main() {
       ),
     );
     await tester.pumpApp(subject(), size: const Size(390, 1200));
-    BoxDecoration decoration(String id) =>
-        tester
-                .widget<DecoratedBox>(
-                  find.byKey(ValueKey('newsFeed_group_$id')),
-                )
-                .decoration
-            as BoxDecoration;
-    final first = decoration('1');
-    final last = decoration('2');
+    BorderRadiusGeometry radius(String id) => tester
+        .widget<ClipRRect>(
+          find.byKey(ValueKey('newsFeed_group_$id')),
+        )
+        .borderRadius;
     expect(
-      first.borderRadius,
-      const BorderRadius.vertical(
-        top: Radius.circular(AppRadius.card),
-      ),
+      radius('1'),
+      const BorderRadius.vertical(top: Radius.circular(AppRadius.card)),
     );
     expect(
-      last.borderRadius,
-      const BorderRadius.vertical(
-        bottom: Radius.circular(AppRadius.card),
-      ),
+      radius('2'),
+      const BorderRadius.vertical(bottom: Radius.circular(AppRadius.card)),
     );
-    expect((first.border! as Border).top.width, greaterThan(0));
-    expect((first.border! as Border).bottom, BorderSide.none);
-    expect((last.border! as Border).top, BorderSide.none);
-    expect((last.border! as Border).bottom.width, greaterThan(0));
     expect(find.byType(AppDivider), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

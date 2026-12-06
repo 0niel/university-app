@@ -61,7 +61,7 @@ void main() {
       expect(type?.fontSize, 10.5);
       expect(type?.fontWeight, FontWeight.w800);
       expect(type?.color, kitColors.accent);
-      expect(kitStyleOf(tester, 'А-318 · Смирнова Е. В.')?.fontSize, 12.5);
+      expect(kitStyleOf(tester, 'А-318 · Смирнова Е. В.')?.fontSize, 13);
       expect(barColorOf(tester), kitColors.accent);
     });
 

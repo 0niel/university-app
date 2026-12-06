@@ -118,6 +118,40 @@ void main() {
     expect(duringLesson.copyWith(now: now).totalPercent, 100);
   });
 
+  test(
+    'weekly bars count completed dates once and keep later semester totals',
+    () {
+      final first = DateTime(2026, 9);
+      final second = DateTime(2026, 9, 8);
+      final afterChart = DateTime(2026, 12, 10);
+      final state = AttendanceState(
+        now: DateTime(2026, 12, 15),
+        lessons: [
+          lesson.copyWith(dates: [first, second, second, afterChart]),
+        ],
+        absences: [
+          for (final day in [first, afterChart])
+            Absence(
+              id: day.toString(),
+              subject: lesson.subject,
+              date: day,
+              reason: AbsenceReason.sick,
+            ),
+        ],
+      );
+      final summary = state.summary;
+      expect(summary.subjects.single.total, 3);
+      expect(summary.subjects.single.misses.first.date, afterChart);
+      expect(summary.totalPercent, 33);
+      expect(summary.missedCount, 2);
+      expect(summary.weeks[0].total, 1);
+      expect(summary.weeks[1].total, 1);
+      expect(summary.weeks[0].misses, 1);
+      expect(summary.weeks.skip(1).every((week) => week.misses == 0), isTrue);
+      expect(summary.weeks.skip(2).every((week) => week.total == 0), isTrue);
+    },
+  );
+
   test('same-time additions retain independent identities', () async {
     await cubit.load();
     await Future.wait([
