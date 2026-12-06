@@ -256,6 +256,8 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('У окна'), findsOneWidget);
         await tester.ensureVisible(find.text('Проверить изменения'));
+        await tester.pumpAndSettle();
+        expect(find.text('Проверить изменения').hitTestable(), findsOneWidget);
         await tester.tap(find.text('Проверить изменения'));
         await tester.pumpAndSettle();
         expect(find.text('Проверка предложения'), findsOneWidget);

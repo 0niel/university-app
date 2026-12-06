@@ -413,9 +413,12 @@ void main() {
     );
     expect(backRect.center.dy, titleRect.center.dy);
     expect(tester.getSize(back), const Size(48, 48));
-    final title = tester.widget<Text>(find.text('Мини-аппы'));
-    expect(title.style?.fontFamily, AppText.displaySmall.fontFamily);
-    expect(title.style?.fontSize, 28);
+    final title = find.text('Мини-аппы');
+    final colors = tester.element(title).colors;
+    expect(
+      tester.widget<Text>(title).style,
+      AppText.appBarTitle.copyWith(color: colors.ink),
+    );
     await tester.tap(back);
     expect(returned, isTrue);
   });

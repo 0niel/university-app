@@ -557,7 +557,7 @@ void main() {
       );
 
       final title = tester.widget<Text>(find.text('Банк знаний'));
-      expect(title.style?.fontSize, 28);
+      expect(title.style?.fontSize, AppText.appBarTitle.fontSize);
       expect(find.bySemanticsLabel('Обновить данные'), findsNothing);
       await tester
           .widget<RefreshIndicator>(find.byType(RefreshIndicator))
