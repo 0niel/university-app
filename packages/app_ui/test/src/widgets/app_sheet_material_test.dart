@@ -88,65 +88,74 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('sheet toggle keeps its editor and ordinary outline', (
-    tester,
-  ) async {
-    final setting = ValueNotifier(true);
-    final controller = TextEditingController();
-    addTearDown(setting.dispose);
-    addTearDown(controller.dispose);
-    await _openSheet(
-      tester,
-      colors: AppColors.dark,
-      glassSetting: setting,
-      child: TextField(
-        key: const Key('editor'),
-        controller: controller,
-      ),
-    );
-    final field = find.byKey(const Key('editor'));
-    await tester.enterText(field, 'draft');
-    final element = tester.element(field);
-    final bounds = tester.getRect(_sheetMaterial());
-    for (final enabled in [true, false, true]) {
-      setting.value = enabled;
-      await tester.pumpAndSettle();
-      expect(tester.element(field), same(element));
-      expect(tester.widget<TextField>(field).controller, same(controller));
-      expect(controller.text, 'draft');
-      expect(tester.getRect(_sheetMaterial()), bounds);
-      expect(find.byType(LiquidGlassLens), findsNothing);
-      expect(
-        tester.layers.whereType<BackdropFilterLayer>(),
-        enabled ? hasLength(1) : isEmpty,
-      );
-      expect(
-        tester.renderObject<RenderBox>(find.byType(AppGlassSurface)),
-        paintsExactlyCountTimes(#drawVertices, 0),
-      );
-      final outline = tester.widget<DecoratedBox>(
-        find
-            .descendant(
-              of: _sheetMaterial(),
-              matching: find.byWidgetPredicate(
-                (widget) =>
-                    widget is DecoratedBox &&
-                    widget.position == DecorationPosition.foreground &&
-                    widget.decoration is BoxDecoration &&
-                    (widget.decoration as BoxDecoration).border != null,
+  for (final highContrast in [false, true]) {
+    testWidgets(
+      'sheet toggle keeps its editor (high contrast: $highContrast)',
+      (
+        tester,
+      ) async {
+        final setting = ValueNotifier(true);
+        final controller = TextEditingController();
+        addTearDown(setting.dispose);
+        addTearDown(controller.dispose);
+        await _openSheet(
+          tester,
+          colors: AppColors.dark,
+          glassSetting: setting,
+          highContrast: highContrast,
+          child: TextField(
+            key: const Key('editor'),
+            controller: controller,
+          ),
+        );
+        final field = find.byKey(const Key('editor'));
+        await tester.enterText(field, 'draft');
+        final element = tester.element(field);
+        final bounds = tester.getRect(_sheetMaterial());
+        for (final enabled in [true, false, true]) {
+          setting.value = enabled;
+          await tester.pumpAndSettle();
+          expect(tester.element(field), same(element));
+          expect(tester.widget<TextField>(field).controller, same(controller));
+          expect(controller.text, 'draft');
+          expect(tester.getRect(_sheetMaterial()), bounds);
+          expect(find.byType(LiquidGlassLens), findsNothing);
+          expect(
+            tester.layers.whereType<BackdropFilterLayer>(),
+            enabled && !highContrast ? hasLength(1) : isEmpty,
+          );
+          expect(
+            tester.renderObject<RenderBox>(find.byType(AppGlassSurface)),
+            paintsExactlyCountTimes(#drawVertices, 0),
+          );
+          final outline = find.descendant(
+            of: _sheetMaterial(),
+            matching: find.byWidgetPredicate(
+              (widget) =>
+                  widget is DecoratedBox &&
+                  widget.position == DecorationPosition.foreground &&
+                  widget.decoration is BoxDecoration &&
+                  (widget.decoration as BoxDecoration).border != null,
+            ),
+          );
+          expect(outline, highContrast ? findsOneWidget : findsNothing);
+          if (highContrast) {
+            final decoration =
+                tester.widget<DecoratedBox>(outline).decoration
+                    as BoxDecoration;
+            expect(
+              decoration.borderRadius,
+              const BorderRadius.vertical(
+                top: Radius.circular(AppRadius.sheet),
               ),
-            )
-            .first,
-      );
-      final decoration = outline.decoration as BoxDecoration;
-      expect(
-        decoration.borderRadius,
-        const BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
-      );
-      expect((decoration.border! as Border).top.width, greaterThan(0));
-      expect(tester.takeException(), isNull);
-    }
-  });
+            );
+            expect((decoration.border! as Border).top.width, greaterThan(0));
+          }
+          expect(tester.takeException(), isNull);
+        }
+      },
+    );
+  }
 }
 
 Finder _sheetMaterial() => find
@@ -157,6 +166,7 @@ Future<ValueNotifier<Color>> _openSheet(
   WidgetTester tester, {
   required AppColors colors,
   bool glassEnabled = true,
+  bool highContrast = false,
   Color? backgroundColor,
   VoidCallback? onTap,
   ValueNotifier<bool>? glassSetting,
@@ -185,6 +195,10 @@ Future<ValueNotifier<Color>> _openSheet(
             colors,
             colors.isDark ? Brightness.dark : Brightness.light,
             glassEnabled: enabled,
+          ),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(highContrast: highContrast),
+            child: child!,
           ),
           home: Scaffold(
             body: Stack(
