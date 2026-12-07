@@ -159,7 +159,7 @@ void main() {
     expect(decoration.color, colors.surface);
     expect(decoration.border, isNull);
     expect(decoration.boxShadow, isNull);
-    expect(decoration.gradient, isA<LinearGradient>());
+    expect(decoration.gradient, isNull);
     expect(
       decoration.borderRadius,
       BorderRadius.circular(AppRadius.card),

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:app_ui/app_ui.dart';
@@ -39,6 +40,8 @@ class MapGeographicView extends StatefulWidget {
 }
 
 class _MapGeographicViewState extends State<MapGeographicView> {
+  static const _minimumMapHeight = 220.0;
+
   final _controller = MapController();
   late final NetworkTileProvider _tiles = AppMapTiles.createTileProvider();
   double _opacity = .85;
@@ -161,7 +164,13 @@ class _MapGeographicViewState extends State<MapGeographicView> {
                 ),
                 ConstrainedBox(
                   constraints: BoxConstraints(
-                    maxHeight: constraints.maxHeight * .45,
+                    maxHeight: math.min(
+                      constraints.maxHeight * .45,
+                      math.max(
+                        AppControlSize.buttonMedium,
+                        constraints.maxHeight - _minimumMapHeight,
+                      ),
+                    ),
                   ),
                   child: SingleChildScrollView(
                     child: SafeArea(

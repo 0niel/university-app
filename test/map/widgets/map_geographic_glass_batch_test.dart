@@ -63,12 +63,24 @@ void main() {
           ),
         );
         expect(layers, findsNothing);
+        final header = find.byType(AppInnerHeader);
+        final back = find.descendant(
+          of: header,
+          matching: find.byTooltip(
+            MaterialLocalizations.of(tester.element(header)).backButtonTooltip,
+          ),
+        );
+        expect(back.hitTestable(), findsOneWidget);
+        expect(
+          tester.getRect(back).shortestSide,
+          closeTo(AppControlSize.buttonMedium * scale, .001),
+        );
         expect(
           find.descendant(
-            of: find.byType(AppInnerHeader),
+            of: header,
             matching: find.byType(AppGlassRenderer),
           ),
-          findsOneWidget,
+          findsNothing,
         );
         final recenter = find.byWidgetPredicate(
           (widget) =>
