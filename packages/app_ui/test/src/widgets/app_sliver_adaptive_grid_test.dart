@@ -76,6 +76,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final built = <int>{};
+    var firstItemBuilds = 0;
     final controller = ScrollController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(
@@ -87,6 +88,7 @@ void main() {
               itemCount: 1000,
               itemBuilder: (context, index) {
                 built.add(index);
+                if (index == 0) firstItemBuilds++;
                 return SizedBox(
                   key: ValueKey(index),
                   height: index.isEven ? 60 : 96,
@@ -102,6 +104,10 @@ void main() {
     expect(built.length, lessThan(30));
     expect(find.byKey(const ValueKey(999)), findsNothing);
     expect(find.byKey(const ValueKey(0)), findsOneWidget);
+    final initialBuilds = firstItemBuilds;
+    controller.jumpTo(12);
+    await tester.pump();
+    expect(firstItemBuilds, initialBuilds);
     controller.jumpTo(5000);
     await tester.pump();
     expect(built.any((index) => index > 80), isTrue);

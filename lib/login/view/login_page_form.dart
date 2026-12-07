@@ -110,7 +110,9 @@ class _LoginPageActions extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colors = context.colors;
-    final state = context.watch<LoginBloc>().state;
+    final (busy, valid) = context.select<LoginBloc, (bool, bool)>(
+      (bloc) => (bloc.state.status.isInProgress, bloc.state.isValid),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -119,8 +121,8 @@ class _LoginPageActions extends StatelessWidget {
           label: l10n.loginSubmit,
           size: AppButtonSize.hero,
           expanded: true,
-          loading: state.status.isInProgress,
-          onPressed: state.isValid
+          loading: busy,
+          onPressed: valid
               ? () =>
                     context.read<LoginBloc>().add(LoginWithPasswordSubmitted())
               : null,
@@ -131,7 +133,7 @@ class _LoginPageActions extends StatelessWidget {
           label: l10n.loginWithCode,
           size: AppButtonSize.large,
           expanded: true,
-          onPressed: state.status.isInProgress
+          onPressed: busy
               ? null
               : () => const LoginWithEmailRoute().push<void>(context),
         ),
@@ -141,7 +143,7 @@ class _LoginPageActions extends StatelessWidget {
           size: AppButtonSize.large,
           expanded: true,
           foregroundColor: colors.muted,
-          onPressed: state.status.isInProgress
+          onPressed: busy
               ? null
               : () => const SignUpRoute().push<void>(context),
         ),

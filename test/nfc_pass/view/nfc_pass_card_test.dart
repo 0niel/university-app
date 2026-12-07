@@ -22,10 +22,10 @@ void main() {
         final size = tester.getSize(
           find.byKey(const ValueKey('nfc-pass-wallet')),
         );
-      expect(
-        tester.getTopLeft(find.byKey(const ValueKey('nfc-pass-wallet'))).dy,
-        AppSpacing.screen,
-      );
+        expect(
+          tester.getTopLeft(find.byKey(const ValueKey('nfc-pass-wallet'))).dy,
+          AppSpacing.screen,
+        );
         expect(size.width / size.height, closeTo(NfcPassCard.aspectRatio, .01));
         expect(
           size.width,
@@ -37,7 +37,6 @@ void main() {
         expect(find.text('Устройство'), findsNothing);
         expect(find.text('Отвязать устройство'), findsNothing);
         expect(find.byType(NinjaButton), findsNothing);
-        expect(find.byType(AppGlassSurface), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );

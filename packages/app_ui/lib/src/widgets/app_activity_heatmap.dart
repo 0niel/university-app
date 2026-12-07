@@ -73,41 +73,47 @@ class AppActivityHeatmap extends StatelessWidget {
               monthLabelBuilder: monthLabelBuilder,
             ),
             SizedBox(height: gap),
-            AppHeatmapTooltips(
-              builder: (tooltipTarget) => Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _WeekdayLabels(
-                    labels: weekdayLabels,
-                    cellSize: cellSize,
-                    gap: gap,
-                    width: _labelColumnWidth,
-                  ),
-                  for (final week in visible) ...[
-                    SizedBox(width: gap),
-                    Column(
-                      children: [
-                        for (final day in week) ...[
-                          if (day != null)
-                            _HeatmapCell(
-                              key: ValueKey(day),
-                              date: day,
-                              count: byDay[day] ?? 0,
-                              level: _levelOf(byDay[day] ?? 0, maxCount),
-                              size: cellSize,
-                              isToday: day == latest,
-                              tooltipBuilder: tooltipBuilder,
-                              tooltipTargetBuilder: tooltipTarget,
-                            )
-                          else
-                            SizedBox(width: cellSize, height: cellSize),
-                          if (day != week.last) SizedBox(height: gap),
-                        ],
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _WeekdayLabels(
+                  labels: weekdayLabels,
+                  cellSize: cellSize,
+                  gap: gap,
+                  width: _labelColumnWidth,
+                ),
+                AppHeatmapTooltips(
+                  builder: (tooltipTarget) => Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (final week in visible) ...[
+                        SizedBox(width: gap),
+                        Column(
+                          children: [
+                            for (final day in week) ...[
+                              if (day != null)
+                                _HeatmapCell(
+                                  key: ValueKey(day),
+                                  date: day,
+                                  count: byDay[day] ?? 0,
+                                  level: _levelOf(byDay[day] ?? 0, maxCount),
+                                  size: cellSize,
+                                  isToday: day == latest,
+                                  tooltipBuilder: tooltipBuilder,
+                                  tooltipTargetBuilder: tooltipTarget,
+                                )
+                              else
+                                SizedBox(width: cellSize, height: cellSize),
+                              if (day != week.last) SizedBox(height: gap),
+                            ],
+                          ],
+                        ),
                       ],
-                    ),
-                  ],
-                ],
-              ),
+                    ],
+                  ),
+                ),
+              ],
             ),
             if (legendLessLabel != null || legendMoreLabel != null) ...[
               SizedBox(height: gap * 2),

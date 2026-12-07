@@ -217,6 +217,7 @@ class _ImagesViewGalleryState extends State<ImagesViewGallery> {
                     child: Opacity(opacity: 1 - progress, child: child),
                   ),
                   child: AppInnerHeader(
+                    controlTone: AppControlSurfaceTone.glass,
                     title:
                         widget.title ??
                         '${widget.imageUrls.isEmpty ? 0 : _index + 1} / '

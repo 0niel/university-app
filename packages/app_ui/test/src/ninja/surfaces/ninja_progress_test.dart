@@ -253,7 +253,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(AppPulseDot),
-          matching: find.byType(Stack),
+          matching: find.byType(CustomPaint),
         ),
         findsNothing,
       );
@@ -268,14 +268,23 @@ void main() {
 
     testWidgets('AppPulseDot animates a halo otherwise', (tester) async {
       await tester.pumpWidget(wrapKit(const AppPulseDot()));
-      expect(
+      final dot = tester.renderObject(
         find.descendant(
           of: find.byType(AppPulseDot),
-          matching: find.byType(Stack),
+          matching: find.byType(CustomPaint),
         ),
-        findsOneWidget,
       );
-      await tester.pump(const Duration(milliseconds: 800));
+      expect(dot, paintsExactlyCountTimes(#drawCircle, 2));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(
+        dot,
+        paints
+          ..something(
+            (method, arguments) =>
+                method == #drawCircle && (arguments[1] as double) > 7,
+          )
+          ..circle(),
+      );
       await tester.pumpWidget(const SizedBox());
     });
   });

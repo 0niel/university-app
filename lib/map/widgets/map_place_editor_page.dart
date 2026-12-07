@@ -273,7 +273,6 @@ class _MapPlaceEditorPageState extends State<MapPlaceEditorPage> {
         children: [
           AppInnerHeader(
             title: widget.room == null ? 'Добавить место' : 'Исправить место',
-            titleStyle: AppText.sectionSmall,
             onBack: () => Navigator.of(context).maybePop(),
             backSemanticsLabel: MaterialLocalizations.of(
               context,

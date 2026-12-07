@@ -35,30 +35,13 @@ void main() {
           final scroll = tester.widget<SingleChildScrollView>(viewport);
           expect(scroll.padding?.resolve(TextDirection.ltr).bottom, 16);
           expect(scroll.controller!.position.maxScrollExtent, greaterThan(0));
-          expect(
-            find.byKey(const ValueKey('schedule-export-top-fade')),
-            findsNothing,
+          final scrollbar = tester.widget<RawScrollbar>(
+            find
+                .ancestor(of: viewport, matching: find.byType(RawScrollbar))
+                .first,
           );
-          final fade = find.byKey(
-            const ValueKey('schedule-export-bottom-fade'),
-          );
-          expect(fade, findsOneWidget);
-          expect(tester.getSize(fade).height, AppSpacing.lg);
-          expect(
-            tester
-                .widget<IgnorePointer>(
-                  find.descendant(
-                    of: fade,
-                    matching: find.byType(IgnorePointer),
-                  ),
-                )
-                .ignoring,
-            isTrue,
-          );
-          expect(
-            find.descendant(of: fade, matching: find.byType(ExcludeSemantics)),
-            findsOneWidget,
-          );
+          expect(scrollbar.thumbVisibility, isTrue);
+          expect(scrollbar.controller, scroll.controller);
           for (final title in [
             l10n.exportPng,
             l10n.exportSystemCalendar,
@@ -103,11 +86,6 @@ void main() {
           expect(reminders.bottom, lessThanOrEqualTo(visible.bottom - 16));
           expect(visible.bottom, lessThanOrEqualTo(tester.getRect(footer).top));
           expect(tester.getRect(submit), buttonBounds);
-          expect(fade, findsNothing);
-          expect(
-            find.byKey(const ValueKey('schedule-export-top-fade')),
-            findsOneWidget,
-          );
           expect(tester.takeException(), isNull);
         });
       }

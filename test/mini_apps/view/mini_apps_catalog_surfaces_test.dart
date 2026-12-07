@@ -11,7 +11,22 @@ import 'package:rtu_mirea_app/l10n/l10n.dart';
 import 'package:rtu_mirea_app/mini_apps/cubit/mini_apps_catalog_cubit.dart';
 import 'package:rtu_mirea_app/mini_apps/view/mini_apps_catalog.dart';
 
+import '../../gallery/gallery_fonts.dart';
+
 void main() {
+  setUpAll(loadGalleryFonts);
+
+  Finder verticalList() => find
+      .descendant(
+        of: find.byType(CustomScrollView),
+        matching: find.byType(Scrollable),
+      )
+      .first;
+  Future<void> reveal(WidgetTester tester, Finder target) async {
+    await tester.scrollUntilVisible(target, 180, scrollable: verticalList());
+    await tester.pumpAndSettle();
+  }
+
   for (final textScale in [1.0, 2.0]) {
     testWidgets(
       'header and pinned strip keep catalog content free of glass '
@@ -27,12 +42,14 @@ void main() {
             id: 'capture-$index',
             slug: 'capture-$index',
             name: 'Application $index',
+            description: 'Материалы и задания по курсу $index',
           ),
         );
         var state = MiniAppsCatalogState(
           status: MiniAppsCatalogStatus.populated,
           apps: apps,
           recents: apps.take(6).toList(),
+          myApps: apps.take(6).toList(),
           isModerator: true,
         );
         var enabled = true;
@@ -84,25 +101,16 @@ void main() {
           final blur = tester.layers.whereType<BackdropFilterLayer>().where(
             (layer) => layer.filter is! ColorFilter,
           );
-          expect(blur, enabled ? hasLength(pinned ? 1 : 2) : isEmpty);
-          final shared = blur.where((layer) => layer.backdropKey != null);
-          expect(
-            shared.map((layer) => layer.backdropKey).toSet(),
-            enabled && !pinned ? hasLength(1) : isEmpty,
-          );
-          expect(
-            blur.where((layer) => layer.backdropKey == null),
-            enabled && pinned ? hasLength(1) : isEmpty,
-          );
+          expect(blur, enabled && pinned ? hasLength(1) : isEmpty);
+          expect(blur.where((layer) => layer.backdropKey != null), isEmpty);
         }
 
-        expect(find.byType(AppGlassRenderer), findsNWidgets(2));
+        expect(find.byType(AppGlassRenderer), findsNothing);
+        final l10n = tester.element(find.byType(MiniAppsCatalog)).l10n;
+        expect(find.byTooltip(l10n.back).hitTestable(), findsOneWidget);
         expect(
-          find.descendant(
-            of: find.byType(AppInnerHeader),
-            matching: find.byType(AppGlassRenderer),
-          ),
-          findsNWidgets(2),
+          find.byTooltip(l10n.miniAppsSearch).hitTestable(),
+          findsOneWidget,
         );
         expect(find.byType(LiquidGlassLite), findsNothing);
         expect(find.byType(BackdropFilter), findsNothing);
@@ -111,7 +119,8 @@ void main() {
         final sort = find.byKey(const ValueKey('mini-apps-sort-button'));
         final create = find.byKey(const ValueKey('mini-apps-create-button'));
         final recent = find.byKey(const ValueKey('recent-capture-0'));
-        for (final control in [sort, create, recent]) {
+        for (final control in [recent, sort, create]) {
+          await reveal(tester, control);
           expect(
             find.descendant(
               of: control,
@@ -131,24 +140,38 @@ void main() {
             findsNothing,
           );
         }
-        expect(tester.getRect(sort).overlaps(tester.getRect(recent)), isFalse);
-        final icon = find.descendant(
-          of: recent,
-          matching: find.byType(AppIconTile),
+        tester.state<ScrollableState>(verticalList()).position.jumpTo(0);
+        await tester.pumpAndSettle();
+        await reveal(tester, recent);
+        expect(
+          find.descendant(of: recent, matching: find.text('Application 0')),
+          findsOneWidget,
         );
-        expect(tester.getSize(icon), const Size.square(52));
-        expect(MediaQuery.textScalerOf(tester.element(icon)).scale(26), 26);
+        expect(
+          tester.getSize(recent).shortestSide,
+          greaterThanOrEqualTo(kMinInteractiveDimension),
+        );
+        tester.state<ScrollableState>(verticalList()).position.jumpTo(0);
+        await tester.pumpAndSettle();
 
-        await tester.tap(find.byType(AppHeaderCircleButton));
+        final searchButton = find.byTooltip(l10n.miniAppsSearch).hitTestable();
+        expect(searchButton, findsOneWidget);
+        expect(
+          tester.getSize(searchButton).shortestSide,
+          greaterThanOrEqualTo(44),
+        );
+        await tester.tap(searchButton);
         await tester.pumpAndSettle();
         final search = find.byType(AppSearchField);
-        expect(find.byType(AppGlassRenderer), findsNWidgets(2));
+        expect(find.byType(AppGlassRenderer), findsNothing);
         expect(find.byType(BackdropFilter), findsNothing);
         expectCaptures();
         final field = find.descendant(
           of: search,
           matching: find.byType(TextField),
         );
+        tester.view.physicalSize = const Size(390, 530);
+        await tester.pumpAndSettle();
         await tester.enterText(field, 'draft');
         await tester.pump(const Duration(milliseconds: 300));
         await tester.drag(
@@ -251,6 +274,7 @@ void main() {
         find.byKey(const ValueKey('mini-apps-create-button')),
         find.byTooltip(l10n.miniAppsModeration),
       ];
+      await reveal(tester, controls.last);
       final bounds = controls.map(tester.getRect).toList();
       for (var i = 0; i < bounds.length; i++) {
         for (var j = i + 1; j < bounds.length; j++) {
@@ -358,6 +382,12 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 90));
       final list = find.byKey(const ValueKey('mini-apps-recents'));
+      await reveal(tester, list);
+      expect(tester.getSize(list).width, 320);
+      expect(
+        tester.getTopLeft(find.byKey(const ValueKey('recent-recent-0'))).dx,
+        AppSpacing.screen,
+      );
       expect(
         find.ancestor(of: list, matching: find.byType(AppGlassBatch)),
         findsNothing,

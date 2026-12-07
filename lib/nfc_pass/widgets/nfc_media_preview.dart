@@ -26,11 +26,7 @@ class NfcMediaPreview extends StatelessWidget {
     final Widget preview;
     final String caption;
     if (path == null) {
-      preview = DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: NfcPassCard.backgroundGradient(context),
-        ),
-      );
+      preview = ColoredBox(color: NfcPassCard.backgroundColor(context));
       caption = l10n.nfcPassDefaultBackground;
     } else if (isVideo) {
       preview = NfcVideoPreview(filePath: path);

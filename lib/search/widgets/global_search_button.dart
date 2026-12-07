@@ -9,20 +9,20 @@ void openGlobalSearch(BuildContext context, {String? query}) {
   unawaited(showSearchSheet(context, query: query));
 }
 
+AppHeaderAction globalSearchAction(BuildContext context, {String? query}) =>
+    AppHeaderAction(
+      icon: AppLineIcon.search,
+      semanticsLabel: context.l10n.search,
+      onTap: () => openGlobalSearch(context, query: query),
+    );
+
 class GlobalSearchButton extends StatelessWidget {
   const GlobalSearchButton({super.key, this.query});
 
   final String? query;
 
   @override
-  Widget build(BuildContext context) {
-    return AppIconButton(
-      icon: const AppLineIconWidget(AppLineIcon.search),
-      tone: AppIconButtonTone.glass,
-      shape: AppIconButtonShape.circle,
-      size: AppIconButtonSize.compact,
-      tooltip: context.l10n.search,
-      onPressed: () => openGlobalSearch(context, query: query),
-    );
-  }
+  Widget build(BuildContext context) => AppHeaderCircleButton(
+    action: globalSearchAction(context, query: query),
+  );
 }

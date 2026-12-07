@@ -276,174 +276,214 @@ class _MapGraphEditorPageState extends State<MapGraphEditorPage> {
     final selected = _selectedNode;
     return Scaffold(
       backgroundColor: context.colors.canvas,
-      body: Column(
-        children: [
-          AppInnerHeader(
-            title: 'Редактор маршрутов',
-            onBack: () => Navigator.maybePop(context),
-            actions: [
-              AppHeaderAction(
-                semanticsLabel: 'Отменить последнее изменение',
-                onTap: _draft.canUndo
-                    ? () => setState(() {
-                        _draft.undo();
-                        _moving = false;
-                        _connecting = false;
-                      })
-                    : null,
-                child: const Icon(Icons.undo_rounded),
-              ),
-            ],
-          ),
-          Expanded(
-            child: floor == null
-                ? const Center(child: Text('Планы этажей недоступны.'))
-                : Column(
-                    children: [
-                      MapEditorFloorPicker(
-                        floors: widget.campus.floors,
-                        selected: floor.floor.id,
-                        onSelected: (value) => setState(() {
-                          _floor = value;
+      body: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: AppInnerHeader(
+              title: 'Редактор маршрутов',
+              onBack: () => Navigator.maybePop(context),
+              actions: [
+                AppHeaderAction(
+                  semanticsLabel: 'Отменить последнее изменение',
+                  onTap: _draft.canUndo
+                      ? () => setState(() {
+                          _draft.undo();
                           _moving = false;
-                          if (!_connecting) _selected = null;
-                        }),
-                      ),
-                      MapEditorHint(
-                        label: _connecting
-                            ? 'Коснитесь конечной точки или найдите её'
-                            : _moving
-                            ? 'Коснитесь нового положения'
-                            : 'Касание выбирает или добавляет точку',
-                        help:
-                            'Коснитесь свободного места, чтобы добавить точку, '
-                            'или существующей точки, чтобы выбрать её. '
-                            'Масштаб меняется двумя пальцами.\n\n'
-                            'На каждом повороте коридора добавляйте '
-                            'отдельную точку. Вход в помещение отмечайте '
-                            'у двери. Соединяйте только '
-                            'реальные проходы с проверенной длиной.',
-                      ),
-                      Expanded(
-                        child: MapEditorFloorCanvas(
-                          campus: widget.campus,
-                          key: ValueKey(floor.floor.id),
-                          floor: floor,
-                          repository: widget.repository,
-                          places: widget.campus.rooms,
-                          onTap: (point, scale) =>
-                              unawaited(_tap(point, scale)),
-                          painter: _GraphPainter(
-                            floor: floor,
-                            nodes: _draft.nodes,
-                            edges: _draft.edges,
-                            selected: _selected,
-                            labels: _labels,
-                            colors: context.colors,
-                          ),
+                          _connecting = false;
+                        })
+                      : null,
+                  child: const Icon(Icons.undo_rounded),
+                ),
+              ],
+            ),
+          ),
+          if (floor == null)
+            const SliverFillRemaining(
+              child: Center(child: Text('Планы этажей недоступны.')),
+            )
+          else ...[
+            SliverToBoxAdapter(
+              child: Column(
+                children: [
+                  MapEditorFloorPicker(
+                    floors: widget.campus.floors,
+                    selected: floor.floor.id,
+                    onSelected: (value) => setState(() {
+                      _floor = value;
+                      _moving = false;
+                      if (!_connecting) _selected = null;
+                    }),
+                  ),
+                  MapEditorHint(
+                    label: _connecting
+                        ? 'Коснитесь конечной точки или найдите её'
+                        : _moving
+                        ? 'Коснитесь нового положения'
+                        : 'Касание выбирает или добавляет точку',
+                    help:
+                        'Коснитесь свободного места, чтобы добавить точку, '
+                        'или существующей точки, чтобы выбрать её. '
+                        'Масштаб меняется двумя пальцами.\n\n'
+                        'На каждом повороте коридора добавляйте '
+                        'отдельную точку. Вход в помещение отмечайте '
+                        'у двери. Соединяйте только '
+                        'реальные проходы с проверенной длиной.',
+                  ),
+                ],
+              ),
+            ),
+            MapEditorWorkspace(
+              canvas: MapEditorFloorCanvas(
+                campus: widget.campus,
+                key: ValueKey(floor.floor.id),
+                floor: floor,
+                repository: widget.repository,
+                places: widget.campus.rooms,
+                onTap: (point, scale) => unawaited(_tap(point, scale)),
+                painter: _GraphPainter(
+                  floor: floor,
+                  nodes: _draft.nodes,
+                  edges: _draft.edges,
+                  selected: _selected,
+                  labels: _labels,
+                  colors: context.colors,
+                ),
+              ),
+              actions: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (selected != null) ...[
+                        Text(
+                          _labels.title(selected),
+                          style: AppText.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                      ),
-                      SafeArea(
-                        top: false,
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxHeight: MediaQuery.heightOf(context) * .30,
-                          ),
-                          child: SingleChildScrollView(
-                            padding: const EdgeInsets.all(16),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                if (selected != null) ...[
-                                  Text(
-                                    _labels.title(selected),
-                                    style: AppText.label,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  SingleChildScrollView(
-                                    scrollDirection: Axis.horizontal,
-                                    child: Row(
-                                      children: [
-                                        AppButton.text(
-                                          size: AppButtonSize.small,
-                                          onPressed: () =>
-                                              _editNode(node: selected),
-                                          label: 'Свойства',
-                                        ),
-                                        AppButton.text(
-                                          size: AppButtonSize.small,
-                                          onPressed: () => setState(() {
-                                            _moving = !_moving;
-                                            _connecting = false;
-                                            _floor = widget.campus.floorForId(
-                                              selected.floorId,
-                                            );
-                                          }),
-                                          label: _moving
-                                              ? 'Отмена переноса'
-                                              : 'Перенести',
-                                        ),
-                                        AppButton.text(
-                                          size: AppButtonSize.small,
-                                          onPressed: () => setState(() {
-                                            _connecting = !_connecting;
-                                            _moving = false;
-                                          }),
-                                          label: _connecting
-                                              ? 'Отмена соединения'
-                                              : 'Соединить',
-                                        ),
-                                        AppButton.text(
-                                          size: AppButtonSize.small,
-                                          onPressed: () =>
-                                              unawaited(_connections()),
-                                          label: 'Проходы',
-                                        ),
-                                        AppIconButton(
-                                          tooltip: 'Удалить точку и её проходы',
-                                          onPressed: () => setState(() {
-                                            _draft.removeNode(selected.id);
-                                            _selected = null;
-                                            _moving = false;
-                                            _connecting = false;
-                                          }),
-                                          icon: const Icon(
-                                            Icons.delete_outline_rounded,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                                if (_connecting)
-                                  Padding(
-                                    padding: const EdgeInsets.only(bottom: 8),
-                                    child: AppButton.secondary(
-                                      label: 'Найти конечную точку',
-                                      onPressed: () =>
-                                          unawaited(_findConnection()),
-                                    ),
-                                  ),
-                                AppButton.primary(
-                                  label: 'Проверить изменения',
-                                  expanded: true,
-                                  onPressed: _draft.canUndo
-                                      ? () => unawaited(_review())
-                                      : null,
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              AppButton.text(
+                                size: AppButtonSize.small,
+                                onPressed: () => _editNode(node: selected),
+                                label: 'Свойства',
+                              ),
+                              AppButton.text(
+                                size: AppButtonSize.small,
+                                onPressed: () => setState(() {
+                                  _moving = !_moving;
+                                  _connecting = false;
+                                  _floor = widget.campus.floorForId(
+                                    selected.floorId,
+                                  );
+                                }),
+                                label: _moving
+                                    ? 'Отмена переноса'
+                                    : 'Перенести',
+                              ),
+                              AppButton.text(
+                                size: AppButtonSize.small,
+                                onPressed: () => setState(() {
+                                  _connecting = !_connecting;
+                                  _moving = false;
+                                }),
+                                label: _connecting
+                                    ? 'Отмена соединения'
+                                    : 'Соединить',
+                              ),
+                              AppButton.text(
+                                size: AppButtonSize.small,
+                                onPressed: () => unawaited(_connections()),
+                                label: 'Проходы',
+                              ),
+                              AppIconButton(
+                                tooltip: 'Удалить точку и её проходы',
+                                onPressed: () => setState(() {
+                                  _draft.removeNode(selected.id);
+                                  _selected = null;
+                                  _moving = false;
+                                  _connecting = false;
+                                }),
+                                icon: const Icon(
+                                  Icons.delete_outline_rounded,
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
                         ),
+                      ],
+                      if (_connecting)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: AppButton.secondary(
+                            label: 'Найти конечную точку',
+                            onPressed: () => unawaited(_findConnection()),
+                          ),
+                        ),
+                      AppButton.primary(
+                        label: 'Проверить изменения',
+                        expanded: true,
+                        onPressed: _draft.canUndo
+                            ? () => unawaited(_review())
+                            : null,
                       ),
                     ],
                   ),
-          ),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
   }
+}
+
+class MapEditorWorkspace extends StatelessWidget {
+  const MapEditorWorkspace({
+    required this.canvas,
+    required this.actions,
+    super.key,
+  });
+
+  final Widget canvas;
+  final Widget actions;
+
+  @override
+  Widget build(BuildContext context) => SliverLayoutBuilder(
+    builder: (context, constraints) {
+      const minimumCanvasHeight = 160.0;
+      final remaining =
+          constraints.viewportMainAxisExtent -
+          constraints.precedingScrollExtent;
+      final maxActionsHeight = constraints.viewportMainAxisExtent * .30;
+      final fits = remaining >= minimumCanvasHeight + maxActionsHeight;
+      return SliverToBoxAdapter(
+        child: SizedBox(
+          height: fits ? remaining : null,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (fits)
+                Expanded(child: canvas)
+              else
+                SizedBox(height: minimumCanvasHeight, child: canvas),
+              if (fits)
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: maxActionsHeight),
+                  child: SingleChildScrollView(primary: false, child: actions),
+                ),
+              if (!fits) actions,
+            ],
+          ),
+        ),
+      );
+    },
+  );
 }
 
 class _MapEditorDialog extends StatelessWidget {
@@ -1194,7 +1234,7 @@ class _EdgeDialogState extends State<_EdgeDialog> {
                 subtitle: to == null
                     ? 'Поиск по этажу и помещению'
                     : _labels.subtitle(to),
-                trailing: const Icon(Icons.search_rounded),
+                trailing: const AppLineIconWidget(AppLineIcon.search),
                 onTap: () => unawaited(_chooseTarget()),
               ),
               const SizedBox(height: 12),
@@ -1282,57 +1322,77 @@ Future<T?> _showEditorOptions<T>(
   required Map<T, String> options,
   required T selected,
 }) {
-  var query = '';
   return showAppSheet<T>(
     context,
     title: title,
     scrollable: false,
-    child: StatefulBuilder(
-      builder: (context, update) {
-        final entries = options.entries
-            .where(
-              (entry) => entry.value.toLowerCase().contains(query),
-            )
-            .toList();
-        return SizedBox(
-          height: MediaQuery.heightOf(context) * .5,
-          child: Column(
-            children: [
-              if (options.length > 10) ...[
-                AppInputField(
-                  placeholder: 'Найти помещение',
-                  onChanged: (value) =>
-                      update(() => query = value.trim().toLowerCase()),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-              ],
-              Expanded(
-                child: ListView.builder(
-                  itemCount: entries.length,
-                  itemBuilder: (context, index) {
-                    final entry = entries[index];
-                    return AppListRow(
-                      title: entry.value,
-                      titleMaxLines: null,
-                      strong: entry.key == selected,
-                      showChevron: false,
-                      trailing: entry.key == selected
-                          ? const AppLineIconWidget(AppLineIcon.check)
-                          : null,
-                      onTap: () => Navigator.of(
-                        context,
-                        rootNavigator: true,
-                      ).pop(entry.key),
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    ),
+    child: _EditorOptions<T>(options: options, selected: selected),
   );
+}
+
+class _EditorOptions<T> extends StatefulWidget {
+  const _EditorOptions({required this.options, required this.selected});
+
+  final Map<T, String> options;
+  final T selected;
+
+  @override
+  State<_EditorOptions<T>> createState() => _EditorOptionsState<T>();
+}
+
+class _EditorOptionsState<T> extends State<_EditorOptions<T>> {
+  final _search = TextEditingController();
+  var _query = '';
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final entries = widget.options.entries
+        .where((entry) => entry.value.toLowerCase().contains(_query))
+        .toList();
+    return SizedBox(
+      height: MediaQuery.heightOf(context) * .5,
+      child: Column(
+        children: [
+          if (widget.options.length > 10) ...[
+            AppSearchField(
+              controller: _search,
+              hintText: 'Найти помещение',
+              onChanged: (value) =>
+                  setState(() => _query = value.trim().toLowerCase()),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
+          Expanded(
+            child: ListView.builder(
+              itemCount: entries.length,
+              itemBuilder: (context, index) {
+                final entry = entries[index];
+                return AppListRow(
+                  title: entry.value,
+                  titleMaxLines: null,
+                  strong: entry.key == widget.selected,
+                  showChevron: false,
+                  trailing: entry.key == widget.selected
+                      ? const AppLineIconWidget(AppLineIcon.check)
+                      : null,
+                  onTap: () => Navigator.of(
+                    context,
+                    rootNavigator: true,
+                  ).pop(entry.key),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 String _edgeLabel(IndoorEdgeKind kind) => switch (kind) {

@@ -245,14 +245,9 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('The code was rejected. Try again.'), findsOneWidget);
     final action = find.byKey(const Key('layout-aware-action'));
-    final footer = find
-        .ancestor(
-          of: action,
-          matching: find.byType(AppGlassSurface),
-        )
-        .first;
-    final footerBottom = tester.getBottomRight(footer).dy;
-    expect(footerBottom, 844 - AuthPageLayout.bottomPadding);
-    expect(tester.getBottomRight(action).dy, footerBottom - AppSpacing.md);
+    expect(
+      tester.getBottomRight(action).dy,
+      844 - AuthPageLayout.bottomPadding,
+    );
   });
 }

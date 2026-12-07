@@ -2,12 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-typedef HeatmapTooltipTargetBuilder =
-    Widget Function({
-      required DateTime day,
-      required String message,
-      required Widget child,
-    });
+typedef HeatmapTooltipTargetBuilder = Widget Function({
+  required DateTime day,
+  required String message,
+  required Widget child,
+});
 
 class AppHeatmapTooltips extends StatefulWidget {
   const AppHeatmapTooltips({required this.builder, super.key});
@@ -42,6 +41,10 @@ class _AppHeatmapTooltipsState extends State<AppHeatmapTooltips> {
   }
 
   void _show(DateTime day) {
+    if (context.findAncestorWidgetOfExactType<TooltipVisibility>()?.visible ==
+        false) {
+      return;
+    }
     _activate(day);
     final revision = ++_revision;
     final feedback = TooltipTheme.of(context).enableFeedback ?? true;
@@ -70,7 +73,7 @@ class _AppHeatmapTooltipsState extends State<AppHeatmapTooltips> {
     required String message,
     required Widget child,
   }) {
-    if (message.isEmpty || !TooltipVisibility.of(context)) return child;
+    if (message.isEmpty) return child;
     return Semantics(
       tooltip: message,
       child: MouseRegion(
@@ -96,5 +99,16 @@ class _AppHeatmapTooltipsState extends State<AppHeatmapTooltips> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.builder(_target);
+  Widget build(BuildContext context) {
+    final cells = widget.builder(_target);
+    return Builder(
+      builder: (context) {
+        final visible = TooltipVisibility.of(context);
+        return ExcludeSemantics(
+          excluding: !visible,
+          child: IgnorePointer(ignoring: !visible, child: cells),
+        );
+      },
+    );
+  }
 }

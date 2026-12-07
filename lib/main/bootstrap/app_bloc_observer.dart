@@ -2,21 +2,12 @@ import 'dart:async';
 import 'dart:developer';
 
 import 'package:analytics_repository/analytics_repository.dart';
-import 'package:flutter/foundation.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 
 class AppBlocObserver extends BlocObserver {
   const AppBlocObserver({required this.analyticsRepository});
 
   final AnalyticsRepository analyticsRepository;
-
-  @override
-  void onChange(BlocBase<Object?> bloc, Change<Object?> change) {
-    super.onChange(bloc, change);
-    if (kDebugMode) {
-      log('${bloc.runtimeType} $change', name: 'AppBlocObserver');
-    }
-  }
 
   @override
   void onEvent(Bloc<Object?, Object?> bloc, Object? event) {

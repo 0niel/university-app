@@ -7916,6 +7916,18 @@ abstract class AppLocalizations {
   /// **'Mini apps'**
   String get miniAppsTitle;
 
+  /// No description provided for @miniAppsCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get miniAppsCategories;
+
+  /// No description provided for @miniAppsFeaturedPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured'**
+  String get miniAppsFeaturedPick;
+
   /// No description provided for @miniAppsSearchResultsCount.
   ///
   /// In en, this message translates to:
@@ -7991,7 +8003,7 @@ abstract class AppLocalizations {
   /// No description provided for @miniAppsLaunches.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{no launches} one{{count} launch} other{{count} launches}}'**
+  /// **'{count, plural, =0{0 launches} one{{count} launch} other{{count} launches}}'**
   String miniAppsLaunches(int count);
 
   /// No description provided for @miniAppsOpen.
@@ -11861,7 +11873,7 @@ abstract class AppLocalizations {
   /// No description provided for @miniAppsRecents.
   ///
   /// In en, this message translates to:
-  /// **'Recently opened'**
+  /// **'Recent'**
   String get miniAppsRecents;
 
   /// No description provided for @miniAppsFeature.

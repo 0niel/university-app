@@ -134,6 +134,8 @@ void main() {
     final anchor = tester.getRect(find.text('Экран А'));
     expect(spotlight.hole, isNotNull);
     expect(spotlight.hole!.inflate(-8), anchor);
+    await tester.pumpAndSettle();
+    expect(tester.binding.hasScheduledFrame, isFalse);
   });
 
   for (final width in [360.0, 430.0]) {

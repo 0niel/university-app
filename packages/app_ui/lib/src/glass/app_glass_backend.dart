@@ -9,6 +9,12 @@ abstract final class AppGlassBackend {
 
   static bool get useGpu => _useGpu;
 
+  static bool get compositesGlass =>
+      compositingOverride ?? capability.compositesGlass;
+
+  @visibleForTesting
+  static bool? compositingOverride;
+
   @visibleForTesting
   static bool Function()? capabilityProbeOverride;
 
@@ -23,5 +29,6 @@ abstract final class AppGlassBackend {
     _initialized = false;
     _useGpu = true;
     capabilityProbeOverride = null;
+    compositingOverride = null;
   }
 }

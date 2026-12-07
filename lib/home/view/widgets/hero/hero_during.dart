@@ -38,7 +38,7 @@ class HeroDuring extends StatelessWidget {
           HeroLessonHeader(
             status: HeroPill(
               label: context.l10n.homeHeroNow,
-              leading: const AppPulseDot(size: 8),
+              leading: AppDot(size: 8, color: context.colors.accent),
             ),
             detail: context.l10n.minutesLeft(homeMinutesUntil(entry.end, now)),
             onRoute: onRoute,
@@ -57,7 +57,7 @@ class HeroDuring extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          AppProgressBar(value: progress, trackColor: context.colors.surface),
+          AppProgressBar(value: progress, trackColor: context.colors.tint),
         ],
       ),
     );

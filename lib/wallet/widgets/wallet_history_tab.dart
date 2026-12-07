@@ -8,8 +8,8 @@ part 'wallet_history_row.dart';
 part 'wallet_history_row_skeleton.dart';
 part 'wallet_history_skeleton.dart';
 
-class WalletHistoryTab extends StatelessWidget {
-  const WalletHistoryTab({
+class WalletHistorySliver extends StatelessWidget {
+  const WalletHistorySliver({
     required this.entries,
     this.loading = false,
     super.key,
@@ -20,29 +20,31 @@ class WalletHistoryTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (loading) return const WalletHistorySkeleton();
+    if (loading) {
+      return const SliverToBoxAdapter(child: WalletHistorySkeleton());
+    }
     if (entries.isEmpty) {
       final l10n = context.l10n;
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.zero,
-          AppSpacing.xxl,
-          AppSpacing.zero,
-          AppSpacing.zero,
+      return SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.zero,
+            AppSpacing.xxl,
+            AppSpacing.zero,
+            AppSpacing.zero,
+          ),
+          child: NinjaEmptyState(
+            icon: const AppLineIconWidget(AppLineIcon.clock),
+            title: l10n.walletHistoryEmptyTitle,
+            message: l10n.walletHistoryEmptySub,
+          ).animateEmptyState(),
         ),
-        child: NinjaEmptyState(
-          icon: const AppLineIconWidget(AppLineIcon.clock),
-          title: l10n.walletHistoryEmptyTitle,
-          message: l10n.walletHistoryEmptySub,
-        ).animateEmptyState(),
       );
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (index, entry) in entries.indexed)
-          WalletHistoryRow(entry: entry).animateListItem(index: index),
-      ],
+    return SliverList.separated(
+      itemCount: entries.length,
+      itemBuilder: (context, index) => WalletHistoryRow(entry: entries[index]),
+      separatorBuilder: (_, _) => const AppDivider(),
     );
   }
 }

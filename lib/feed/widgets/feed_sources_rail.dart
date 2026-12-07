@@ -19,7 +19,7 @@ class FeedSourcesRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textScale = MediaQuery.textScalerOf(context).scale(1);
-    final height = 63 + 14 * textScale.clamp(1.0, 2.0);
+    final height = 68 + 16 * textScale;
     return Semantics(
       container: true,
       label: semanticsLabel,
@@ -74,52 +74,52 @@ class _SourceCircle extends StatelessWidget {
       semanticsButton: true,
       semanticsSelected: selected,
       builder: (context, {required pressed}) => SizedBox(
-        width: 60,
+        width: 64,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             SizedBox(
-              width: 56,
-              height: 56,
+              width: 60,
+              height: 60,
               child: Stack(
                 clipBehavior: Clip.none,
                 fit: StackFit.expand,
                 children: [
-                  Positioned(
-                    left: -4,
-                    top: -4,
-                    right: -4,
-                    bottom: -4,
-                    child: DecoratedBox(
+                  if (selected)
+                    DecoratedBox(
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(
                           width: 2,
-                          color: selected ? colors.accent : colors.canvas,
+                          color: colors.accent,
                         ),
                       ),
                     ),
-                  ),
-                  AnimatedContainer(
-                    duration: NinjaMotion.base,
-                    curve: NinjaMotion.enter,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: selected
-                          ? colors.accent
-                          : pressed
-                          ? colors.surface2
-                          : colors.surface,
+                  Padding(
+                    padding: const EdgeInsets.all(3),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: selected
+                            ? colors.accent
+                            : pressed
+                            ? colors.surface2
+                            : colors.surface,
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: avatarUrl == null || avatarUrl.isEmpty
+                          ? fallback
+                          : CachedNetworkImage(
+                              imageUrl: avatarUrl,
+                              memCacheWidth:
+                                  (60 * MediaQuery.devicePixelRatioOf(context))
+                                      .ceil(),
+                              fadeInDuration: Duration.zero,
+                              fit: BoxFit.cover,
+                              placeholder: (_, _) => fallback,
+                              errorWidget: (_, _, _) => fallback,
+                            ),
                     ),
-                    clipBehavior: Clip.antiAlias,
-                    child: avatarUrl == null || avatarUrl.isEmpty
-                        ? fallback
-                        : CachedNetworkImage(
-                            imageUrl: avatarUrl,
-                            fit: BoxFit.cover,
-                            placeholder: (_, _) => fallback,
-                            errorWidget: (_, _, _) => fallback,
-                          ),
                   ),
                 ],
               ),
@@ -130,11 +130,10 @@ class _SourceCircle extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: AppText.sans(
-                11,
-                FontWeight.w600,
-                height: 14 / 11,
-              ).copyWith(color: colors.muted),
+              style: AppText.caption.copyWith(
+                color: selected ? colors.ink : colors.muted,
+                height: 1.2,
+              ),
             ),
           ],
         ),

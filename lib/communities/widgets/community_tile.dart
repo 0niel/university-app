@@ -50,6 +50,9 @@ class CommunityTile extends StatelessWidget {
               borderRadius: BorderRadius.circular(radius),
               child: CachedNetworkImage(
                 imageUrl: logoUrl,
+                memCacheWidth: (size * MediaQuery.devicePixelRatioOf(context))
+                    .ceil(),
+                fadeInDuration: Duration.zero,
                 width: size,
                 height: size,
                 fit: BoxFit.cover,

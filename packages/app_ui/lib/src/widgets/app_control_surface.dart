@@ -51,6 +51,11 @@ class _AppControlSurfaceState extends State<AppControlSurface> {
     final reduceMotion =
         (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
         (MediaQuery.maybeAccessibleNavigationOf(context) ?? false);
+    final border = _focused && widget.enabled
+        ? Border.all(color: colors.accent.withValues(alpha: .7), width: 1.5)
+        : quiet || glass || accent
+        ? null
+        : AppSurfaceStyle.contentOutline(context);
     Widget surface = AnimatedContainer(
       duration: reduceMotion
           ? Duration.zero
@@ -59,35 +64,10 @@ class _AppControlSurfaceState extends State<AppControlSurface> {
       decoration: BoxDecoration(
         color: glass ? Colors.transparent : color,
         borderRadius: radius,
-        gradient: glass || quiet || !widget.enabled
-            ? null
-            : LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Color.alphaBlend(
-                    colors.white.withValues(
-                      alpha: accent ? (widget.pressed ? .02 : .06) : .015,
-                    ),
-                    color,
-                  ),
-                  color,
-                ],
-              ),
       ),
-      foregroundDecoration: BoxDecoration(
-        borderRadius: radius,
-        border: quiet
-            ? null
-            : !_focused || !widget.enabled
-            ? glass || accent
-                  ? null
-                  : AppSurfaceStyle.outline(context)
-            : Border.all(
-                color: colors.accent.withValues(alpha: .7),
-                width: 1.5,
-              ),
-      ),
+      foregroundDecoration: border == null
+          ? const BoxDecoration()
+          : BoxDecoration(borderRadius: radius, border: border),
       child: widget.child,
     );
     if (glass) {

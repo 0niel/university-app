@@ -1,6 +1,6 @@
-import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:rtu_mirea_app/home/view/home_bell_time.dart';
 import 'package:rtu_mirea_app/home/view/home_day_lessons.dart';
 import 'package:rtu_mirea_app/l10n/l10n.dart';
 import 'package:rtu_mirea_app/schedule/widgets/lesson_card.dart';
@@ -87,14 +87,22 @@ String homeDeadlineMeta(
 }
 
 HomeLessonEntry? homeNextExam(List<SchedulePart> schedule, DateTime now) {
-  final entries =
-      [
-          for (final lesson in schedule.whereType<LessonSchedulePart>())
-            if (lesson.lessonType == LessonType.exam ||
-                lesson.lessonType == LessonType.credit)
-              for (final date in lesson.dates)
-                ...homeDayEntries(day: date, lessons: [lesson], now: now),
-        ].where((entry) => entry.end.isAfter(now)).toList()
-        ..sort((a, b) => a.start.compareTo(b.start));
-  return entries.firstOrNull;
+  LessonSchedulePart? nearest;
+  DateTime? nearestStart;
+  for (final lesson in schedule.whereType<LessonSchedulePart>()) {
+    if (lesson.lessonType != LessonType.exam &&
+        lesson.lessonType != LessonType.credit) {
+      continue;
+    }
+    for (final day in lesson.dates) {
+      if (!lesson.lessonBells.endTime.toDateTime(day).isAfter(now)) continue;
+      final start = lesson.lessonBells.startTime.toDateTime(day);
+      if (nearestStart == null || start.isBefore(nearestStart)) {
+        nearestStart = start;
+        nearest = lesson;
+      }
+    }
+  }
+  if (nearest == null || nearestStart == null) return null;
+  return homeDayEntries(day: nearestStart, lessons: [nearest], now: now).single;
 }

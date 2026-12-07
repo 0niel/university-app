@@ -32,30 +32,48 @@ class LessonTypePalette extends InheritedWidget {
 
   final Map<String, int> colors;
 
-  static Map<String, int> of(BuildContext context) => resolve(
-    context.colors,
-    context.dependOnInheritedWidgetOfExactType<LessonTypePalette>()?.colors ??
-        const {},
-  );
+  static Map<String, int> _overridesOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<LessonTypePalette>()?.colors ??
+      const {};
+
+  static Map<String, int> of(BuildContext context) =>
+      resolve(context.colors, _overridesOf(context));
+
+  static Color colorOf(BuildContext context, String lessonType) =>
+      _colorFor(context.colors, _overridesOf(context), lessonType);
+
+  static Color _colorFor(
+    AppColors palette,
+    Map<String, int> overrides,
+    String type,
+  ) {
+    final value = overrides[type];
+    if (value != null &&
+        value != kDefaultLessonTypeColors[type] &&
+        value != _kLegacyDefaultLessonTypeColors[type]) {
+      return Color(value);
+    }
+    return switch (type) {
+      'lecture' || 'physicalEducation' => palette.lecture,
+      'practice' || 'consultation' => palette.practice,
+      'laboratoryWork' ||
+      'individualWork' ||
+      'courseWork' ||
+      'courseProject' => palette.lab,
+      'exam' => palette.exam,
+      'credit' => palette.warn,
+      _ => palette.muted,
+    };
+  }
 
   static Map<String, int> resolve(
     AppColors palette,
     Map<String, int> overrides,
   ) => {
-    'lecture': palette.lecture.toARGB32(),
-    'practice': palette.practice.toARGB32(),
-    'laboratoryWork': palette.lab.toARGB32(),
-    'individualWork': palette.lab.toARGB32(),
-    'physicalEducation': palette.lecture.toARGB32(),
-    'consultation': palette.practice.toARGB32(),
-    'exam': palette.exam.toARGB32(),
-    'credit': palette.warn.toARGB32(),
-    'courseWork': palette.lab.toARGB32(),
-    'courseProject': palette.lab.toARGB32(),
-    'unknown': palette.muted.toARGB32(),
+    for (final type in kDefaultLessonTypeColors.keys)
+      type: _colorFor(palette, overrides, type).toARGB32(),
     for (final entry in overrides.entries)
-      if (entry.value != kDefaultLessonTypeColors[entry.key] &&
-          entry.value != _kLegacyDefaultLessonTypeColors[entry.key])
+      if (!kDefaultLessonTypeColors.containsKey(entry.key))
         entry.key: entry.value,
   };
 

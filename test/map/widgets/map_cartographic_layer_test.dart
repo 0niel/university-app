@@ -1,4 +1,4 @@
-import 'dart:ui' show PictureRecorder;
+import 'dart:ui' show Paragraph;
 
 import 'package:app_ui/app_ui.dart';
 import 'package:flutter/material.dart';
@@ -13,6 +13,17 @@ import 'package:rtu_mirea_app/map/services/map_navigation_landmarks.dart';
 import 'package:rtu_mirea_app/map/widgets/map_cartographic_layer.dart';
 
 class _Path extends Mock implements Path {}
+
+class _LabelCanvas extends TestRecordingCanvas {
+  final paragraphs = <Paragraph>[];
+
+  @override
+  Rect getLocalClipBounds() => const Rect.fromLTWH(0, 0, 1000, 1000);
+
+  @override
+  void drawParagraph(Paragraph paragraph, Offset offset) =>
+      paragraphs.add(paragraph);
+}
 
 void main() {
   testWidgets('label anchors are computed only when needed and then reused', (
@@ -50,7 +61,7 @@ void main() {
       ),
     );
     expect(metricReads, 0);
-    void paintLabels() {
+    List<Paragraph> paintLabels() {
       final labels = tester.widget<CustomPaint>(
         find
             .descendant(
@@ -60,10 +71,9 @@ void main() {
             )
             .last,
       );
-      final recorder = PictureRecorder();
-      final canvas = Canvas(recorder, const Rect.fromLTWH(0, 0, 1000, 1000));
+      final canvas = _LabelCanvas();
       labels.painter!.paint(canvas, const Size(1000, 1000));
-      recorder.endRecording().dispose();
+      return canvas.paragraphs;
     }
 
     paintLabels();
@@ -71,15 +81,16 @@ void main() {
     expect(hitIndex.bounds, isEmpty);
     transform.value = Matrix4.identity();
     await tester.pump();
-    paintLabels();
+    final caption = paintLabels().single;
     expect(metricReads, 1);
     expect(hitIndex.bounds.keys, ['room']);
-    paintLabels();
+    expect(paintLabels().single, same(caption));
     expect(metricReads, 1);
     transform.value = Matrix4.identity()..scaleByDouble(.01, .01, 1, 1);
     await tester.pump();
     paintLabels();
     expect(hitIndex.bounds, isEmpty);
+    expect(caption.debugDisposed, isTrue);
     expect(metricReads, 1);
     transform.value = Matrix4.identity();
     await tester.pump();

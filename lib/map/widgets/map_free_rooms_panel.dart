@@ -239,7 +239,7 @@ class MapFreeRoomsPanel extends StatelessWidget {
           key: const ValueKey('map-panel-surface'),
           decoration: BoxDecoration(
             color: colors.canvas,
-            border: Border.all(color: colors.line),
+            border: AppSurfaceStyle.contentOutline(context),
             borderRadius: const BorderRadius.vertical(
               top: Radius.circular(AppRadius.sheet),
             ),

@@ -127,10 +127,6 @@ class _ServicesNfcCardState extends State<ServicesNfcCard>
   Widget build(BuildContext context) {
     final colors = context.colors;
     final l10n = context.l10n;
-    final reduceMotion =
-        MediaQuery.disableAnimationsOf(context) ||
-        MediaQuery.accessibleNavigationOf(context);
-    final largeText = MediaQuery.textScalerOf(context).scale(1) >= 1.5;
     final pass = context.watch<NfcPassCubit>().state;
     final hce = context.watch<NfcHceCubit>().state;
     final bound = pass.status == NfcPassStatus.bound;
@@ -141,92 +137,85 @@ class _ServicesNfcCardState extends State<ServicesNfcCard>
       });
     }
 
-    final title = _active
-        ? l10n.servicesNfcActiveTitle
-        : l10n.servicesNfcOpenTitle;
-    final subtitle = _active
-        ? l10n.servicesNfcActiveSub
-        : !bound
-        ? l10n.servicesNfcConnectSub
-        : hce.loaded && !hce.available
-        ? l10n.servicesNfcUnavailableSub
-        : hce.loaded && !hce.enabled
-        ? l10n.settingsNfcEmulationSub
-        : l10n.servicesNfcPassSub(_maskedPassId(pass.passId));
+    final (title, subtitle) = switch (hce) {
+      _ when _active => (
+        l10n.servicesNfcActiveTitle,
+        l10n.servicesNfcActiveSub,
+      ),
+      _ when !bound => (l10n.nfcPass, l10n.nfcPassConnectButton),
+      _ when hce.loaded && !hce.available => (
+        l10n.nfcPass,
+        l10n.servicesNfcUnavailableSub,
+      ),
+      _ when hce.loaded && !hce.enabled => (
+        l10n.settingsNfcEmulation,
+        l10n.biometricOff,
+      ),
+      _ => (
+        ready ? l10n.servicesNfcOpenTitle : l10n.nfcPass,
+        l10n.servicesNfcPassSub(_maskedPassId(pass.passId)),
+      ),
+    };
 
-    final bg = _active ? colors.accent : colors.tint;
-    final fg = _active ? colors.onAccent : colors.ink;
-    final iconBg = _active
-        ? colors.white.withValues(alpha: .22)
-        : colors.surface;
+    final tone = _active ? colors.lecture : colors.practice;
+    final trailing = _active
+        ? AppLineIcon.close
+        : ready
+        ? null
+        : Directionality.of(context) == TextDirection.rtl
+        ? AppLineIcon.chevronL
+        : AppLineIcon.chevronR;
 
     return AppPressable(
       key: const ValueKey('services-nfc-card'),
-      onTap: _activating ? null : () => _onTap(ready),
-      pressedScale: 1,
-      semanticsLabel: '$title, $subtitle',
+      enabled: !_activating,
       semanticsButton: true,
-      child: AnimatedContainer(
-        duration: reduceMotion
-            ? Duration.zero
-            : const Duration(milliseconds: 250),
-        curve: Curves.easeOut,
-        padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
+      semanticsLabel: '$title, $subtitle',
+      onTap: _activating ? null : () => _onTap(ready),
+      child: AppCard(
+        color: Color.alphaBlend(
+          tone.withValues(alpha: colors.isDark ? .09 : .04),
+          colors.surface,
+        ),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.gap,
         ),
         child: Row(
+          spacing: AppSpacing.md,
           children: [
-            AnimatedContainer(
-              duration: reduceMotion
-                  ? Duration.zero
-                  : const Duration(milliseconds: 250),
-              width: AppControlSize.iconTileMedium,
-              height: AppControlSize.iconTileMedium,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(color: iconBg, shape: BoxShape.circle),
-              child: AppLineIconWidget(
-                AppLineIcon.contactless,
-                size: AppIconSize.md,
-                color: fg,
-                strokeWidth: 2.2,
-              ),
+            AppIconTile(
+              icon: AppLineIcon.contactless,
+              size: AppControlSize.touchTarget,
+              background: colors.tintOf(tone),
+              foreground: tone,
+              iconSize: AppIconSize.lg,
             ),
-            const SizedBox(width: AppSpacing.gap),
             Expanded(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: AppSpacing.xxs,
                 children: [
                   Text(
                     title,
-                    maxLines: largeText ? null : 2,
-                    overflow: largeText
-                        ? TextOverflow.visible
-                        : TextOverflow.ellipsis,
-                    style: AppText.headlineStrong.copyWith(color: fg),
+                    style: AppText.heading.copyWith(color: colors.ink),
+                    overflow: TextOverflow.visible,
                   ),
-                  const SizedBox(height: AppSpacing.xxs),
                   Text(
                     subtitle,
-                    maxLines: largeText ? null : 2,
-                    overflow: largeText
-                        ? TextOverflow.visible
-                        : TextOverflow.ellipsis,
-                    style: AppText.cardSubtitle.copyWith(
-                      color: fg.withValues(alpha: .7),
-                    ),
+                    style: AppText.subtext.copyWith(color: colors.muted),
+                    overflow: TextOverflow.visible,
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
-            AppLineIconWidget(
-              AppLineIcon.chevronR,
-              size: AppIconSize.sm,
-              color: fg.withValues(alpha: .6),
-            ),
+            if (trailing != null)
+              AppLineIconWidget(
+                trailing,
+                size: AppIconSize.sm,
+                color: colors.muted,
+              ),
           ],
         ),
       ),

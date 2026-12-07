@@ -4,8 +4,7 @@ import 'package:app_ui/src/colors/colors.dart';
 import 'package:app_ui/src/glass/app_glass_batch.dart';
 import 'package:app_ui/src/spacing/app_spacing.dart';
 import 'package:app_ui/src/typography/typography.dart';
-import 'package:app_ui/src/widgets/app_control_surface.dart';
-import 'package:app_ui/src/widgets/app_line_icon.dart';
+import 'package:app_ui/src/widgets/app_header_title.dart';
 import 'package:app_ui/src/widgets/app_pressable.dart';
 import 'package:app_ui/src/widgets/app_screen_header.dart';
 import 'package:flutter/widgets.dart';
@@ -25,7 +24,7 @@ class AppInnerHeader extends StatelessWidget {
     this.padding,
     this.applyTopInset = true,
     this.titleStyle,
-    this.controlTone = AppControlSurfaceTone.glass,
+    this.controlTone = AppControlSurfaceTone.quiet,
   });
 
   final String title;
@@ -44,7 +43,10 @@ class AppInnerHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final top = applyTopInset
-        ? math.max(AppSpacing.screenTop, MediaQuery.paddingOf(context).top + 12)
+        ? math.max(
+            AppSpacing.screenTop,
+            MediaQuery.paddingOf(context).top + AppSpacing.md,
+          )
         : 0.0;
     final subtitle = this.subtitle;
     final trailingLabel = this.trailingLabel;
@@ -65,7 +67,7 @@ class AppInnerHeader extends StatelessWidget {
               : (TextPainter(
                   text: TextSpan(
                     text: trailingLabel,
-                    style: AppText.sans(13, FontWeight.w500),
+                    style: AppText.subtext,
                   ),
                   textDirection: Directionality.of(context),
                   textScaler: MediaQuery.textScalerOf(context),
@@ -74,40 +76,28 @@ class AppInnerHeader extends StatelessWidget {
           final double available = math.max(
             0,
             constraints.maxWidth -
-                (onBack == null ? 0 : 56) -
-                actions.length * 52 -
-                12,
+                (onBack == null
+                    ? 0
+                    : AppControlSize.buttonMedium + AppSpacing.md) -
+                actions.length * (AppControlSize.buttonMedium + AppSpacing.sm) -
+                AppSpacing.md,
           );
           final double trailingWidth = math.min(
             available * .55,
             math.max(
-              onTrailingLabelTap == null ? 0.0 : 44.0,
-              (painter?.width ?? 0) + (onTrailingLabelTap == null ? 0 : 8),
+              onTrailingLabelTap == null ? 0.0 : AppControlSize.buttonMedium,
+              (painter?.width ?? 0) +
+                  (onTrailingLabelTap == null ? 0 : AppSpacing.sm),
             ),
           );
           painter?.dispose();
           final header = Row(
             children: [
               if (onBack != null) ...[
-                AppPressable(
+                AppHeaderCircleButton.back(
                   onTap: onBack,
                   semanticsLabel: backSemanticsLabel,
-                  semanticsButton: true,
-                  child: AppControlSurface(
-                    color: colors.surface,
-                    borderRadius: AppRadius.full,
-                    tone: controlTone,
-                    child: SizedBox.square(
-                      dimension: AppControlSize.iconButton,
-                      child: Center(
-                        child: AppLineIconWidget(
-                          AppLineIcon.chevronL,
-                          size: AppIconSize.md,
-                          color: colors.ink,
-                        ),
-                      ),
-                    ),
-                  ),
+                  controlTone: controlTone,
                 ),
                 const SizedBox(width: AppSpacing.md),
               ],
@@ -117,19 +107,12 @@ class AppInnerHeader extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: (titleStyle ?? AppText.displaySmall).copyWith(
-                          color: colors.ink,
-                        ),
-                      ),
+                      AppHeaderTitle(title, style: titleStyle),
                       if (subtitle != null) ...[
                         const SizedBox(height: AppSpacing.xs),
                         Text(
                           subtitle,
-                          style: AppText.caption.copyWith(color: colors.muted),
+                          style: AppText.subtext.copyWith(color: colors.muted),
                         ),
                       ],
                     ],
@@ -146,7 +129,9 @@ class AppInnerHeader extends StatelessWidget {
                       semanticsLabel: trailingLabel,
                       semanticsButton: onTrailingLabelTap != null,
                       child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 44),
+                        constraints: const BoxConstraints(
+                          minHeight: AppControlSize.buttonMedium,
+                        ),
                         child: Padding(
                           padding: EdgeInsets.symmetric(
                             horizontal: onTrailingLabelTap == null
@@ -158,10 +143,9 @@ class AppInnerHeader extends StatelessWidget {
                               trailingLabel,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: AppText.sans(
-                                13,
-                                FontWeight.w500,
-                              ).copyWith(color: colors.muted),
+                              style: AppText.subtext.copyWith(
+                                color: colors.muted,
+                              ),
                             ),
                           ),
                         ),
@@ -174,7 +158,6 @@ class AppInnerHeader extends StatelessWidget {
                 const SizedBox(width: AppSpacing.sm),
                 AppHeaderCircleButton(
                   action: action,
-                  size: AppControlSize.iconButton,
                   controlTone: controlTone,
                 ),
               ],

@@ -9,13 +9,8 @@ class WalletHistoryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final emoji = entry.emoji;
-    return Container(
-      margin: const EdgeInsets.only(bottom: AppSpacing.gap),
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
       child: Row(
         children: [
           if (emoji.isNotEmpty) ...[

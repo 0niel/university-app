@@ -120,10 +120,10 @@ class _SearchableEntityPickerState<T> extends State<SearchableEntityPicker<T>> {
       mainAxisSize: .min,
       crossAxisAlignment: .stretch,
       children: [
-        NinjaInput(
+        AppSearchField(
           controller: _controller,
           autofocus: true,
-          placeholder: widget.searchHint ?? l10n.pickerSearchHint,
+          hintText: widget.searchHint ?? l10n.pickerSearchHint,
           onChanged: _onQueryChanged,
         ),
         const SizedBox(height: 8),

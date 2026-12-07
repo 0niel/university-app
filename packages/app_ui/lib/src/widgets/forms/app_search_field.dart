@@ -141,7 +141,7 @@ class AppSearchField extends StatelessWidget {
                     semanticsButton: true,
                     semanticsLabel: MaterialLocalizations.of(
                       context,
-                    ).deleteButtonTooltip,
+                    ).clearButtonTooltip,
                     builder: (context, {required pressed}) => SizedBox.square(
                       dimension: AppControlSize.touchTarget,
                       child: Align(

@@ -4278,6 +4278,8 @@
   "loginGenericError": "Couldn't sign in. Check your details and try again.",
   "@loginGenericError": {},
   "miniAppsTitle": "Mini apps",
+  "miniAppsCategories": "Categories",
+  "miniAppsFeaturedPick": "Featured",
   "miniAppsSearchResultsCount": "{count, plural, =0{No matches} one{{count} result} other{{count} results}}",
   "@miniAppsSearchResultsCount": {
     "placeholders": {
@@ -4307,7 +4309,7 @@
   "miniAppsEmptySubtitle": "Create a useful mini app and share it with your university",
   "miniAppsNothingFound": "Nothing found",
   "miniAppsNothingFoundSubtitle": "Try a different query or category",
-  "miniAppsLaunches": "{count, plural, =0{no launches} one{{count} launch} other{{count} launches}}",
+  "miniAppsLaunches": "{count, plural, =0{0 launches} one{{count} launch} other{{count} launches}}",
   "@miniAppsLaunches": {
     "placeholders": {
       "count": {
@@ -6169,7 +6171,7 @@
   "miniAppsSortPopular": "Popular",
   "miniAppsSortNew": "New",
   "miniAppsSortTop": "Top rated",
-  "miniAppsRecents": "Recently opened",
+  "miniAppsRecents": "Recent",
   "miniAppsFeature": "Feature in catalog",
   "miniAppsUnfeature": "Remove from featured",
   "miniAppsQr": "QR code",

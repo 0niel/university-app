@@ -20,20 +20,21 @@ class AttendanceContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final cubit = context.read<AttendanceCubit>();
-    final subjects = state.subjects;
-    final risk = state.riskSubject;
+    final summary = state.summary;
+    final subjects = summary.subjects;
+    final risk = summary.riskSubjects.firstOrNull;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: AppSpacing.contentGap),
         AttendanceStatsRow(
-          totalPercent: state.totalPercent,
-          missed: state.missedCount,
-          riskCount: state.riskCount,
+          totalPercent: summary.totalPercent,
+          missed: summary.missedCount,
+          riskCount: summary.riskSubjects.length,
         ),
         const SizedBox(height: AppSpacing.sm),
         AttendanceWeeksCard(
-          weeks: state.weeks,
+          weeks: summary.weeks,
           semesterStart: state.semesterStart,
         ),
         if (risk != null) ...[

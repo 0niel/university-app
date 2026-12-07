@@ -35,8 +35,12 @@ void main() {
   }
 
   Future<void> openReport(WidgetTester tester) async {
-    final header = tester.widget<AppInnerHeader>(find.byType(AppInnerHeader));
-    header.actions.first.onTap!();
+    final action = find.descendant(
+      of: find.byType(AppInnerHeader),
+      matching: find.bySemanticsLabel('Сообщить'),
+    );
+    expect(tester.getSize(action), const Size(48, 48));
+    await tester.tap(action);
     await tester.pumpAndSettle();
   }
 
@@ -58,6 +62,26 @@ void main() {
     await tester.tap(find.text('Все'));
     await tester.pumpAndSettle();
     expect(find.byType(LostFoundRow), findsOneWidget);
+  });
+
+  testWidgets('long catalogues build rows as they scroll into view', (
+    tester,
+  ) async {
+    final items = List.generate(
+      160,
+      (i) => item.copyWith(id: 'item-$i', itemName: 'Item $i'),
+    );
+    await tester.pumpApp(subject(LostFoundState(status: .ready, items: items)));
+    expect(
+      find.byType(LostFoundRow, skipOffstage: false).evaluate().length,
+      lessThan(30),
+    );
+    await tester.scrollUntilVisible(find.text('Item 60'), 450);
+    expect(find.text('Item 60'), findsOneWidget);
+    expect(
+      find.byType(LostFoundRow, skipOffstage: false).evaluate().length,
+      lessThan(30),
+    );
   });
 
   testWidgets('photo removal keeps its 44px target and callback', (

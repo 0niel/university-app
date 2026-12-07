@@ -1,6 +1,7 @@
 import 'package:app_ui/app_ui.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mini_apps_repository/mini_apps_repository.dart';
@@ -28,9 +29,10 @@ Widget _wrap(
   Widget child, {
   double textScale = 1,
   bool reduceMotion = false,
+  ThemeData? theme,
 }) {
   return MaterialApp(
-    theme: AppTheme.darkTheme,
+    theme: theme ?? AppTheme.darkTheme,
     locale: const Locale('ru'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
@@ -83,7 +85,50 @@ void main() {
       await tester.pump();
 
       expect(find.byType(NinjaSkeleton), findsWidgets);
-      expect(find.byType(MiniAppCardSkeleton), findsWidgets);
+      final first = tester.getRect(
+        find.byKey(const ValueKey('catalog-placeholder-0-0')),
+      );
+      final second = tester.getRect(
+        find.byKey(const ValueKey('catalog-placeholder-0-1')),
+      );
+      final third = tester.getRect(
+        find.byKey(const ValueKey('catalog-placeholder-1-0')),
+      );
+      final tile = find.byKey(const ValueKey('catalog-placeholder-0-0'));
+      final linesAndIcon = find.descendant(
+        of: tile,
+        matching: find.byType(NinjaSkeleton),
+      );
+      expect(linesAndIcon, findsNWidgets(4));
+      expect(
+        tester.getSize(linesAndIcon.first),
+        const Size.square(AppControlSize.buttonMedium),
+      );
+      final icon = tester.getRect(linesAndIcon.first);
+      final description = tester.getRect(linesAndIcon.at(2));
+      final metrics = tester.getRect(linesAndIcon.last);
+      final title = tester.getRect(linesAndIcon.at(1));
+      expect(description.left, icon.right + AppSpacing.md);
+      expect(description.left, title.left);
+      expect(description.top, title.bottom + AppSpacing.xxs);
+      expect(metrics.left, title.left);
+      expect(metrics.top, description.bottom + AppSpacing.xxs);
+      expect(first.left, AppSpacing.screen);
+      final recentList = find.descendant(
+        of: find.byKey(const ValueKey('catalog-loading')),
+        matching: find.byType(SingleChildScrollView),
+      );
+      final recentShapes = find.descendant(
+        of: recentList,
+        matching: find.byType(NinjaSkeleton),
+      );
+      final recentIcon = tester.getCenter(recentShapes.first);
+      expect(tester.getCenter(recentShapes.at(1)).dx, recentIcon.dx);
+      expect(tester.getCenter(recentShapes.at(2)).dx, recentIcon.dx);
+      expect(first.top, second.top);
+      expect(second.left, greaterThan(first.left));
+      expect(third.top, greaterThan(first.top));
+      expect(find.byType(MiniAppCardSkeleton), findsNothing);
       expect(find.byType(CircularProgressIndicator), findsNothing);
     });
 
@@ -105,6 +150,57 @@ void main() {
       );
       await tester.pump();
 
+      expect(
+        find.byKey(const ValueKey('catalog-placeholder-0-1')),
+        findsNothing,
+      );
+      final first = tester.getRect(
+        find.byKey(const ValueKey('catalog-placeholder-0-0')),
+      );
+      final next = tester.getRect(
+        find.byKey(const ValueKey('catalog-placeholder-1-0')),
+      );
+      final linesAndIcon = find.descendant(
+        of: find.byKey(const ValueKey('catalog-placeholder-0-0')),
+        matching: find.byType(NinjaSkeleton),
+      );
+      final icon = tester.getRect(linesAndIcon.first);
+      final title = tester.getRect(linesAndIcon.at(1));
+      final description = tester.getRect(linesAndIcon.at(2));
+      expect(description.left, title.left);
+      expect(description.left, icon.right + AppSpacing.md);
+      expect(description.top, title.bottom + AppSpacing.xxs);
+      expect(first.left, next.left);
+      expect(next.top, greaterThanOrEqualTo(first.bottom));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('short screens load only the first three rows', (tester) async {
+      tester.view.physicalSize = const Size(750, 380);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _wrap(
+          BlocProvider<MiniAppsCatalogCubit>.value(
+            value: cubit,
+            child: const MiniAppsView(),
+          ),
+          reduceMotion: true,
+        ),
+      );
+      final loading = find.byKey(const ValueKey('catalog-loading'));
+      expect(
+        find.descendant(of: loading, matching: find.byType(ListView)),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('catalog-placeholder-2-0')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('catalog-placeholder-3-0')),
+        findsNothing,
+      );
       expect(tester.takeException(), isNull);
     });
   });
@@ -164,13 +260,16 @@ void main() {
       verify(() => cubit.sortChanged(MiniAppSort.top)).called(1);
     });
 
-    testWidgets('renders recent apps with compact shared cards', (
+    testWidgets('recent icon and label share one accessible launch target', (
       tester,
     ) async {
       const app = MiniApp(
         id: 'recent',
         slug: 'recent',
-        name: 'Недавний апп',
+        name: 'Отзывы о парах',
+        ratingAvg: 4.8,
+        ratingCount: 12,
+        launchCount: 345,
       );
       when(() => cubit.state).thenReturn(
         const MiniAppsCatalogState(
@@ -186,18 +285,43 @@ void main() {
             value: cubit,
             child: const MiniAppsView(),
           ),
+          theme: AppTheme.lightTheme,
         ),
       );
       await tester.pump();
 
-      expect(find.byKey(const ValueKey('recent-recent')), findsOneWidget);
-      expect(find.text('Недавний апп'), findsWidgets);
+      final target = find.byKey(const ValueKey('recent-recent'));
+      await tester.ensureVisible(target);
+      final icon = find.descendant(
+        of: target,
+        matching: find.byType(MiniAppIconTile),
+      );
+      final name = find.descendant(of: target, matching: find.text(app.name));
+      expect(tester.widget<Text>(name).maxLines, 2);
+      expect(
+        tester.renderObject<RenderParagraph>(name).didExceedMaxLines,
+        isFalse,
+      );
+      expect(tester.getSize(icon).width, AppControlSize.buttonLarge);
+      expect(tester.getRect(icon).bottom, lessThan(tester.getRect(name).top));
+      expect(
+        tester.getCenter(icon).dx,
+        closeTo(tester.getCenter(name).dx, .01),
+      );
+      expect(tester.getSemantics(target).label, contains(app.name));
+      expect(tester.getSemantics(target).label, contains('Рейтинг: 4.8'));
+      expect(tester.getSemantics(target).label, contains('345 запусков'));
+      expect(
+        find.descendant(of: target, matching: find.text('345 запусков')),
+        findsOneWidget,
+      );
+      expect(tester.getRect(target).width, greaterThanOrEqualTo(44));
       expect(tester.takeException(), isNull);
     });
   });
 
   testWidgets(
-    'categories scroll horizontally and filters stay pinned over the catalog',
+    'search filters stay available while scrolling the portrait results',
     (tester) async {
       tester.view.physicalSize = const Size(360, 800);
       tester.view.devicePixelRatio = 1;
@@ -232,14 +356,28 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Другое'));
       verify(() => cubit.categoryChanged(MiniAppCategory.other)).called(1);
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, -1100));
+      expect(find.byType(PageView), findsNothing);
+      final last = find.byKey(const ValueKey('catalog-29'));
+      expect(last, findsNothing);
+      final scrollable = find
+          .descendant(
+            of: find.byType(CustomScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      await tester.scrollUntilVisible(last, 260, scrollable: scrollable);
       await tester.pumpAndSettle();
-      expect(find.byType(AppInnerHeader).hitTestable(), findsNothing);
+      expect(last.hitTestable(), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('catalog-0')).hitTestable(),
+        findsNothing,
+      );
       expect(find.byType(AppSearchField).hitTestable(), findsOneWidget);
       expect(categories.hitTestable(), findsOneWidget);
-      expect(tester.getTopLeft(categories).dy, lessThan(initialCategoriesTop));
-      expect(tester.getTopLeft(categories).dy, inInclusiveRange(0, 120));
-      expect(find.byType(MiniAppCard).hitTestable(), findsWidgets);
+      expect(
+        tester.getTopLeft(categories).dy,
+        lessThanOrEqualTo(initialCategoriesTop),
+      );
       expect(tester.takeException(), isNull);
     },
   );

@@ -51,7 +51,7 @@ void main() {
       expect(title?.fontFamily, AppText.sansFamily);
       expect(title?.fontWeight, FontWeight.w600);
       final message = kitStyleOf(tester, 'Добавьте первый дедлайн');
-      expect(message?.fontSize, 12.5);
+      expect(message?.fontSize, 13);
       expect(message?.color, kitColors.muted);
 
       final pill = tester.widget<NinjaPillButton>(find.byType(NinjaPillButton));
@@ -62,13 +62,13 @@ void main() {
       expect(taps, 1);
     });
 
-    testWidgets('compact variant is centred 14 muted copy', (tester) async {
+    testWidgets('compact variant is centred 15 muted copy', (tester) async {
       await tester.pumpWidget(
         host(const NinjaEmptyState.compact(title: 'Ничего нет')),
       );
 
       final style = kitStyleOf(tester, 'Ничего нет');
-      expect(style?.fontSize, 14);
+      expect(style?.fontSize, 15);
       expect(style?.color, kitColors.muted);
       expect(find.byType(DecoratedBox), findsNothing);
     });

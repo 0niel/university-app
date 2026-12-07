@@ -18,6 +18,7 @@ class AppGlassHighlight extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return AppGlassLens(
+      inlineControl: true,
       borderRadius: borderRadius,
       fallbackColor: colors.tint,
       style: AppGlassStyle.surface(

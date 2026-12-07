@@ -13,7 +13,7 @@ class _NfcCardBackground extends StatefulWidget {
 class _NfcCardBackgroundState extends State<_NfcCardBackground> {
   VideoPlayerController? _controller;
   Future<void>? _initFuture;
-  bool _reduceMotion = true;
+  bool _playVideo = false;
 
   @override
   void initState() {
@@ -36,12 +36,15 @@ class _NfcCardBackgroundState extends State<_NfcCardBackground> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _reduceMotion =
-        MediaQuery.disableAnimationsOf(context) ||
-        MediaQuery.accessibleNavigationOf(context);
+    final playVideo =
+        TickerMode.valuesOf(context).enabled &&
+        !MediaQuery.disableAnimationsOf(context) &&
+        !MediaQuery.accessibleNavigationOf(context);
+    if (_playVideo == playVideo) return;
+    _playVideo = playVideo;
     final controller = _controller;
     if (controller != null && controller.value.isInitialized) {
-      unawaited(_reduceMotion ? controller.pause() : controller.play());
+      unawaited(_playVideo ? controller.play() : controller.pause());
     }
   }
 
@@ -59,9 +62,10 @@ class _NfcCardBackgroundState extends State<_NfcCardBackground> {
     await controller.initialize();
     if (!mounted || !identical(_controller, controller)) return;
     await controller.setVolume(0);
+    if (!mounted || !identical(_controller, controller)) return;
     await controller.setLooping(true);
     if (!mounted || !identical(_controller, controller)) return;
-    if (!_reduceMotion) await controller.play();
+    if (_playVideo) await controller.play();
   }
 
   @override
@@ -77,13 +81,12 @@ class _NfcCardBackgroundState extends State<_NfcCardBackground> {
 
   Widget _buildMedia() {
     if (!widget.isVideo) {
-      final image = Image.file(
+      return Image.file(
         io.File(widget.filePath),
         fit: .cover,
         semanticLabel: context.l10n.nfcPassPreviewImageHint,
         errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
       );
-      return _reduceMotion ? image : image.animate().fadeIn(duration: 400.ms);
     }
 
     final controller = _controller;
@@ -98,7 +101,7 @@ class _NfcCardBackgroundState extends State<_NfcCardBackground> {
             controller.value.size.isEmpty) {
           return const SizedBox.shrink();
         }
-        final video = FittedBox(
+        return FittedBox(
           fit: .cover,
           clipBehavior: .hardEdge,
           child: SizedBox(
@@ -107,7 +110,6 @@ class _NfcCardBackgroundState extends State<_NfcCardBackground> {
             child: VideoPlayer(controller),
           ),
         );
-        return _reduceMotion ? video : video.animate().fadeIn(duration: 400.ms);
       },
     );
   }

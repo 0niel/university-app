@@ -16,10 +16,11 @@ class FreeRoomRow extends StatelessWidget {
     final tone = room.urgent ? colors.exam : colors.lecture;
     final untilLabel = room.untilLabel(l10n);
 
+    final subtitle = room.subtitle(l10n);
     return AppPressable(
       onTap: onTap,
       pressedScale: 1,
-      semanticsLabel: '${room.name}, ${room.subtitle(l10n)}, $untilLabel',
+      semanticsLabel: '${room.name}, $subtitle, $untilLabel',
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
         child: ExcludeSemantics(
@@ -31,10 +32,7 @@ class FreeRoomRow extends StatelessWidget {
                 background: colors.tintOf(tone),
                 child: Text(
                   room.tileLabel,
-                  style: AppText.sans(
-                    13,
-                    FontWeight.w800,
-                  ).copyWith(color: tone),
+                  style: AppText.subtextBold.copyWith(color: tone),
                 ),
               ),
               const SizedBox(width: 12),
@@ -47,20 +45,14 @@ class FreeRoomRow extends StatelessWidget {
                       room.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppText.sans(
-                        15.5,
-                        FontWeight.w700,
-                      ).copyWith(color: colors.ink),
+                      style: AppText.heading.copyWith(color: colors.ink),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      room.subtitle(l10n),
+                      subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppText.sans(
-                        12.5,
-                        FontWeight.w500,
-                      ).copyWith(color: colors.muted),
+                      style: AppText.caption.copyWith(color: colors.muted),
                     ),
                   ],
                 ),
@@ -73,20 +65,15 @@ class FreeRoomRow extends StatelessWidget {
                   children: [
                     Text(
                       untilLabel,
-                      style: AppText.sans(
-                        12,
-                        FontWeight.w700,
-                        tabular: true,
+                      style: AppText.tabular(
+                        AppText.subtextBold,
                       ).copyWith(color: tone),
                     ),
                     if (room.leftLabel(l10n) case final left?) ...[
                       const SizedBox(height: 2),
                       Text(
                         left,
-                        style: AppText.sans(
-                          11,
-                          FontWeight.w500,
-                        ).copyWith(color: colors.muted),
+                        style: AppText.caption.copyWith(color: colors.muted),
                       ),
                     ],
                   ],

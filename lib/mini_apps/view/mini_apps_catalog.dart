@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:mini_apps_repository/mini_apps_repository.dart';
 import 'package:rtu_mirea_app/l10n/l10n.dart';
 import 'package:rtu_mirea_app/mini_apps/cubit/mini_apps_catalog_cubit.dart';
+import 'package:rtu_mirea_app/mini_apps/widgets/mini_app_card_meta.dart';
 import 'package:rtu_mirea_app/mini_apps/widgets/widgets.dart';
 
 part 'mini_apps_app_bar.dart';
@@ -24,6 +25,7 @@ part 'catalog_skeleton.dart';
 part 'catalog_section_label_skeleton.dart';
 part 'catalog_feedback.dart';
 part 'catalog_results.dart';
+part 'catalog_featured_app.dart';
 
 class MiniAppsCatalog extends StatefulWidget {
   const MiniAppsCatalog({
@@ -64,9 +66,9 @@ class _MiniAppsCatalogState extends State<MiniAppsCatalog> {
     text: widget.state.query,
   );
   final _searchFocus = FocusNode();
+  final _scrollController = ScrollController();
   late String _requestedQuery = widget.state.query;
   Timer? _queryDelay;
-  Timer? _focusDelay;
 
   @override
   void initState() {
@@ -92,7 +94,6 @@ class _MiniAppsCatalogState extends State<MiniAppsCatalog> {
         _scheduleFocus();
       } else {
         _queryDelay?.cancel();
-        _focusDelay?.cancel();
         _searchFocus.unfocus();
         _searchController.clear();
       }
@@ -102,10 +103,7 @@ class _MiniAppsCatalogState extends State<MiniAppsCatalog> {
   void _scheduleFocus() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !widget.state.isSearching) return;
-      _focusDelay?.cancel();
-      _focusDelay = Timer(NinjaMotion.of(context, NinjaMotion.fast), () {
-        if (mounted && widget.state.isSearching) _searchFocus.requestFocus();
-      });
+      _searchFocus.requestFocus();
     });
   }
 
@@ -132,7 +130,6 @@ class _MiniAppsCatalogState extends State<MiniAppsCatalog> {
 
   void _toggleSearch() {
     _queryDelay?.cancel();
-    _focusDelay?.cancel();
     if (widget.state.isSearching) {
       _searchFocus.unfocus();
       _searchController.clear();
@@ -147,11 +144,16 @@ class _MiniAppsCatalogState extends State<MiniAppsCatalog> {
     widget.onResetFilters();
   }
 
+  void _selectCategory(MiniAppCategory? category) {
+    if (_scrollController.hasClients) _scrollController.jumpTo(0);
+    widget.onCategoryChanged(category);
+  }
+
   @override
   void dispose() {
     _queryDelay?.cancel();
-    _focusDelay?.cancel();
     _searchFocus.dispose();
+    _scrollController.dispose();
     _searchController.dispose();
     super.dispose();
   }
@@ -160,10 +162,16 @@ class _MiniAppsCatalogState extends State<MiniAppsCatalog> {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final state = widget.state;
+    final owned = state.visibleOwnedApps;
     return PopScope(
-      canPop: !state.isSearching,
+      canPop: !state.isSearching && state.category == null,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && state.isSearching) _toggleSearch();
+        if (didPop) return;
+        if (state.isSearching) {
+          _toggleSearch();
+        } else if (state.category != null) {
+          _selectCategory(null);
+        }
       },
       child: CallbackShortcuts(
         bindings: {
@@ -173,7 +181,7 @@ class _MiniAppsCatalogState extends State<MiniAppsCatalog> {
         },
         child: Scaffold(
           backgroundColor: colors.canvas,
-          body: AppAmbientBackground(
+          body: AppStatusBarViewport(
             child: SafeArea(
               top: false,
               bottom: false,
@@ -181,56 +189,72 @@ class _MiniAppsCatalogState extends State<MiniAppsCatalog> {
                 color: colors.accent,
                 backgroundColor: colors.surface,
                 onRefresh: widget.onRefresh,
-                child: CustomScrollView(
-                  key: const PageStorageKey('mini-apps-catalog'),
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  slivers: [
-                    SliverToBoxAdapter(
-                      child: _MiniAppsAppBar(
-                        count: state.apps.length,
-                        subtitle: state.hasFilters
-                            ? context.l10n.miniAppsSearchResultsCount(
-                                state.resultCount,
-                              )
-                            : null,
-                        isSearching: state.isSearching,
-                        onSearchToggled: _toggleSearch,
-                        onBack: widget.onBack,
+                child: LayoutBuilder(
+                  builder: (context, constraints) => CustomScrollView(
+                    key: const PageStorageKey('mini-apps-catalog'),
+                    controller: _scrollController,
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    slivers: [
+                      SliverToBoxAdapter(
+                        child: _MiniAppsAppBar(
+                          subtitle: state.hasFilters
+                              ? context.l10n.miniAppsSearchResultsCount(
+                                  state.resultCount(owned),
+                                )
+                              : null,
+                          isSearching: state.isSearching,
+                          onSearchToggled: _toggleSearch,
+                          onBack: state.isSearching
+                              ? _toggleSearch
+                              : state.category != null
+                              ? () => _selectCategory(null)
+                              : widget.onBack,
+                        ),
                       ),
-                    ),
-                    SliverToBoxAdapter(
-                      child: _CatalogToolbar(
+                      if (state.isSearching || state.category != null)
+                        _CatalogFilters(
+                          state: state,
+                          controller: _searchController,
+                          focusNode: _searchFocus,
+                          onQueryChanged: _queryChanged,
+                          onQuerySubmitted: _submitQuery,
+                          onCategoryChanged: _selectCategory,
+                        ),
+                      SliverToBoxAdapter(
+                        child: _CatalogFeedback(
+                          state: state,
+                          hasContent: state.apps.isNotEmpty || owned.isNotEmpty,
+                          onRetry: () => unawaited(widget.onRefresh()),
+                        ),
+                      ),
+                      _CatalogBody(
+                        availableWidth: constraints.maxWidth,
                         state: state,
-                        onSortChanged: widget.onSortChanged,
+                        owned: owned,
+                        onOpen: widget.onOpen,
+                        onActions: widget.onActions,
                         onCreate: widget.onCreate,
-                        onModerate: widget.onModerate,
-                      ),
-                    ),
-                    _CatalogFilters(
-                      state: state,
-                      controller: _searchController,
-                      focusNode: _searchFocus,
-                      onQueryChanged: _queryChanged,
-                      onQuerySubmitted: _submitQuery,
-                      onCategoryChanged: widget.onCategoryChanged,
-                    ),
-                    SliverToBoxAdapter(
-                      child: _CatalogFeedback(
-                        state: state,
+                        onResetFilters: _resetFilters,
                         onRetry: () => unawaited(widget.onRefresh()),
+                        onCategoryChanged: _selectCategory,
                       ),
-                    ),
-                    _CatalogBody(
-                      state: state,
-                      onOpen: widget.onOpen,
-                      onActions: widget.onActions,
-                      onCreate: widget.onCreate,
-                      onResetFilters: _resetFilters,
-                      onRetry: () => unawaited(widget.onRefresh()),
-                    ),
-                  ],
+                      SliverToBoxAdapter(
+                        child: _CatalogToolbar(
+                          state: state,
+                          onSortChanged: widget.onSortChanged,
+                          onCreate: widget.onCreate,
+                          onModerate: widget.onModerate,
+                        ),
+                      ),
+                      SliverToBoxAdapter(
+                        child: SizedBox(
+                          height: _CatalogLayout.bottomInset(context),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

@@ -14,23 +14,20 @@ class ScheduleViewSelector extends StatelessWidget {
   final ValueChanged<ScheduleView> onChanged;
 
   @override
-  Widget build(BuildContext context) => AppGlassSurface(
-    borderRadius: AppRadius.full,
-    child: AppSegmentedControl<ScheduleView>(
-      options: [
-        AppSegmentedOption(
-          value: ScheduleView.day,
-          label: context.l10n.scheduleViewDay,
-        ),
-        AppSegmentedOption(value: ScheduleView.week, label: context.l10n.week),
-        AppSegmentedOption(
-          value: ScheduleView.month,
-          label: context.l10n.month,
-        ),
-      ],
-      value: value,
-      backgroundColor: const Color(0x00000000),
-      onChanged: onChanged,
-    ),
+  Widget build(BuildContext context) => AppSegmentedControl<ScheduleView>(
+    options: [
+      AppSegmentedOption(
+        value: ScheduleView.day,
+        label: context.l10n.scheduleViewDay,
+      ),
+      AppSegmentedOption(value: ScheduleView.week, label: context.l10n.week),
+      AppSegmentedOption(
+        value: ScheduleView.month,
+        label: context.l10n.month,
+      ),
+    ],
+    value: value,
+    isOnCanvas: true,
+    onChanged: onChanged,
   );
 }

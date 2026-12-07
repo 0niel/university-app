@@ -57,8 +57,23 @@ class DrawingCanvasState extends State<DrawingCanvas> {
   );
 
   @override
+  void initState() {
+    super.initState();
+    _syncPaths();
+  }
+
+  void _syncPaths() {
+    final strokes = widget.strokes.toSet();
+    _paths.removeWhere((stroke, _) => !strokes.contains(stroke));
+    for (final stroke in strokes) {
+      _paths.putIfAbsent(stroke, () => DrawingCanvasPainter.pathFor(stroke));
+    }
+  }
+
+  @override
   void didUpdateWidget(DrawingCanvas oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _syncPaths();
     if (oldWidget.stylusOnly != widget.stylusOnly || !widget.enabled) {
       if (!_activeStylus) _cancelStroke();
     }
@@ -223,10 +238,6 @@ class DrawingCanvasState extends State<DrawingCanvas> {
       if (viewport != _viewport) {
         _viewport = viewport;
         _fit();
-      }
-      _paths.removeWhere((stroke, _) => !widget.strokes.contains(stroke));
-      for (final stroke in widget.strokes) {
-        _paths.putIfAbsent(stroke, () => DrawingCanvasPainter.pathFor(stroke));
       }
       return Listener(
         behavior: HitTestBehavior.opaque,

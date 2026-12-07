@@ -42,6 +42,9 @@ class ProfileActivityCard extends StatelessWidget {
     final l10n = context.l10n;
     final colors = context.colors;
     final locale = Localizations.localeOf(context).toString();
+    final weekdayFormat = DateFormat.E(locale);
+    final monthFormat = DateFormat.MMM(locale);
+    final tooltipFormat = DateFormat.MMMd(locale);
     final hasRecord = longestStreak > 0;
     final record = !hasRecord
         ? l10n.profileStreakHint
@@ -58,7 +61,7 @@ class ProfileActivityCard extends StatelessWidget {
     final weekdayLabels = List.generate(7, (index) {
       if (index != 0 && index != 2 && index != 4) return null;
       return _capitalize(
-        DateFormat.E(locale).format(DateTime(2024, 1, 1 + index)),
+        weekdayFormat.format(DateTime(2024, 1, 1 + index)),
       );
     });
 
@@ -74,10 +77,9 @@ class ProfileActivityCard extends StatelessWidget {
       recordLabel: record,
       today: today,
       weekdayLabels: weekdayLabels,
-      monthLabelBuilder: (date) =>
-          _capitalize(DateFormat.MMM(locale).format(date)),
+      monthLabelBuilder: (date) => _capitalize(monthFormat.format(date)),
       tooltipBuilder: (date, count) => l10n.profileActivityTooltip(
-        DateFormat.MMMd(locale).format(date),
+        tooltipFormat.format(date),
         count,
       ),
       legendLessLabel: l10n.profileActivityLegendLess,

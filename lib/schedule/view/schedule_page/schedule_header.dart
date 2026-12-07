@@ -36,43 +36,33 @@ class ScheduleHeader extends StatelessWidget {
             week,
             parity,
           ),
-          style: AppText.sans(
-            12,
-            FontWeight.w600,
-          ).copyWith(color: colors.accent),
+          style: AppText.captionStrong.copyWith(color: colors.muted),
         ),
         const SizedBox(height: AppSpacing.xsm),
-        Text(
+        AppHeaderTitle(
           l10n.scheduleLessonsTitle,
-          style: AppText.sans(
-            35,
-            FontWeight.w800,
-            height: 1.1,
-            letterSpacingEm: -.045,
-          ).copyWith(color: colors.ink),
+          style: AppText.screenHeader,
         ),
       ],
     );
-    final actions = AppGlassBatch.controls(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Flexible(
-            child: SchedulePickerButton(
-              name: name,
-              semanticsLabel: nameSemanticsLabel,
-            ),
+    final actions = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+          child: SchedulePickerButton(
+            name: name,
+            semanticsLabel: nameSemanticsLabel,
           ),
-          const SizedBox(width: AppSpacing.sm),
-          AppIconButton(
-            icon: const AppLineIconWidget(AppLineIcon.tune),
-            shape: AppIconButtonShape.circle,
-            tone: AppIconButtonTone.glass,
-            tooltip: l10n.scheduleFilterSemantics,
-            onPressed: () => showScheduleFilterSheet(context, day: day),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        AppHeaderCircleButton(
+          action: AppHeaderAction(
+            icon: AppLineIcon.tune,
+            semanticsLabel: l10n.scheduleFilterSemantics,
+            onTap: () => showScheduleFilterSheet(context, day: day),
           ),
-        ],
-      ),
+        ),
+      ],
     );
     return Padding(
       padding: EdgeInsets.fromLTRB(

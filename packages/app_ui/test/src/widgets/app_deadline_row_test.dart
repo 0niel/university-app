@@ -92,7 +92,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('renders a 44px surface2 check, 14.5/600 title and label', (
+    testWidgets('renders a 44px surface2 check, 15/500 title and label', (
       tester,
     ) async {
       var toggles = 0;
@@ -115,10 +115,10 @@ void main() {
       expect((check.decoration! as BoxDecoration).color, kitColors.surface2);
 
       final title = kitStyleOf(tester, 'Отчёт по лаб. работе №2');
-      expect(title?.fontSize, 14.5);
-      expect(title?.fontWeight, FontWeight.w600);
+      expect(title?.fontSize, 15);
+      expect(title?.fontWeight, FontWeight.w500);
       expect(title?.decoration, isNot(TextDecoration.lineThrough));
-      expect(kitStyleOf(tester, 'Физика · сегодня, 23:59')?.fontSize, 12.5);
+      expect(kitStyleOf(tester, 'Физика · сегодня, 23:59')?.fontSize, 13);
       final left = kitStyleOf(tester, '5 ч');
       expect(left?.fontSize, 12);
       expect(left?.fontWeight, FontWeight.w800);

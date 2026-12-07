@@ -16,12 +16,10 @@ class SearchTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     return Hero(
       tag: 'searchHero',
-      child: NinjaInput(
+      child: AppSearchField(
         controller: controller,
         autofocus: autofocus,
-        textInputAction: TextInputAction.search,
-        leadingIcon: const AppLineIconWidget(AppLineIcon.search),
-        placeholder: context.l10n.searchGlobalHint,
+        hintText: context.l10n.searchGlobalHint,
       ),
     );
   }

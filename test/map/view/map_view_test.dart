@@ -97,6 +97,7 @@ void main() {
     bool reduceMotion = false,
     bool reloading = false,
     bool navigationViewport = false,
+    bool highContrast = false,
     String? dataWarning,
     List<RoomModel>? rooms,
     Rect bounds = const Rect.fromLTWH(0, 0, 600, 400),
@@ -135,6 +136,7 @@ void main() {
           data: MediaQuery.of(context).copyWith(
             disableAnimations: reduceMotion,
             accessibleNavigation: reduceMotion,
+            highContrast: highContrast,
           ),
           child: navigationViewport
               ? AppBottomBarViewport(
@@ -514,29 +516,35 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('separates the map and panel with flat kit surfaces', (
-    tester,
-  ) async {
-    await pumpMap(tester);
+  for (final highContrast in [false, true]) {
+    testWidgets('uses flat map surfaces (high contrast: $highContrast)', (
+      tester,
+    ) async {
+      await pumpMap(tester, highContrast: highContrast);
 
-    final colors = tester.element(find.byType(MapView)).colors;
-    final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
-    expect(scaffold.backgroundColor, colors.canvas);
-    final mapSurface = tester.widget<ColoredBox>(
-      find.byKey(const ValueKey('map-canvas-surface')),
-    );
-    final panelSurface = tester.widget<DecoratedBox>(
-      find.byKey(const ValueKey('map-panel-surface')),
-    );
-    final panelDecoration = panelSurface.decoration as BoxDecoration;
-    expect(mapSurface.color, colors.surface2);
-    expect(panelDecoration.color, colors.canvas);
-    expect(panelDecoration.color, isNot(mapSurface.color));
-    expect(panelDecoration.border, Border.all(color: colors.line));
+      final colors = tester.element(find.byType(MapView)).colors;
+      final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
+      expect(scaffold.backgroundColor, colors.canvas);
+      final mapSurface = tester.widget<ColoredBox>(
+        find.byKey(const ValueKey('map-canvas-surface')),
+      );
+      final panelSurface = tester.widget<DecoratedBox>(
+        find.byKey(const ValueKey('map-panel-surface')),
+      );
+      final panelDecoration = panelSurface.decoration as BoxDecoration;
+      expect(mapSurface.color, colors.surface2);
+      expect(panelDecoration.color, colors.canvas);
+      expect(panelDecoration.color, isNot(mapSurface.color));
+      if (highContrast) {
+        expect((panelDecoration.border! as Border).top.width, 1.25);
+      } else {
+        expect(panelDecoration.border, isNull);
+      }
 
-    expect(panelDecoration.boxShadow, isNull);
-    expect(panelDecoration.gradient, isNull);
-  });
+      expect(panelDecoration.boxShadow, isNull);
+      expect(panelDecoration.gradient, isNull);
+    });
+  }
 
   testWidgets('compact panel does not show a clipped room card', (
     tester,

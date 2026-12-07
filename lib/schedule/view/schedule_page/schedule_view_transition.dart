@@ -18,7 +18,7 @@ class ScheduleViewTransition extends StatelessWidget {
       return child;
     }
     return AnimatedSwitcher(
-      duration: NinjaMotion.of(context, const Duration(milliseconds: 420)),
+      duration: NinjaMotion.base,
       switchInCurve: Curves.easeOutCubic,
       switchOutCurve: Curves.easeInCubic,
       layoutBuilder: (current, _) => Stack(
@@ -30,8 +30,7 @@ class ScheduleViewTransition extends StatelessWidget {
         ],
       ),
       transitionBuilder: (content, animation) {
-        const fullScale = 1.0;
-        final scale = Tween(begin: .985, end: fullScale);
+        final scale = Tween(begin: .985, end: 1.0);
         return ScaleTransition(
           alignment: Alignment.topCenter,
           scale: scale.animate(animation),

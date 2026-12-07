@@ -1,3 +1,5 @@
+import 'package:app_ui/src/colors/colors.dart';
+import 'package:app_ui/src/glass/app_glass_backend.dart';
 import 'package:app_ui/src/glass/app_glass_lite.dart';
 import 'package:app_ui/src/glass/app_glass_renderer.dart';
 import 'package:app_ui/src/glass/app_glass_theme.dart';
@@ -10,6 +12,7 @@ class AppGlassLens extends StatelessWidget {
     required this.child,
     required this.borderRadius,
     required this.fallbackColor,
+    this.inlineControl = false,
     super.key,
   });
 
@@ -23,13 +26,46 @@ class AppGlassLens extends StatelessWidget {
   final Widget child;
   final double borderRadius;
   final Color fallbackColor;
+  final bool inlineControl;
 
   @override
   Widget build(BuildContext context) {
     final enabled = AppGlassTheme.of(context).enabled;
+    if (AppGlassBackend.compositesGlass) {
+      final corners = BorderRadius.circular(borderRadius);
+      return ClipRRect(
+        borderRadius: corners,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: enabled ? style.color : fallbackColor,
+            borderRadius: corners,
+            border: enabled && MediaQuery.highContrastOf(context)
+                ? Border.all(
+                    color: context.colors.ink.withValues(alpha: .7),
+                    width: 1.25,
+                  )
+                : null,
+          ),
+          child: child,
+        ),
+      );
+    }
     final Widget background;
     if (!enabled) {
       background = ColoredBox(color: fallbackColor);
+    } else if (inlineControl && Scrollable.maybeOf(context) != null) {
+      background = DecoratedBox(
+        decoration: BoxDecoration(
+          color: style.color,
+          borderRadius: BorderRadius.circular(borderRadius),
+          border: MediaQuery.highContrastOf(context)
+              ? Border.all(
+                  color: context.colors.ink.withValues(alpha: .7),
+                  width: 1.25,
+                )
+              : null,
+        ),
+      );
     } else if (style.liteGlass) {
       final glass = AppGlassLite(
         shape:

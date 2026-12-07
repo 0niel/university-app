@@ -115,7 +115,7 @@ class NinjaToastHostState extends State<NinjaToastHost>
     if (_reduceMotion) {
       _controller.value = 1;
     } else {
-      unawaited(_controller.forward(from: 0));
+      _controller.forward(from: 0);
     }
     final hasVisibleAction = next.actionLabel != null && next.onAction != null;
     if (!hasVisibleAction || !_accessibleNavigation) {
@@ -152,7 +152,7 @@ class NinjaToastHostState extends State<NinjaToastHost>
     final bottom = widget.bottomInset + MediaQuery.paddingOf(context).bottom;
     return Stack(
       children: [
-        widget.child,
+        Align(alignment: AlignmentDirectional.topStart, child: widget.child),
         if (toast != null)
           Positioned(
             left: 16,

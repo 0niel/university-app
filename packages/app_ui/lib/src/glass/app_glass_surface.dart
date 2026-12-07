@@ -45,12 +45,9 @@ class AppGlassSurface extends StatelessWidget {
           decoration: BoxDecoration(
             color: background,
             borderRadius: radius,
-            border: Border.all(
-              color: highContrast
-                  ? colors.ink.withValues(alpha: .24)
-                  : colors.line,
-              width: highContrast ? 1 : .75,
-            ),
+            border: highContrast
+                ? Border.all(color: colors.ink.withValues(alpha: .24))
+                : null,
           ),
           child: Padding(padding: padding, child: child),
         ),
@@ -66,6 +63,7 @@ class AppGlassSurface extends StatelessWidget {
       baseColor: background,
     );
     return AppGlassLens(
+      inlineControl: role == AppGlassRole.control,
       style: style,
       borderRadius: borderRadius,
       fallbackColor: background,

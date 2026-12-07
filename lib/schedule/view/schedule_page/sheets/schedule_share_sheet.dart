@@ -99,21 +99,9 @@ class _ScheduleShareSheetState extends State<_ScheduleShareSheet> {
   int _period = 1;
   bool _busy = false;
   bool _reminders = true;
-  bool _hasContentAbove = false;
-  bool _hasContentBelow = false;
   String? _error;
   _ScheduleExportFormat _format = _ScheduleExportFormat.image;
   late DateTime _day = widget.day;
-
-  void _updateScrollEdges(ScrollMetrics metrics) {
-    final above = metrics.extentBefore > 0;
-    final below = metrics.extentAfter > 0;
-    if (above == _hasContentAbove && below == _hasContentBelow) return;
-    setState(() {
-      _hasContentAbove = above;
-      _hasContentBelow = below;
-    });
-  }
 
   bool get _supportsCalendar =>
       !kIsWeb &&
@@ -131,26 +119,30 @@ class _ScheduleShareSheetState extends State<_ScheduleShareSheet> {
       period: widget.single ? 0 : _period,
     );
     if (widget.single) return clipped;
-    return [
-      for (final lesson in clipped)
-        for (final date in lesson.dates)
-          if (visibleLessonsForDay(
-                schedule: [lesson],
-                day: date,
-                now: DateTime.now(),
-                preferences: widget.preferences,
-                display: widget.display,
-                changes: widget.changes,
-              ).isNotEmpty &&
-              (!_isCalendar ||
-                  !isCancelled(changeFor(widget.changes, lesson, date))))
-            lesson.copyWith(
-              dates: [date],
-              subject: isCancelled(changeFor(widget.changes, lesson, date))
-                  ? '${context.l10n.calloutCancelled} · ${lesson.subject}'
-                  : lesson.subject,
-            ),
-    ];
+    final now = DateTime.now();
+    final result = <LessonSchedulePart>[];
+    for (final lesson in clipped) {
+      if (!lessonMatchesPreferences(lesson, widget.preferences)) continue;
+      for (final date in lesson.dates) {
+        if (!widget.display.showPast &&
+            lessonDayStatus(lesson, date, now).past) {
+          continue;
+        }
+        final cancelled = isCancelled(changeFor(widget.changes, lesson, date));
+        if (cancelled && (_isCalendar || !widget.display.showCancelled)) {
+          continue;
+        }
+        result.add(
+          lesson.copyWith(
+            dates: [date],
+            subject: cancelled
+                ? '${context.l10n.calloutCancelled} · ${lesson.subject}'
+                : lesson.subject,
+          ),
+        );
+      }
+    }
+    return result;
   }
 
   List<ScheduleShareEvent> get _events {
@@ -171,13 +163,6 @@ class _ScheduleShareSheetState extends State<_ScheduleShareSheet> {
 
   List<ScheduleShareEvent> get _calendarEvents =>
       _events.where((event) => event.canExportCalendar).toList();
-  int get _count => scheduleShareOccurrenceCount(
-    _lessons,
-    events: _isCalendar ? _calendarEvents : _events,
-  );
-  bool get _hasIncompleteTime =>
-      _calendarEvents.any((event) => !event.hasCompleteTime);
-
   Future<void> _run(Future<void> Function() action) async {
     if (_busy) return;
     setState(() {
@@ -303,6 +288,17 @@ class _ScheduleShareSheetState extends State<_ScheduleShareSheet> {
       day: _day,
       period: widget.single ? 0 : _period,
     );
+    final events = _events;
+    final exportableEvents = _isCalendar
+        ? events.where((event) => event.canExportCalendar).toList()
+        : events;
+    final count = scheduleShareOccurrenceCount(
+      _lessons,
+      events: exportableEvents,
+    );
+    final hasIncompleteTime =
+        _format == _ScheduleExportFormat.calendar &&
+        exportableEvents.any((event) => !event.hasCompleteTime);
     final from = DateFormat.yMMMd(l10n.localeName).format(first);
     final until = DateFormat.yMMMd(
       l10n.localeName,
@@ -312,193 +308,155 @@ class _ScheduleShareSheetState extends State<_ScheduleShareSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Flexible(
-          child: NotificationListener<ScrollMetricsNotification>(
-            onNotification: (notification) {
-              if (notification.depth == 0) {
-                _updateScrollEdges(notification.metrics);
-              }
-              return false;
-            },
-            child: NotificationListener<ScrollNotification>(
-              onNotification: (notification) {
-                if (notification.depth == 0) {
-                  _updateScrollEdges(notification.metrics);
-                }
-                return false;
-              },
-              child: Stack(
+          child: RawScrollbar(
+            controller: scrollController,
+            thumbVisibility: true,
+            thickness: AppSpacing.xxs,
+            radius: const Radius.circular(AppRadius.xxs),
+            thumbColor: context.colors.muted2,
+            padding: const EdgeInsets.only(right: AppSpacing.xs),
+            child: SingleChildScrollView(
+              key: const ValueKey('schedule-export-scroll'),
+              controller: scrollController,
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.screen,
+                0,
+                AppSpacing.screen,
+                AppSpacing.lg,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  RawScrollbar(
-                    controller: scrollController,
-                    thumbVisibility: true,
-                    thickness: AppSpacing.xxs,
-                    radius: const Radius.circular(AppRadius.xxs),
-                    thumbColor: context.colors.muted2,
-                    padding: const EdgeInsets.only(right: AppSpacing.xs),
-                    child: SingleChildScrollView(
-                      key: const ValueKey('schedule-export-scroll'),
-                      controller: scrollController,
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.screen,
-                        0,
-                        AppSpacing.screen,
-                        AppSpacing.lg,
+                  AppSheetTitle(title: l10n.exportScheduleTitle),
+                  const SizedBox(height: AppSpacing.sectionGap),
+                  if (!widget.single) ...[
+                    AppSegmentedControl<int>(
+                      options: [
+                        AppSegmentedOption(
+                          value: 0,
+                          label: l10n.exportSelectedDay,
+                        ),
+                        AppSegmentedOption(
+                          value: 1,
+                          label: l10n.exportPeriodWeek,
+                        ),
+                        AppSegmentedOption(
+                          value: 2,
+                          label: l10n.exportPeriodSemester,
+                        ),
+                      ],
+                      value: _period,
+                      onChanged: _busy
+                          ? null
+                          : (value) => setState(() => _period = value),
+                    ),
+                    const SizedBox(height: AppSpacing.sectionGap),
+                    AppListRow(
+                      title: context.l10n.pickerDateTitle,
+                      subtitle: DateFormat.yMMMd(
+                        l10n.localeName,
+                      ).format(_day),
+                      leading: const AppLineIconWidget(
+                        AppLineIcon.calendar,
                       ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          AppSheetTitle(title: l10n.exportScheduleTitle),
-                          const SizedBox(height: AppSpacing.sectionGap),
-                          if (!widget.single) ...[
-                            AppSegmentedControl<int>(
-                              options: [
-                                AppSegmentedOption(
-                                  value: 0,
-                                  label: l10n.exportSelectedDay,
-                                ),
-                                AppSegmentedOption(
-                                  value: 1,
-                                  label: l10n.exportPeriodWeek,
-                                ),
-                                AppSegmentedOption(
-                                  value: 2,
-                                  label: l10n.exportPeriodSemester,
-                                ),
-                              ],
-                              value: _period,
-                              onChanged: _busy
-                                  ? null
-                                  : (value) => setState(() => _period = value),
-                            ),
-                            const SizedBox(height: AppSpacing.sectionGap),
-                            AppListRow(
-                              title: context.l10n.pickerDateTitle,
-                              subtitle: DateFormat.yMMMd(
-                                l10n.localeName,
-                              ).format(_day),
-                              leading: const AppLineIconWidget(
-                                AppLineIcon.calendar,
-                              ),
-                              onTap: _busy
-                                  ? null
-                                  : () => unawaited(() async {
-                                      final date = await showAppDatePicker(
-                                        context,
-                                        initial: _day,
-                                      );
-                                      if (date != null && mounted) {
-                                        setState(() => _day = date);
-                                      }
-                                    }()),
-                            ),
-                            const SizedBox(height: AppSpacing.sectionGap),
-                          ],
-                          AppCard(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              spacing: AppSpacing.xs,
-                              children: [
-                                Text(
-                                  widget.name,
-                                  style: AppText.section.copyWith(
-                                    color: context.colors.ink,
-                                  ),
-                                ),
-                                Text(
-                                  l10n.exportEntriesCount(_count),
-                                  style: AppText.label.copyWith(
-                                    color: context.colors.muted,
-                                  ),
-                                ),
-                                Text(
-                                  from == until ? from : '$from — $until',
-                                  style: AppText.subtext.copyWith(
-                                    color: context.colors.muted,
-                                  ),
-                                ),
-                              ],
-                            ),
+                      onTap: _busy
+                          ? null
+                          : () => unawaited(() async {
+                              final date = await showAppDatePicker(
+                                context,
+                                initial: _day,
+                              );
+                              if (date != null && mounted) {
+                                setState(() => _day = date);
+                              }
+                            }()),
+                    ),
+                    const SizedBox(height: AppSpacing.sectionGap),
+                  ],
+                  AppCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: AppSpacing.xs,
+                      children: [
+                        Text(
+                          widget.name,
+                          style: AppText.section.copyWith(
+                            color: context.colors.ink,
                           ),
-                          const SizedBox(height: AppSpacing.sectionGap),
-                          AppListGroup(
-                            key: const ValueKey('schedule-export-formats'),
-                            children: [
-                              _formatRow(
-                                _ScheduleExportFormat.image,
-                                l10n.exportPng,
-                                l10n.exportImageHint,
-                                first: true,
-                              ),
-                              _formatRow(
-                                _ScheduleExportFormat.calendar,
-                                l10n.exportSystemCalendar,
-                                _supportsCalendar
-                                    ? l10n.exportCalendarSafeHint
-                                    : l10n.exportCalendarMobileOnly,
-                              ),
-                              _formatRow(
-                                _ScheduleExportFormat.ics,
-                                l10n.exportIcsFile,
-                                l10n.exportIcsFileSub,
-                              ),
-                              _formatRow(
-                                _ScheduleExportFormat.text,
-                                l10n.share,
-                                l10n.scheduleLessonsTitle,
-                              ),
-                            ],
+                        ),
+                        Text(
+                          l10n.exportEntriesCount(count),
+                          style: AppText.label.copyWith(
+                            color: context.colors.muted,
                           ),
-                          if (_isCalendar) ...[
-                            const SizedBox(height: AppSpacing.lg),
-                            AppListGroup(
-                              key: const ValueKey('schedule-export-reminders'),
-                              children: [
-                                AppListRow(
-                                  title: l10n.exportReminders,
-                                  subtitle: l10n.exportRemindersSub,
-                                  trailing: AppSwitch(
-                                    value: _reminders,
-                                    semanticsLabel: l10n.exportReminders,
-                                    onChanged: _busy
-                                        ? null
-                                        : (value) => setState(
-                                            () => _reminders = value,
-                                          ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                          const SizedBox(height: AppSpacing.lg),
-                          if (_isCalendar &&
-                              _events.any((event) => !event.canExportCalendar))
-                            AppBanner(
-                              message: l10n.exportUnscheduledEventsHint,
-                            ),
-                          if (_format == _ScheduleExportFormat.calendar &&
-                              _hasIncompleteTime)
-                            AppBanner(message: l10n.exportCalendarIncomplete),
-                        ],
-                      ),
+                        ),
+                        Text(
+                          from == until ? from : '$from — $until',
+                          style: AppText.subtext.copyWith(
+                            color: context.colors.muted,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  if (_hasContentAbove)
-                    Positioned(
-                      key: const ValueKey('schedule-export-top-fade'),
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      child: _scrollFade(atTop: true),
+                  const SizedBox(height: AppSpacing.sectionGap),
+                  AppListGroup(
+                    key: const ValueKey('schedule-export-formats'),
+                    children: [
+                      _formatRow(
+                        _ScheduleExportFormat.image,
+                        l10n.exportPng,
+                        l10n.exportImageHint,
+                        first: true,
+                      ),
+                      _formatRow(
+                        _ScheduleExportFormat.calendar,
+                        l10n.exportSystemCalendar,
+                        _supportsCalendar
+                            ? l10n.exportCalendarSafeHint
+                            : l10n.exportCalendarMobileOnly,
+                      ),
+                      _formatRow(
+                        _ScheduleExportFormat.ics,
+                        l10n.exportIcsFile,
+                        l10n.exportIcsFileSub,
+                      ),
+                      _formatRow(
+                        _ScheduleExportFormat.text,
+                        l10n.share,
+                        l10n.scheduleLessonsTitle,
+                      ),
+                    ],
+                  ),
+                  if (_isCalendar) ...[
+                    const SizedBox(height: AppSpacing.lg),
+                    AppListGroup(
+                      key: const ValueKey('schedule-export-reminders'),
+                      children: [
+                        AppListRow(
+                          title: l10n.exportReminders,
+                          subtitle: l10n.exportRemindersSub,
+                          trailing: AppSwitch(
+                            value: _reminders,
+                            semanticsLabel: l10n.exportReminders,
+                            onChanged: _busy
+                                ? null
+                                : (value) => setState(
+                                    () => _reminders = value,
+                                  ),
+                          ),
+                        ),
+                      ],
                     ),
-                  if (_hasContentBelow)
-                    Positioned(
-                      key: const ValueKey('schedule-export-bottom-fade'),
-                      bottom: 0,
-                      left: 0,
-                      right: 0,
-                      child: _scrollFade(atTop: false),
+                  ],
+                  const SizedBox(height: AppSpacing.lg),
+                  if (_isCalendar && exportableEvents.length != events.length)
+                    AppBanner(
+                      message: l10n.exportUnscheduledEventsHint,
                     ),
+                  if (hasIncompleteTime)
+                    AppBanner(message: l10n.exportCalendarIncomplete),
                 ],
               ),
             ),
@@ -529,9 +487,9 @@ class _ScheduleShareSheetState extends State<_ScheduleShareSheet> {
                     : l10n.export,
                 onPressed:
                     _busy ||
-                        _count == 0 ||
+                        count == 0 ||
                         (_format == _ScheduleExportFormat.calendar &&
-                            (!_supportsCalendar || _hasIncompleteTime))
+                            (!_supportsCalendar || hasIncompleteTime))
                     ? null
                     : switch (_format) {
                         _ScheduleExportFormat.image => () => unawaited(
@@ -550,26 +508,6 @@ class _ScheduleShareSheetState extends State<_ScheduleShareSheet> {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _scrollFade({required bool atTop}) {
-    final canvas = context.colors.canvas;
-    return IgnorePointer(
-      child: ExcludeSemantics(
-        child: SizedBox(
-          height: AppSpacing.lg,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: atTop ? Alignment.topCenter : Alignment.bottomCenter,
-                end: atTop ? Alignment.bottomCenter : Alignment.topCenter,
-                colors: [canvas, canvas.withValues(alpha: 0)],
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 

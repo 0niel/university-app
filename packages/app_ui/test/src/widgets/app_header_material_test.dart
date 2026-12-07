@@ -10,7 +10,7 @@ import '../kit_harness.dart';
 void main() {
   for (final inner in [false, true]) {
     testWidgets(
-      'glass header preserves geometry and keyboard with fallback inner=$inner',
+      'plain header keeps geometry and keyboard access, inner=$inner',
       (tester) async {
         var backs = 0;
         var taps = 0;
@@ -52,30 +52,39 @@ void main() {
 
         await tester.pumpWidget(view(glassEnabled: true));
         await tester.pumpAndSettle();
-        final count = inner ? 2 : 1;
-        expect(find.byType(AppGlassSurface), findsNWidgets(count));
-        expect(find.byType(AppGlassRenderer), findsNWidgets(count));
-        for (final surface in tester.widgetList<AppGlassSurface>(
-          find.byType(AppGlassSurface),
-        )) {
-          expect(surface.role, AppGlassRole.control);
-          expect(surface.borderRadius, AppRadius.full);
-          expect(surface.color, kitColors.surface);
-        }
-        final action = find.byType(AppHeaderCircleButton);
+        expect(find.byType(AppGlassSurface), findsNothing);
+        expect(find.byType(AppGlassRenderer), findsNothing);
+        final controls = tester.widgetList<AppControlSurface>(
+          find.byType(AppControlSurface),
+        );
+        expect(controls.length, inner ? 2 : 1);
+        expect(
+          controls.every((control) => control.color == Colors.transparent),
+          isTrue,
+        );
+        expect(
+          controls.every(
+            (control) => control.tone == AppControlSurfaceTone.quiet,
+          ),
+          isTrue,
+        );
+        final icons = tester.widgetList<AppLineIconWidget>(
+          find.byType(AppLineIconWidget),
+        );
+        expect(
+          icons.every((icon) => icon.size == 24 && icon.color == kitColors.ink),
+          isTrue,
+        );
+        final action = find.byTooltip('Настройки');
         final bounds = tester.getRect(action);
-        expect(bounds.size, const Size.square(AppControlSize.touchTarget));
+        expect(bounds.size, const Size.square(48));
         final visual = find.descendant(
           of: action,
           matching: find.byType(AppControlSurface),
         );
         expect(
           tester.getSize(visual),
-          Size.square(
-            inner
-                ? AppControlSize.iconButton
-                : AppControlSize.iconButtonCompact,
-          ),
+          const Size.square(AppControlSize.iconButtonCompact),
         );
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
         await tester.sendKeyEvent(LogicalKeyboardKey.enter);

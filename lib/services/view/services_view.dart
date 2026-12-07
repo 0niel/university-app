@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:app_ui/app_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -10,11 +9,13 @@ import 'package:rtu_mirea_app/l10n/l10n.dart';
 import 'package:rtu_mirea_app/navigation/tab_reselect_notifier.dart';
 import 'package:rtu_mirea_app/nfc_pass/nfc_pass_availability.dart';
 import 'package:rtu_mirea_app/schedule/bloc/schedule_bloc.dart';
-import 'package:rtu_mirea_app/search/view/search_sheet.dart';
+import 'package:rtu_mirea_app/search/widgets/global_search_button.dart';
 import 'package:rtu_mirea_app/services/cubit/cubit.dart';
 import 'package:rtu_mirea_app/services/data/services_directory.dart';
 import 'package:rtu_mirea_app/services/models/service_entry.dart';
+import 'package:rtu_mirea_app/services/view/widgets/service_row.dart';
 import 'package:rtu_mirea_app/services/view/widgets/services_feature_card.dart';
+import 'package:rtu_mirea_app/services/view/widgets/services_grid.dart';
 import 'package:rtu_mirea_app/services/view/widgets/services_grid_skeleton.dart';
 import 'package:rtu_mirea_app/services/view/widgets/services_nfc_card.dart';
 import 'package:rtu_mirea_app/services/view/widgets/services_section.dart';
@@ -34,7 +35,9 @@ class _ServicesViewState extends State<ServicesView> {
   final ScrollController _scrollController = ScrollController();
   late bool _editMode = widget.initialEditMode;
   bool _catalogLoadRequested = false;
+  bool _inDirectory = false;
   String? _sectionKey;
+  double _overviewOffset = 0;
 
   @override
   void initState() {
@@ -79,12 +82,10 @@ class _ServicesViewState extends State<ServicesView> {
       _scrollController.jumpTo(0);
       return;
     }
-    unawaited(
-      _scrollController.animateTo(
-        0,
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOutCubic,
-      ),
+    _scrollController.animateTo(
+      0,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOutCubic,
     );
   }
 
@@ -104,6 +105,31 @@ class _ServicesViewState extends State<ServicesView> {
     } else {
       entry.open(context);
     }
+  }
+
+  void _openSection(String? key) {
+    _overviewOffset = _scrollController.offset;
+    _scrollController.jumpTo(0);
+    setState(() {
+      _inDirectory = true;
+      _sectionKey = key;
+    });
+  }
+
+  void _closeSection() {
+    setState(() {
+      _inDirectory = false;
+      _sectionKey = null;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scrollController.hasClients || _inDirectory) {
+        return;
+      }
+      final position = _scrollController.position;
+      _scrollController.jumpTo(
+        _overviewOffset.clamp(0.0, position.maxScrollExtent),
+      );
+    });
   }
 
   @override
@@ -145,65 +171,81 @@ class _ServicesViewState extends State<ServicesView> {
       '/services/deadlines',
       '/services/collab-notes',
     ];
+    final featuredIds = <String>{
+      ?feature?.id,
+      if (showNfc) '/services/nfc',
+      ...favorites.ids,
+    };
     final quick = <ServiceEntry>[
       for (final path in quickRoutes)
         for (final entry in entries)
-          if (entry.model.routePath == path) entry,
+          if (entry.model.routePath == path && featuredIds.add(entry.id)) entry,
+      for (final entry
+          in sections
+              .where((s) => s.key == ServicesDirectory.sectionFirstParty)
+              .expand((s) => s.entries))
+        if (featuredIds.add(entry.id)) entry,
     ];
-    final spotlight = pinned.isNotEmpty ? pinned : quick;
-    final highlighted = {
-      feature?.id,
-      ...spotlight.map((entry) => entry.id),
-      if (showNfc) '/services/nfc',
-    };
     final selected = sections
         .where((section) => section.key == _sectionKey)
         .firstOrNull;
-    final catalog =
-        selected ??
-        ServiceSectionEntries(
-          key: 'all',
-          title: l10n.servicesSectionAll,
-          entries: entries
-              .where((entry) => !highlighted.contains(entry.id))
-              .toList(),
-        );
-    return AppAmbientBackground(
+    final overview = !_inDirectory;
+    final directory = selected?.entries ?? entries;
+    final title =
+        selected?.title ?? (overview ? l10n.services : l10n.servicesSectionAll);
+    const side = EdgeInsets.symmetric(horizontal: AppSpacing.screen);
+    return PopScope(
+      canPop: overview,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !overview) _closeSection();
+      },
       child: CustomScrollView(
         controller: _scrollController,
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
-            sliver: SliverList.list(
-              children: [
-                AppScreenHeader(
-                  title: l10n.services,
-                  padding: EdgeInsets.only(
-                    top: math.max(
-                      AppSpacing.screenTop,
-                      MediaQuery.paddingOf(context).top + 12,
+          SliverToBoxAdapter(
+            child: AppScreenHeader(
+              title: title,
+              leading: overview
+                  ? null
+                  : AppHeaderCircleButton.back(
+                      key: const ValueKey('services-back'),
+                      semanticsLabel: l10n.back,
+                      onTap: _closeSection,
+                    ),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AppHeaderCircleButton(
+                    key: const ValueKey('services-edit-toggle'),
+                    action: AppHeaderAction(
+                      icon: _editMode ? .check : .tune,
+                      semanticsLabel: _editMode
+                          ? l10n.servicesEditDone
+                          : l10n.servicesConfigure,
+                      onTap: _toggleEditMode,
                     ),
                   ),
-                  textAction: AppHeaderTextAction(
-                    key: const ValueKey('services-edit-toggle'),
-                    onTap: _toggleEditMode,
-                    label: _editMode
-                        ? l10n.servicesEditDone
-                        : l10n.servicesConfigure,
+                  const SizedBox(width: AppSpacing.sm),
+                  AppTourAnchor(
+                    target: .servicesCatalog,
+                    child: AppHeaderCircleButton(
+                      key: const ValueKey('services-search'),
+                      action: AppHeaderAction(
+                        icon: .search,
+                        semanticsLabel: l10n.search,
+                        onTap: () => openGlobalSearch(context),
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(height: AppSpacing.gap),
-                AppTourAnchor(
-                  target: .servicesCatalog,
-                  child: AppSearchBar.button(
-                    key: const ValueKey('services-search'),
-                    hintText: l10n.servicesSearchPlaceholder,
-                    isOnCanvas: true,
-                    trailingIcon: null,
-                    onTap: () => unawaited(showSearchSheet(context)),
-                  ),
-                ),
+                ],
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: side,
+            sliver: SliverList.list(
+              children: [
                 if (catalogState.hasError)
                   Padding(
                     padding: const EdgeInsets.only(top: 12),
@@ -233,38 +275,64 @@ class _ServicesViewState extends State<ServicesView> {
                         )
                       : const SizedBox.shrink(),
                 ),
-                if (selected == null) ...[
-                  if (feature != null) ...[
-                    const SizedBox(height: AppSpacing.gap),
-                    ServicesFeatureCard(
-                      entry: feature,
-                      editMode: _editMode,
-                      favorite: favorites.ids.contains(feature.id),
-                      onTap: () => _open(feature),
-                      onToggleFavorite: () => _toggleFavorite(feature),
-                    ),
-                  ],
+                if (overview) ...[
+                  const SizedBox(height: AppSpacing.sm),
                   if (showNfc) ...[
-                    const SizedBox(height: AppSpacing.sm),
                     const ServicesNfcCard(),
+                    const SizedBox(height: AppSpacing.sm),
                   ],
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final columns = ServicesGrid.columnsFor(
+                        context,
+                        constraints.maxWidth,
+                      );
+                      final shortcuts = <Widget>[
+                        if (feature != null)
+                          ServicesFeatureCard(
+                            entry: feature,
+                            editMode: _editMode,
+                            favorite: favorites.ids.contains(feature.id),
+                            onTap: () => _open(feature),
+                            onToggleFavorite: () => _toggleFavorite(feature),
+                          ),
+                        for (final entry in quick.take(
+                          12 - (feature == null ? 0 : 1) - (showNfc ? 1 : 0),
+                        ))
+                          ServiceRow(
+                            entry: entry,
+                            editMode: _editMode,
+                            onTap: () => _open(entry),
+                            onToggleFavorite: () => _toggleFavorite(entry),
+                          ),
+                      ];
+                      return Column(
+                        children: [
+                          for (var i = 0; i < shortcuts.length; i += columns)
+                            ServicesGrid.row(
+                              i,
+                              columns,
+                              shortcuts.length,
+                              (_, index) => shortcuts[index],
+                              context,
+                            ),
+                        ],
+                      );
+                    },
+                  ),
                 ],
               ],
             ),
           ),
-          if (selected == null && spotlight.isNotEmpty)
+          if (overview && pinned.isNotEmpty)
             SliverPadding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.screen,
-              ),
+              padding: side,
               sliver: ServicesSection.sliver(
                 key: const ValueKey('services-spotlight'),
                 section: ServiceSectionEntries(
-                  key: pinned.isEmpty ? 'quick' : 'pinned',
-                  title: pinned.isEmpty
-                      ? l10n.servicesSectionImportant
-                      : l10n.servicesSectionPinned,
-                  entries: spotlight,
+                  key: 'pinned',
+                  title: l10n.servicesSectionPinned,
+                  entries: pinned,
                 ),
                 editMode: _editMode,
                 isFavorite: (entry) => favorites.ids.contains(entry.id),
@@ -272,57 +340,66 @@ class _ServicesViewState extends State<ServicesView> {
                 onToggleFavorite: _toggleFavorite,
               ),
             ),
-          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
-          SliverToBoxAdapter(
-            child: AppChipRow<String?>(
+          if (overview)
+            AppCategorySection(
               key: const ValueKey('services-categories'),
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.screen,
-              ),
-              value: selected?.key,
-              style: AppChipStyle.tinted,
-              spacing: AppSpacing.sm,
-              onChanged: (value) => setState(() => _sectionKey = value),
-              items: [
-                AppChipRowItem(
-                  key: const ValueKey('services-category-all'),
-                  value: null,
-                  label: l10n.servicesSectionAll,
+              title: l10n.miniAppsCatalogSection,
+              rows: [
+                AppCategoryRow(
+                  key: const ValueKey('services-all'),
+                  title: l10n.servicesSectionAll,
+                  icon: AppLineIcon.grid,
+                  onTap: () => _openSection(null),
                 ),
                 for (final section in sections)
-                  AppChipRowItem(
+                  AppCategoryRow(
                     key: ValueKey('services-category-${section.key}'),
-                    value: section.key,
-                    label: section.title,
+                    title: section.title,
+                    icon: switch (section.key) {
+                      ServicesDirectory.sectionCampus => AppLineIcon.map,
+                      ServicesDirectory.sectionStudy => AppLineIcon.book,
+                      ServicesDirectory.sectionCommunity => AppLineIcon.people,
+                      ServicesDirectory.sectionStudentLife => AppLineIcon.spark,
+                      ServicesDirectory.sectionUseful => AppLineIcon.bag,
+                      _ => AppLineIcon.grid,
+                    },
+                    onTap: () => _openSection(section.key),
                   ),
               ],
             ),
-          ),
-          SliverPadding(
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.screen,
-              0,
-              AppSpacing.screen,
-              AppBottomBar.extentOf(context) + AppSpacing.screen,
+          if (!overview)
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.screen,
+                AppSpacing.md,
+                AppSpacing.screen,
+                0,
+              ),
+              sliver: SliverList.builder(
+                key: ValueKey('services-section-${selected?.key ?? 'all'}'),
+                itemCount: directory.length,
+                itemBuilder: (context, index) {
+                  final entry = directory[index];
+                  return ServiceRow(
+                    key: ValueKey(entry.id),
+                    entry: entry,
+                    showDescription: true,
+                    editMode: _editMode,
+                    favorite: favorites.ids.contains(entry.id),
+                    onTap: () => _open(entry),
+                    onToggleFavorite: () => _toggleFavorite(entry),
+                  );
+                },
+              ),
             ),
-            sliver: SliverMainAxisGroup(
-              slivers: [
-                ServicesSection.sliver(
-                  key: ValueKey('services-section-${catalog.key}'),
-                  section: catalog,
-                  editMode: _editMode,
-                  isFavorite: (entry) => favorites.ids.contains(entry.id),
-                  onOpen: _open,
-                  onToggleFavorite: _toggleFavorite,
-                ),
-                if (loadingCatalog)
-                  const SliverToBoxAdapter(
-                    child: Padding(
-                      padding: EdgeInsets.only(top: 12),
-                      child: ServicesGridSkeleton(),
-                    ),
-                  ),
-              ],
+          if (loadingCatalog)
+            const SliverPadding(
+              padding: side,
+              sliver: SliverToBoxAdapter(child: ServicesGridSkeleton()),
+            ),
+          SliverToBoxAdapter(
+            child: SizedBox(
+              height: AppBottomBar.extentOf(context) + AppSpacing.screen,
             ),
           ),
         ],

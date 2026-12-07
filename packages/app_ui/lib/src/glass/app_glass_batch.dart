@@ -33,8 +33,12 @@ class _AppGlassBatchState extends State<AppGlassBatch> {
 
   @override
   Widget build(BuildContext context) {
+    if (AppGlassBackend.compositesGlass) return widget.child;
     final enabled = !widget._excluded && AppGlassTheme.of(context).enabled;
-    final sharedLayer = widget._controls && AppGlassBackend.useGpu;
+    final sharedLayer =
+        widget._controls &&
+        AppGlassBackend.useGpu &&
+        Scrollable.maybeOf(context) == null;
     final content = AppGlassRendererScope(
       backdropKey: enabled ? _backdropKey : null,
       sharedLayer: enabled && sharedLayer,

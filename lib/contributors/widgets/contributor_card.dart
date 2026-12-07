@@ -42,6 +42,9 @@ class ContributorCard extends StatelessWidget {
                     : Image.network(
                         avatarUrl,
                         excludeFromSemantics: true,
+                        cacheWidth:
+                            (64 * MediaQuery.devicePixelRatioOf(context))
+                                .ceil(),
                         fit: BoxFit.cover,
                         errorBuilder: (_, _, _) => const SizedBox.shrink(),
                       ),

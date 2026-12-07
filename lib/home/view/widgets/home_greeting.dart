@@ -18,24 +18,20 @@ class HomeGreeting extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final title = AppText.sans(
-      36,
-      FontWeight.w700,
-      height: 1.08,
-    ).copyWith(letterSpacing: -1.4);
+    final title = AppText.displayMedium.copyWith(color: colors.ink);
     return Column(
       crossAxisAlignment: .start,
       children: [
         Padding(
           padding: const EdgeInsets.only(
-            top: AppSpacing.xlg,
-            bottom: AppSpacing.md,
+            top: AppSpacing.lg,
+            bottom: AppSpacing.xs,
           ),
           child: nameLoading
               ? Wrap(
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Text(greeting, style: title.copyWith(color: colors.ink)),
+                    Text(greeting, style: title),
                     const Padding(
                       padding: EdgeInsets.only(left: 4),
                       child: AppSkeleton(
@@ -47,26 +43,11 @@ class HomeGreeting extends StatelessWidget {
                     ),
                   ],
                 )
-              : AppBalancedText.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: greeting,
-                        style: title.copyWith(color: colors.ink),
-                      ),
-                      TextSpan(
-                        text: name,
-                        style: title.copyWith(color: colors.accent),
-                      ),
-                    ],
-                  ),
-                ),
+              : Text('$greeting$name', style: title),
         ),
         Text(
           subtitle,
-          style: AppText.sans(14, FontWeight.w500, height: 1.4).copyWith(
-            color: colors.muted,
-          ),
+          style: AppText.bodyRegular.copyWith(color: colors.muted),
         ),
       ],
     );

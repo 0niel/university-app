@@ -40,34 +40,32 @@ abstract final class AppGlassStyle {
     final base =
         baseColor ??
         (selected
-            ? highContrast
-                  ? colors.tint
-                  : colors.accent
+            ? colors.tint
             : tone == AppGlassTone.accent
             ? colors.tintOf(tint ?? colors.accent, .13)
             : colors.surface);
     final (opacity, blur, refraction, band) = switch (role) {
       AppGlassRole.content => (colors.isDark ? .94 : .97, 0.0, 1.0, 0.0),
       AppGlassRole.control => (
-        colors.isDark ? .74 : .76,
-        6.0,
+        colors.isDark ? .92 : .94,
+        0.0,
         colors.isDark ? 1.006 : 1.019,
         colors.isDark ? 4.0 : 12.0,
       ),
-      AppGlassRole.pinned => (colors.isDark ? .9 : .94, 6.0, 1.0, 0.0),
+      AppGlassRole.pinned => (colors.isDark ? .94 : .96, 6.0, 1.0, 0.0),
       AppGlassRole.navigation => (
-        colors.isDark ? .84 : .88,
-        8.0,
+        colors.isDark ? .95 : .96,
+        0.0,
         colors.isDark ? 1.004 : 1.016,
         colors.isDark ? 4.0 : 12.0,
       ),
       AppGlassRole.overlay => (
-        colors.isDark ? .94 : .95,
-        8.0,
+        colors.isDark ? .97 : .98,
+        0.0,
         colors.isDark ? 1.003 : 1.012,
         colors.isDark ? 3.0 : 12.0,
       ),
-      AppGlassRole.sheet => (colors.isDark ? .9 : .95, 6.0, 1.0, 0.0),
+      AppGlassRole.sheet => (colors.isDark ? .96 : .97, 6.0, 1.0, 0.0),
     };
     return LiquidGlassStyle(
       shape: LiquidGlassShape.roundedRectangle(cornerRadius: radius),
@@ -85,19 +83,9 @@ abstract final class AppGlassStyle {
       },
       glow: colors.isDark ? _noGlow : glow,
       color: base.withValues(
-        alpha: highContrast
-            ? .98
-            : selected
-            ? .18
-            : opacity,
+        alpha: highContrast ? 1 : opacity,
       ),
-      blur: switch (role) {
-        AppGlassRole.content => 0,
-        AppGlassRole.pinned || AppGlassRole.sheet => highContrast ? 0 : blur,
-        AppGlassRole.control ||
-        AppGlassRole.navigation ||
-        AppGlassRole.overlay => highContrast ? 8 : blur,
-      },
+      blur: highContrast ? 0 : blur,
       refractionIndex: refraction,
       refractionWidth: band,
       liteGlass:

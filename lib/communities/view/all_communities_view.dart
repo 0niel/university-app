@@ -39,7 +39,7 @@ class _AllCommunitiesViewState extends State<AllCommunitiesView> {
   Future<void> _search() => showAppSheet<void>(
     context,
     title: context.l10n.search,
-    child: AppSearchBar(
+    child: AppSearchField(
       controller: _searchController,
       hintText: context.l10n.communitiesSearchHintInline,
       autofocus: true,
@@ -97,6 +97,12 @@ class _AllCommunitiesViewState extends State<AllCommunitiesView> {
                 backSemanticsLabel: l10n.back,
                 onBack: () => Navigator.of(context).maybePop(),
                 actions: [
+                  if (state.catalog != null)
+                    AppHeaderAction(
+                      icon: AppLineIcon.search,
+                      semanticsLabel: l10n.search,
+                      onTap: () => unawaited(_search()),
+                    ),
                   if (safeCommunityUri(suggestion) != null)
                     accentHeaderAction(
                       semanticsLabel: l10n.communitiesSuggest,
@@ -118,12 +124,9 @@ class _AllCommunitiesViewState extends State<AllCommunitiesView> {
                     AppChipRowItem(value: null, label: l10n.communitiesAll),
                     for (final section in state.catalog!.sections)
                       AppChipRowItem(value: section.key, label: section.title),
-                    AppChipRowItem(value: '__search', label: l10n.search),
                   ],
                   value: state.selectedSectionKey,
-                  onChanged: (value) => value == '__search'
-                      ? unawaited(_search())
-                      : cubit.sectionSelected(value),
+                  onChanged: cubit.sectionSelected,
                 ),
               ),
             SliverPadding(

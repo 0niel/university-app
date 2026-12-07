@@ -18,15 +18,7 @@ class ProfileIdentityRow extends StatelessWidget {
     return AppFeatureCard.identity(
       onTap: onTap,
       semanticsLabel: name,
-      leading: Container(
-        padding: const EdgeInsets.all(AppSpacing.fine),
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(color: colors.accent.withValues(alpha: .22)),
-          color: colors.surface.withValues(alpha: .5),
-        ),
-        child: AppAvatar(name: name, size: 64, color: colors.accent),
-      ),
+      leading: AppAvatar(name: name, size: 76, color: colors.accent),
       trailing: onTap == null
           ? null
           : SizedBox.square(
@@ -35,7 +27,7 @@ class ProfileIdentityRow extends StatelessWidget {
                 child: AppLineIconWidget(
                   AppLineIcon.chevronR,
                   size: AppIconSize.md,
-                  color: colors.ink,
+                  color: colors.muted,
                 ),
               ),
             ),

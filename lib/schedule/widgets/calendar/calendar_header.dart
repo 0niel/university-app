@@ -129,7 +129,7 @@ class _CalendarHeaderState extends State<CalendarHeader> {
                 child: Column(
                   children: [
                     const SizedBox(height: AppSpacing.sm),
-                    _buildSearchBar(colors),
+                    _buildSearchBar(),
                     const SizedBox(height: AppSpacing.md),
                     _buildMonthSelector(colors),
                     const SizedBox(height: AppSpacing.sm),
@@ -142,45 +142,18 @@ class _CalendarHeaderState extends State<CalendarHeader> {
     );
   }
 
-  Widget _buildSearchBar(AppColors colors) {
+  Widget _buildSearchBar() {
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.screen,
       ),
-      child: Builder(
-        builder: (context) => AppPressable(
+      child: Hero(
+        tag: 'searchHero',
+        child: AppSearchBar.button(
+          hintText: context.l10n.search,
+          isOnCanvas: true,
+          trailingIcon: null,
           onTap: () => context.go('/schedule/search'),
-          semanticsLabel: context.l10n.search,
-          child: Hero(
-            tag: 'searchHero',
-            child: Container(
-              constraints: const BoxConstraints(
-                minHeight: AppControlSize.touchTarget,
-              ),
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.sectionGap,
-                vertical: AppSpacing.gap,
-              ),
-              decoration: BoxDecoration(
-                color: colors.surface,
-                borderRadius: BorderRadius.circular(AppRadius.card),
-              ),
-              child: Row(
-                children: [
-                  AppLineIconWidget(
-                    AppLineIcon.search,
-                    size: 18,
-                    color: colors.muted,
-                  ),
-                  const SizedBox(width: AppSpacing.gap),
-                  Text(
-                    context.l10n.search,
-                    style: AppText.body.copyWith(color: colors.muted),
-                  ),
-                ],
-              ),
-            ),
-          ),
         ),
       ),
     );

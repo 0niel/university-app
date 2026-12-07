@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:app_ui/src/colors/colors.dart';
 import 'package:app_ui/src/glass/app_glass_batch.dart';
 import 'package:app_ui/src/glass/app_glass_surface.dart';
+import 'package:app_ui/src/glass/app_glass_theme.dart';
 import 'package:app_ui/src/spacing/app_spacing.dart';
 import 'package:app_ui/src/typography/typography.dart';
 import 'package:app_ui/src/widgets/app_pressable.dart';
@@ -30,9 +31,19 @@ class NinjaBottomBar extends StatelessWidget {
   static const double topPadding = 14;
   static const double bottomPadding = 6;
 
+  static double _flatHeight(BuildContext context) => math.max(
+    AppControlSize.bottomBar,
+    AppIconSize.navigation +
+        20 +
+        MediaQuery.textScalerOf(context).scale(11.5) * 1.25,
+  );
+
   static double extentOf(BuildContext context) {
     final viewport = _NinjaBottomBarViewportData.maybeOf(context);
     if (viewport != null) return viewport.bottomInset;
+    if (!AppGlassTheme.of(context).enabled) {
+      return _flatHeight(context) + MediaQuery.paddingOf(context).bottom;
+    }
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     final pillHeight = textScale >= 1.6 ? 76.0 : AppControlSize.bottomBar;
     return pillHeight +
@@ -43,6 +54,34 @@ class NinjaBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!AppGlassTheme.of(context).enabled) {
+      return Semantics(
+        container: true,
+        explicitChildNodes: true,
+        child: ColoredBox(
+          color: context.colors.surface,
+          child: SafeArea(
+            top: false,
+            child: SizedBox(
+              height: _flatHeight(context),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var index = 0; index < items.length; index++)
+                    Expanded(
+                      child: _BottomBarItem(
+                        item: items[index],
+                        selected: index == currentIndex,
+                        onTap: () => onSelected(index),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     final expanded = textScale >= 1.6;
     final pillHeight = expanded ? 76.0 : AppControlSize.bottomBar;
@@ -203,13 +242,13 @@ class _BottomBarItem extends StatelessWidget {
   const _BottomBarItem({
     required this.item,
     required this.selected,
-    required this.circleSize,
     required this.onTap,
+    this.circleSize,
   });
 
   final NinjaBottomBarItem item;
   final bool selected;
-  final double circleSize;
+  final double? circleSize;
   final VoidCallback onTap;
 
   @override
@@ -218,6 +257,34 @@ class _BottomBarItem extends StatelessWidget {
     final reduceMotion = _reduceMotion(context);
     final icon = selected ? (item.activeIcon ?? item.icon) : item.icon;
 
+    final size = circleSize;
+    final tint = selected
+        ? size == null
+              ? colors.accent
+              : colors.ink
+        : colors.muted;
+    final glyph = Stack(
+      alignment: Alignment.center,
+      clipBehavior: Clip.none,
+      children: [
+        IconTheme(
+          data: IconThemeData(color: tint, size: AppIconSize.navigation),
+          child: icon,
+        ),
+        if (item.hasBadge)
+          PositionedDirectional(
+            end: size == null ? -3 : 9,
+            top: size == null ? -2 : 9,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: item.badgeColor ?? colors.accent,
+                shape: BoxShape.circle,
+              ),
+              child: const SizedBox.square(dimension: 7),
+            ),
+          ),
+      ],
+    );
     return Semantics(
       button: true,
       selected: selected,
@@ -226,44 +293,41 @@ class _BottomBarItem extends StatelessWidget {
       child: ExcludeSemantics(
         child: AppPressable(
           onTap: onTap,
-          child: Center(
-            child: AnimatedContainer(
-              width: circleSize,
-              height: circleSize,
-              duration: reduceMotion
-                  ? Duration.zero
-                  : const Duration(milliseconds: 200),
-              curve: Curves.easeOutCubic,
-              decoration: const BoxDecoration(
-                color: Color(0x00000000),
-                shape: BoxShape.circle,
-              ),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  IconTheme(
-                    data: IconThemeData(
-                      color: selected ? colors.ink : colors.muted,
-                      size: AppIconSize.navigation,
-                    ),
-                    child: icon,
-                  ),
-                  if (item.hasBadge)
-                    PositionedDirectional(
-                      end: 9,
-                      top: 9,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: item.badgeColor ?? colors.accent,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const SizedBox.square(dimension: 7),
+          child: size == null
+              ? Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    glyph,
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      item.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: AppText.captionSmall.copyWith(
+                        color: tint,
+                        fontWeight: selected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
                       ),
                     ),
-                ],
-              ),
-            ),
-          ),
+                  ],
+                )
+              : Center(
+                  child: AnimatedContainer(
+                    width: size,
+                    height: size,
+                    duration: reduceMotion
+                        ? Duration.zero
+                        : const Duration(milliseconds: 200),
+                    curve: Curves.easeOutCubic,
+                    decoration: const BoxDecoration(
+                      color: Color(0x00000000),
+                      shape: BoxShape.circle,
+                    ),
+                    child: glyph,
+                  ),
+                ),
         ),
       ),
     );

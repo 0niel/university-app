@@ -5,13 +5,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rtu_mirea_app/config/config.dart';
+import 'package:rtu_mirea_app/l10n/l10n.dart';
 import 'package:rtu_mirea_app/navigation/tab_reselect_notifier.dart';
 import 'package:rtu_mirea_app/nfc_pass/bloc/nfc_hce_cubit.dart';
 import 'package:rtu_mirea_app/nfc_pass/bloc/nfc_pass_cubit.dart';
 import 'package:rtu_mirea_app/schedule/bloc/schedule_bloc.dart';
 import 'package:rtu_mirea_app/services/cubit/cubit.dart';
 import 'package:rtu_mirea_app/services/data/services_directory.dart';
+import 'package:rtu_mirea_app/services/models/service_entry.dart';
 import 'package:rtu_mirea_app/services/models/service_model.dart';
+import 'package:rtu_mirea_app/services/view/services_page.dart';
 import 'package:rtu_mirea_app/services/view/services_view.dart';
 import 'package:rtu_mirea_app/services/view/widgets/service_row.dart';
 import 'package:rtu_mirea_app/services/view/widgets/services_feature_card.dart';
@@ -89,7 +92,7 @@ void main() {
         BlocProvider<FavoriteServicesCubit>.value(value: favorites),
         BlocProvider<ScheduleBloc>.value(value: schedule),
       ],
-      child: const ServicesView(),
+      child: const ServicesPage(),
     ),
   );
 
@@ -166,27 +169,35 @@ void main() {
     });
   }
 
-  testWidgets('configure hit target preserves the header and search spacing', (
+  testWidgets('header keeps search and editing alongside the title', (
     tester,
   ) async {
     await tester.pumpApp(subject(), size: const Size(390, 844));
-    final header = tester.getRect(find.byType(AppScreenHeader));
-    final title = tester.getRect(find.text('Сервисы'));
+    final title = tester.getRect(
+      find.text(tester.element(find.byType(ServicesView)).l10n.services),
+    );
     final search = tester.getRect(
       find.byKey(const ValueKey('services-search')),
     );
     final action = tester.getRect(
       find.byKey(const ValueKey('services-edit-toggle')),
     );
+    final searchAction = tester
+        .widget<AppHeaderCircleButton>(
+          find.byKey(const ValueKey('services-search')),
+        )
+        .action;
+    expect(searchAction.icon, AppLineIcon.search);
     expect(
-      title.topLeft,
-      const Offset(AppSpacing.screen, AppSpacing.screenTop),
+      searchAction.semanticsLabel,
+      tester.element(find.byType(ServicesView)).l10n.search,
     );
-    expect(header.bottom, title.bottom);
-    expect(search.top - header.bottom, AppSpacing.gap);
-    expect(action.height, AppControlSize.touchTarget);
-    expect(action.width, greaterThanOrEqualTo(AppControlSize.touchTarget));
-    await tester.tapAt(action.topCenter + const Offset(0, 1));
+    expect(title.center.dy, closeTo(search.center.dy, 1));
+    expect(action.center.dy, closeTo(search.center.dy, 1));
+    expect(search.left, greaterThanOrEqualTo(action.right));
+    expect(search.height, greaterThanOrEqualTo(AppControlSize.touchTarget));
+    expect(action.height, greaterThanOrEqualTo(AppControlSize.touchTarget));
+    await tester.tapAt(action.center);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('services-edit-banner')), findsOneWidget);
   });
@@ -275,6 +286,14 @@ void main() {
         findsNothing,
       );
       expect(find.text('Закреплённые'), findsOneWidget);
+      final portal = find.byKey(const ValueKey('services-category-portal'));
+      await tester.scrollUntilVisible(
+        portal,
+        240,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(portal);
+      await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
         find.text('Университетский портал'),
         400,
@@ -346,7 +365,18 @@ void main() {
         size: const Size(390, 844),
       );
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('services-nfc-card')), findsOneWidget);
+      final nfcControl = find.byKey(const ValueKey('services-nfc-card'));
+      final feature = find.byType(ServicesFeatureCard);
+      final firstShortcut = find.byType(ServiceRow).first;
+      final passRect = tester.getRect(nfcControl);
+      final firstRect = tester.getRect(feature);
+      expect(passRect.width, 390 - 2 * AppSpacing.screen);
+      expect(passRect.left, firstRect.left);
+      expect(firstRect.top - passRect.bottom, AppSpacing.sm);
+      expect(firstRect.center.dy, tester.getRect(firstShortcut).center.dy);
+      final l10n = tester.element(nfcControl).l10n;
+      expect(find.text(l10n.nfcPassConnectButton), findsOneWidget);
+      expect(find.text(l10n.servicesNfcOpenTitle), findsNothing);
       expect(
         tester
             .widgetList<ServiceRow>(find.byType(ServiceRow))
@@ -435,15 +465,18 @@ void main() {
         size: const Size(320, 844),
         textScaler: TextScaler.linear(scale),
       );
-      expect(find.byType(ServiceRow).evaluate().length, lessThanOrEqualTo(20));
+      expect(
+        find.byType(ServiceRow).evaluate().length,
+        lessThanOrEqualTo(scale == 1 ? 60 : 30),
+      );
       expect(find.text('Университетский портал 99'), findsNothing);
       final category = find.byKey(const ValueKey('services-category-portal'));
       await tester.scrollUntilVisible(
-        find.byKey(const ValueKey('services-categories')),
-        400,
+        category.hitTestable(),
+        240,
         scrollable: find.byType(Scrollable).first,
       );
-      await tester.ensureVisible(category);
+      await tester.pumpAndSettle();
       await tester.tap(category);
       await tester.pumpAndSettle();
       tester
@@ -458,8 +491,18 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       expect(first, findsOneWidget);
-      expect(find.byType(ServiceRow).evaluate().length, lessThanOrEqualTo(20));
-      expect(find.text('Университетский портал 99'), findsNothing);
+      final firstRow = find.byKey(
+        const ValueKey('service-row-https://example.test/portal/0'),
+      );
+      final service = tester.widget<ServiceRow>(find.byType(ServiceRow).first);
+      final description = find.descendant(
+        of: firstRow,
+        matching: find.text(service.entry.subtitle),
+      );
+      expect(description, findsOneWidget);
+      expect(tester.widget<Text>(description).maxLines, scale == 1 ? 2 : null);
+      expect(tester.getSize(firstRow).width, 320 - 2 * AppSpacing.screen);
+      expect(find.byType(ServiceRow).evaluate().length, lessThanOrEqualTo(28));
       await tester.scrollUntilVisible(
         find.text('Университетский портал 99'),
         600,
@@ -468,12 +511,12 @@ void main() {
       );
       expect(find.text('Университетский портал 99'), findsOneWidget);
       expect(first, findsNothing);
-      expect(find.byType(ServiceRow).evaluate().length, lessThanOrEqualTo(20));
+      expect(find.byType(ServiceRow).evaluate().length, lessThanOrEqualTo(28));
       expect(tester.takeException(), isNull);
     });
   }
 
-  testWidgets('category viewport accepts edge swipes at 320px and 200% text', (
+  testWidgets('category rows stay accessible at 320px and 200% text', (
     tester,
   ) async {
     await tester.pumpApp(
@@ -481,59 +524,57 @@ void main() {
       size: const Size(320, 900),
       textScaler: const TextScaler.linear(2),
     );
-    final rail = find.byKey(const ValueKey('services-categories'));
-    await tester.scrollUntilVisible(
-      rail,
-      240,
-      scrollable: find
-          .descendant(
-            of: find.byType(CustomScrollView),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
-    await tester.pumpAndSettle();
-    final viewport = tester.getRect(rail);
-    expect(viewport.left, 0);
-    expect(viewport.right, 320);
-    expect(
-      tester.getRect(find.byKey(const ValueKey('services-category-all'))).left,
-      AppSpacing.screen,
-    );
-    final scroll = tester.state<ScrollableState>(
-      find.descendant(of: rail, matching: find.byType(Scrollable)),
-    );
-    final before = scroll.position.pixels;
-    await tester.dragFrom(
-      Offset(318, viewport.center.dy),
-      const Offset(-220, 0),
-    );
-    await tester.pumpAndSettle();
-    expect(scroll.position.pixels, greaterThan(before));
-    final offset = scroll.position.pixels;
-    await tester.dragFrom(Offset(2, viewport.center.dy), const Offset(220, 0));
-    await tester.pumpAndSettle();
-    expect(scroll.position.pixels, lessThan(offset));
     final study = find.byKey(const ValueKey('services-category-study'));
-    await tester.ensureVisible(study);
+    await tester.scrollUntilVisible(
+      study.hitTestable(),
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    final offset = tester
+        .widget<CustomScrollView>(find.byType(CustomScrollView))
+        .controller!
+        .offset;
+    expect(tester.getRect(study).left, AppSpacing.screen);
+    expect(tester.getSize(study).height, greaterThanOrEqualTo(44));
+    await tester.pumpAndSettle();
     await tester.tap(study);
     await tester.pumpAndSettle();
-    expect(tester.widget<AppChip>(study).selected, isTrue);
     expect(
       find.byKey(const ValueKey('services-section-study')),
       findsOneWidget,
+    );
+    expect(
+      tester
+          .widget<CustomScrollView>(find.byType(CustomScrollView))
+          .controller!
+          .offset,
+      0,
+    );
+    await tester.tap(find.byKey(const ValueKey('services-back')));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<CustomScrollView>(find.byType(CustomScrollView))
+          .controller!
+          .offset,
+      closeTo(offset, 1),
     );
     expect(tester.takeException(), isNull);
   });
 
   testWidgets(
-    'category chips filter the directory without duplicate shortcuts',
+    'category rows filter the directory without duplicate shortcuts',
     (
       tester,
     ) async {
       await tester.pumpApp(subject(), size: const Size(390, 844));
       final category = find.byKey(const ValueKey('services-category-study'));
-      await tester.ensureVisible(category);
+      await tester.scrollUntilVisible(
+        category.hitTestable(),
+        220,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
       await tester.tap(category);
       await tester.pumpAndSettle();
       expect(find.byType(ServicesFeatureCard), findsNothing);
@@ -551,12 +592,12 @@ void main() {
         visible.map((row) => row.entry.id).toSet(),
         section.entries.map((entry) => entry.id).toSet(),
       );
-      final all = find.byKey(const ValueKey('services-category-all'));
+      await tester.tap(find.byKey(const ValueKey('services-back')));
+      await tester.pumpAndSettle();
+      final all = find.byKey(const ValueKey('services-all'));
       await tester.ensureVisible(all);
       await tester.tap(all);
       await tester.pumpAndSettle();
-      expect(tester.widget<AppChip>(all).selected, isTrue);
-      expect(find.byType(ServicesFeatureCard), findsOneWidget);
       expect(
         find.byKey(const ValueKey('services-section-all')),
         findsOneWidget,
@@ -572,7 +613,37 @@ void main() {
     },
   );
 
-  testWidgets('pinned services replace quick suggestions and stay editable', (
+  testWidgets(
+    'directory avoids repeated names and shortcuts expose descriptions',
+    (tester) async {
+      final model = ServiceModel(
+        title: 'Student help',
+        icon: AppLineIcon.book,
+        color: AppColors.light.ink,
+      );
+      ServiceRow row(String subtitle, {required bool directory}) => ServiceRow(
+        entry: ServiceEntry(model: model, subtitle: subtitle),
+        onTap: () {},
+        showDescription: directory,
+      );
+      await tester.pumpApp(row('Student help', directory: true));
+      expect(find.text('Student help'), findsOneWidget);
+      await tester.pumpApp(
+        row('Consultations and office hours', directory: false),
+      );
+      expect(find.text('Consultations and office hours'), findsNothing);
+      expect(
+        find.bySemanticsLabel('Student help, Consultations and office hours'),
+        findsOneWidget,
+      );
+      await tester.pumpApp(
+        row('Consultations and office hours', directory: true),
+      );
+      expect(find.text('Consultations and office hours'), findsOneWidget);
+    },
+  );
+
+  testWidgets('pinned services stay distinct from shortcuts and editable', (
     tester,
   ) async {
     when(() => favorites.state).thenReturn(
@@ -580,7 +651,14 @@ void main() {
     );
     await tester.pumpApp(subject(), size: const Size(390, 844));
     expect(find.text('Закреплённые'), findsOneWidget);
-    final row = tester.widget<ServiceRow>(find.byType(ServiceRow).first);
+    final row = tester.widget<ServiceRow>(
+      find
+          .descendant(
+            of: find.byKey(const ValueKey('services-spotlight')),
+            matching: find.byType(ServiceRow),
+          )
+          .first,
+    );
     expect(row.entry.model.routePath, '/services/events');
     expect(row.favorite, isTrue);
     await tester.tap(find.byKey(const ValueKey('services-edit-toggle')));
@@ -599,7 +677,12 @@ void main() {
     );
     await tester.pumpApp(subject(), size: const Size(390, 844));
 
-    final rows = tester.widgetList<ServiceRow>(find.byType(ServiceRow));
+    final rows = tester.widgetList<ServiceRow>(
+      find.descendant(
+        of: find.byKey(const ValueKey('services-spotlight')),
+        matching: find.byType(ServiceRow),
+      ),
+    );
     expect(rows.take(2).map((row) => row.entry.id), ids);
     expect(tester.takeException(), isNull);
   });
@@ -667,12 +750,17 @@ void main() {
           .routePath,
       '/services/apps',
     );
-    final list = tester.widget<CustomScrollView>(find.byType(CustomScrollView));
+    final list = find.byType(CustomScrollView);
+    final position = tester.widget<CustomScrollView>(list).controller!.position;
+    final categories = tester.widget<AppCategorySection>(
+      find.byKey(const ValueKey('services-categories')),
+    );
+    position.jumpTo(position.maxScrollExtent);
+    await tester.pumpAndSettle();
+    final lastCategory = find.byKey(categories.rows.last.key!);
     expect(
-      (list.slivers.last as SliverPadding).padding
-          .resolve(TextDirection.ltr)
-          .bottom,
-      AppBottomBar.extentOf(context) + AppSpacing.screen,
+      tester.getRect(list).bottom - tester.getRect(lastCategory).bottom,
+      greaterThanOrEqualTo(AppBottomBar.extentOf(context) + AppSpacing.screen),
     );
   });
 

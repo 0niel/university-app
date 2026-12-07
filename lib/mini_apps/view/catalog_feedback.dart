@@ -1,14 +1,18 @@
 part of 'mini_apps_catalog.dart';
 
 class _CatalogFeedback extends StatelessWidget {
-  const _CatalogFeedback({required this.state, required this.onRetry});
+  const _CatalogFeedback({
+    required this.state,
+    required this.hasContent,
+    required this.onRetry,
+  });
 
   final MiniAppsCatalogState state;
+  final bool hasContent;
   final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
-    final hasContent = state.hasVisibleContent;
     final colors = context.colors;
     final reduceMotion =
         MediaQuery.disableAnimationsOf(context) ||
@@ -17,9 +21,8 @@ class _CatalogFeedback extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        AppExpandingSection(
-          expanded: loading,
-          child: Padding(
+        if (loading)
+          Padding(
             padding: const EdgeInsets.fromLTRB(20, 2, 20, 6),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(AppRadius.full),
@@ -34,10 +37,8 @@ class _CatalogFeedback extends StatelessWidget {
               ),
             ),
           ),
-        ),
-        AppExpandingSection(
-          expanded: hasContent && state.status == MiniAppsCatalogStatus.failure,
-          child: Padding(
+        if (hasContent && state.status == MiniAppsCatalogStatus.failure)
+          Padding(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
             child: AppGlassSurface(
               tone: AppGlassTone.accent,
@@ -90,7 +91,6 @@ class _CatalogFeedback extends StatelessWidget {
               ),
             ),
           ),
-        ),
       ],
     );
   }

@@ -32,35 +32,30 @@ class MaterialThumbnail extends StatelessWidget {
     final colors = context.colors;
     final color = accent ?? colors.lecture;
     final url = previewUrl;
+    final fallback = ColoredBox(
+      color: colors.tintOf(color),
+      child: Center(
+        child: AppLineIconWidget(_icon, size: iconSize, color: color),
+      ),
+    );
     final thumbnail = ClipRRect(
       borderRadius: borderRadius ?? BorderRadius.circular(AppRadius.iconTile),
       child: SizedBox.expand(
         child: url == null || url.isEmpty
-            ? DecoratedBox(
-                decoration: BoxDecoration(color: colors.tintOf(color)),
-                child: Center(
-                  child: AppLineIconWidget(
-                    _icon,
-                    size: iconSize,
-                    color: color,
-                  ),
-                ),
-              )
-            : CachedNetworkImage(
-                imageUrl: url,
-                fit: BoxFit.cover,
-                placeholder: (context, _) => DecoratedBox(
-                  decoration: BoxDecoration(color: colors.surface2),
-                ),
-                errorWidget: (context, _, _) => DecoratedBox(
-                  decoration: BoxDecoration(color: colors.tintOf(color)),
-                  child: Center(
-                    child: AppLineIconWidget(
-                      _icon,
-                      size: iconSize,
-                      color: color,
-                    ),
-                  ),
+            ? fallback
+            : LayoutBuilder(
+                builder: (context, constraints) => CachedNetworkImage(
+                  imageUrl: url,
+                  fit: BoxFit.cover,
+                  memCacheWidth:
+                      constraints.hasBoundedWidth && constraints.maxWidth > 0
+                      ? (constraints.maxWidth *
+                                MediaQuery.devicePixelRatioOf(context))
+                            .ceil()
+                      : null,
+                  fadeInDuration: Duration.zero,
+                  placeholder: (_, _) => ColoredBox(color: colors.surface2),
+                  errorWidget: (_, _, _) => fallback,
                 ),
               ),
       ),

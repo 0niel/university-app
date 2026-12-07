@@ -17,7 +17,7 @@ void main() {
   );
 
   group('NinjaListCell', () {
-    testWidgets('base cell is 14/500 ink with a muted2 chevron', (
+    testWidgets('base cell is 15/400 ink with a muted2 chevron', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -25,8 +25,8 @@ void main() {
       );
 
       final style = kitStyleOf(tester, 'Базовая ячейка');
-      expect(style?.fontSize, 14);
-      expect(style?.fontWeight, FontWeight.w500);
+      expect(style?.fontSize, 15);
+      expect(style?.fontWeight, FontWeight.w400);
       expect(style?.color, kitColors.ink);
       expect(
         cellContainer(tester).padding,
@@ -63,7 +63,7 @@ void main() {
       expect(subtitle?.fontSize, 12);
       expect(subtitle?.color, kitColors.muted);
       final meta = kitStyleOf(tester, 'ИКБО-01-24');
-      expect(meta?.fontSize, 12.5);
+      expect(meta?.fontSize, 13);
       expect(meta?.color, kitColors.muted);
     });
 

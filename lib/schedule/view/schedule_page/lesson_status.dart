@@ -70,18 +70,19 @@ bool lessonTypeVisible(SchedulePreferencesState preferences, LessonType type) {
   };
 }
 
+bool lessonMatchesPreferences(
+  LessonSchedulePart lesson,
+  SchedulePreferencesState preferences,
+) =>
+    !preferences.hiddenSubjects.contains(lesson.subject) &&
+    lessonTypeVisible(preferences, lesson.lessonType);
+
 List<LessonSchedulePart> applyPreferences(
   List<LessonSchedulePart> lessons,
   SchedulePreferencesState preferences,
-) {
-  return lessons
-      .where(
-        (lesson) =>
-            !preferences.hiddenSubjects.contains(lesson.subject) &&
-            lessonTypeVisible(preferences, lesson.lessonType),
-      )
-      .toList();
-}
+) => lessons
+    .where((lesson) => lessonMatchesPreferences(lesson, preferences))
+    .toList();
 
 List<LessonSchedulePart> visibleLessonsForDay({
   required List<SchedulePart> schedule,

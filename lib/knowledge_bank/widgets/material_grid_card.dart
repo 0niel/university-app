@@ -73,14 +73,14 @@ class MaterialGridCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Wrap(
-                  spacing: AppSpacing.xsm,
-                  runSpacing: AppSpacing.xsm,
-                  children: [
-                    if (material.subjects.firstOrNull case final subject?)
-                      AppTag(label: subject),
-                    AppTag(label: typeLabel, tone: .accent),
-                  ],
+                Text(
+                  [
+                    ?material.subjects.firstOrNull,
+                    typeLabel,
+                  ].join(' · '),
+                  style: AppText.caption.copyWith(color: colors.muted),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: AppSpacing.xsm),
                 Text(

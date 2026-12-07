@@ -51,7 +51,7 @@ void main() {
       }
     });
 
-    testWidgets('standard size stays 48 tall with a subtle accent surface', (
+    testWidgets('standard size stays 48 tall with a flat accent surface', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -61,7 +61,7 @@ void main() {
       expect(tester.getSize(find.byType(NinjaButton)).height, 48);
       expect(decorationOf(tester).border, isNull);
       expect(decorationOf(tester).boxShadow, isNull);
-      expect(decorationOf(tester).gradient, isA<LinearGradient>());
+      expect(decorationOf(tester).gradient, isNull);
       final surface = tester.widget<AnimatedContainer>(
         find.descendant(
           of: find.byType(NinjaButton),

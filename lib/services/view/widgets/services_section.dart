@@ -33,15 +33,10 @@ class ServicesSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = Padding(
-      padding: const EdgeInsets.only(
-        top: AppSpacing.md,
-        bottom: AppSpacing.sm,
-      ),
-      child: Text(
-        section.title,
-        style: AppText.heading.copyWith(color: context.colors.ink),
-      ),
+    final title = AppSectionTitle(
+      title: section.title,
+      topMargin: AppSpacing.xl,
+      bottomPadding: AppSpacing.xs,
     );
     return _sliver
         ? SliverMainAxisGroup(

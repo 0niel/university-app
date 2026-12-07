@@ -31,15 +31,7 @@ Future<void> bootstrap(AppBuilder builder) async {
             binding.platformDispatcher.implicitView?.display.refreshRate ?? 0,
       );
 
-      try {
-        await AppGlass.warmUp().timeout(const Duration(seconds: 3));
-      } on Object catch (error, stackTrace) {
-        Logger().w(
-          'Glass shader preload failed',
-          error: error,
-          stackTrace: stackTrace,
-        );
-      }
+      unawaited(_preloadGlass());
 
       Widget wrapWithSentry(Widget child) {
         return SentryScreenshotWidget(
@@ -68,4 +60,16 @@ Future<void> bootstrap(AppBuilder builder) async {
       unawaited(Sentry.captureException(error, stackTrace: stackTrace));
     },
   );
+}
+
+Future<void> _preloadGlass() async {
+  try {
+    await AppGlass.warmUp();
+  } on Object catch (error, stackTrace) {
+    Logger().w(
+      'Glass shader preload failed',
+      error: error,
+      stackTrace: stackTrace,
+    );
+  }
 }

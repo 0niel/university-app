@@ -21,14 +21,14 @@ class _SubjectTopBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          AppBackButton(onPressed: onBack),
+          AppHeaderCircleButton.back(onTap: onBack),
           const Spacer(),
-          AppIconButton(
-            icon: const AppLineIconWidget(AppLineIcon.share),
-            tone: AppIconButtonTone.surface,
-            shape: AppIconButtonShape.circle,
-            tooltip: context.l10n.share,
-            onPressed: onShare,
+          AppHeaderCircleButton(
+            action: AppHeaderAction(
+              icon: AppLineIcon.share,
+              semanticsLabel: context.l10n.share,
+              onTap: onShare,
+            ),
           ),
         ],
       ),

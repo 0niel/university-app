@@ -54,14 +54,14 @@ abstract final class AppText {
     42,
     FontWeight.w600,
     height: 1.05,
-    letterSpacingEm: -.05,
+    letterSpacingEm: -.035,
   );
 
   static final TextStyle entryHero = sans(
     38,
     FontWeight.w500,
     height: 1.08,
-    letterSpacingEm: -.045,
+    letterSpacingEm: -.03,
   );
 
   static final TextStyle entryTitle = sans(
@@ -75,21 +75,21 @@ abstract final class AppText {
     36,
     FontWeight.w600,
     height: 1.08,
-    letterSpacingEm: -.045,
+    letterSpacingEm: -.03,
   );
 
   static final TextStyle display = sans(
     34,
     FontWeight.w600,
     height: 1.08,
-    letterSpacingEm: -.04,
+    letterSpacingEm: -.03,
   );
 
   static final TextStyle displayMedium = sans(
     32,
     FontWeight.w600,
     height: 1.1,
-    letterSpacingEm: -.04,
+    letterSpacingEm: -.03,
   );
 
   static final TextStyle displayCompact = sans(
@@ -104,6 +104,20 @@ abstract final class AppText {
     FontWeight.w600,
     height: 1.1,
     letterSpacingEm: -.035,
+  );
+
+  static final TextStyle screenHeader = sans(
+    22,
+    FontWeight.w600,
+    height: 1.2,
+    letterSpacingEm: -.025,
+  );
+
+  static final TextStyle appBarTitle = sans(
+    20,
+    FontWeight.w600,
+    height: 1.2,
+    letterSpacingEm: -.02,
   );
 
   static final TextStyle sectionLarge = sans(
@@ -164,19 +178,19 @@ abstract final class AppText {
     height: 1.25,
   );
 
-  static final TextStyle cell = sans(14.5, FontWeight.w600);
+  static final TextStyle cell = sans(15, FontWeight.w500);
 
-  static final TextStyle body = sans(14, FontWeight.w500, height: 1.4);
+  static final TextStyle body = sans(15, FontWeight.w400, height: 1.4);
 
-  static final TextStyle bodyStrong = sans(14, FontWeight.w600, height: 1.4);
+  static final TextStyle bodyStrong = sans(15, FontWeight.w600, height: 1.4);
 
-  static final TextStyle bodyBold = sans(14, FontWeight.w700, height: 1.4);
+  static final TextStyle bodyBold = sans(15, FontWeight.w700, height: 1.4);
 
-  static final TextStyle bodyLarge = sans(15, FontWeight.w500, height: 1.45);
+  static final TextStyle bodyLarge = sans(16, FontWeight.w400, height: 1.4);
 
-  static final TextStyle bodyRegular = sans(14, FontWeight.w400, height: 1.4);
+  static final TextStyle bodyRegular = body;
 
-  static final TextStyle paragraph = sans(15.5, FontWeight.w400, height: 1.55);
+  static final TextStyle paragraph = sans(16, FontWeight.w400, height: 1.5);
 
   static final TextStyle lead = sans(16, FontWeight.w500, height: 1.45);
 
@@ -188,7 +202,7 @@ abstract final class AppText {
 
   static final TextStyle labelStrong = sans(13, FontWeight.w700);
 
-  static final TextStyle subtext = sans(12.5, FontWeight.w500, height: 1.35);
+  static final TextStyle subtext = sans(13, FontWeight.w400, height: 1.35);
 
   static final TextStyle subtextStrong = sans(
     12.5,
@@ -218,7 +232,7 @@ abstract final class AppText {
     11.5,
     FontWeight.w700,
     height: 1.2,
-    letterSpacingEm: .08,
+    letterSpacingEm: .045,
   );
 
   static final TextStyle micro = sans(11, FontWeight.w700, height: 1.2);
@@ -256,7 +270,7 @@ abstract final class AppText {
     letterSpacingEm: .04,
   );
 
-  static final TextStyle button = sans(13.5, FontWeight.w600, height: 1.2);
+  static final TextStyle button = sans(14, FontWeight.w600, height: 1.2);
 
   static final TextStyle buttonSmall = sans(12, FontWeight.w600, height: 1.2);
 
@@ -288,14 +302,14 @@ abstract final class AppText {
 
   static final TextStyle metric = sans(
     19,
-    FontWeight.w800,
+    FontWeight.w700,
     height: 1.2,
     tabular: true,
   );
 
   static final TextStyle metricLarge = sans(
     22,
-    FontWeight.w800,
+    FontWeight.w700,
     height: 1.2,
     tabular: true,
   );

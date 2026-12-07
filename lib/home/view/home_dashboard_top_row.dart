@@ -5,7 +5,6 @@ import 'package:rtu_mirea_app/app/bloc/app_bloc.dart';
 import 'package:rtu_mirea_app/home/cubit/home_gamification_cubit.dart';
 import 'package:rtu_mirea_app/home/view/home_day_lessons.dart';
 import 'package:rtu_mirea_app/home/view/widgets/widgets.dart';
-import 'package:rtu_mirea_app/l10n/l10n.dart';
 import 'package:rtu_mirea_app/notifications/notifications.dart';
 import 'package:schedule_repository/schedule_repository.dart';
 
@@ -28,7 +27,6 @@ class HomeDashboardTopRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final l10n = context.l10n;
     final photo = context.select<AppBloc, String?>(
       (bloc) => bloc.state.user.photo,
     );
@@ -36,14 +34,15 @@ class HomeDashboardTopRow extends StatelessWidget {
       final profile = cubit.state;
       return profile?.isEmpty == false ? profile?.level : null;
     });
-    final unreadCount = context.select<NotificationsCubit, int>((cubit) {
-      final notifications = buildNotificationFeed(
-        l10n: l10n,
-        pushes: cubit.state.pushes,
-        changes: changes,
-      );
-      return cubit.state.unreadCount(notifications.map((item) => item.id));
-    });
+    final unreadCount = context.select<NotificationsCubit, int>(
+      (cubit) => cubit.state.unreadCount(
+        cubit.state.pushes
+            .map((push) => push.id)
+            .followedBy(
+              changes.map(scheduleChangeNotificationId),
+            ),
+      ),
+    );
     return HomeTopRow(
       userName: userName,
       photoUrl: photo,

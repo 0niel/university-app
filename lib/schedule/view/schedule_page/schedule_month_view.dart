@@ -72,6 +72,8 @@ class ScheduleMonthView extends StatelessWidget {
     final l10n = context.l10n;
     final colors = context.colors;
     final locale = Localizations.localeOf(context).toString();
+    final weekdayFormat = DateFormat.E(locale);
+    final dateFormat = DateFormat.yMMMMd(locale);
     final currentTime = now ?? DateTime.now();
     final index = dateIndex ?? ScheduleDateIndex(schedule);
     final dailyLessons = <DateTime, List<LessonSchedulePart>>{};
@@ -96,6 +98,21 @@ class ScheduleMonthView extends StatelessWidget {
       final lessons = lessonsOn(d);
       all.addAll(lessons);
     }
+    Widget cell(DateTime date) {
+      if (date.month != day.month) {
+        return const SizedBox(height: AppControlSize.navCircle);
+      }
+      return _MonthCell(
+        day: date,
+        selected: day,
+        now: currentTime,
+        dateLabel: dateFormat.format(date),
+        lessons: lessonsOn(date),
+        markers: _markers(context, date, currentTime, index),
+        onTap: onDay,
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -146,7 +163,7 @@ class ScheduleMonthView extends StatelessWidget {
                     Expanded(
                       child: Center(
                         child: Text(
-                          DateFormat.E(locale).format(date).toUpperCase(),
+                          weekdayFormat.format(date).toUpperCase(),
                           style:
                               AppText.sans(
                                 10,
@@ -170,23 +187,8 @@ class ScheduleMonthView extends StatelessWidget {
                       Expanded(
                         child: Padding(
                           padding: const EdgeInsets.all(AppSpacing.xxs),
-                          child: _MonthCell(
-                            day: gridStart.add(
-                              Duration(days: row * 7 + column),
-                            ),
-                            selected: day,
-                            now: currentTime,
-                            month: day.month,
-                            lessons: lessonsOn(
-                              gridStart.add(Duration(days: row * 7 + column)),
-                            ),
-                            markers: _markers(
-                              context,
-                              gridStart.add(Duration(days: row * 7 + column)),
-                              currentTime,
-                              index,
-                            ),
-                            onTap: onDay,
+                          child: cell(
+                            gridStart.add(Duration(days: row * 7 + column)),
                           ),
                         ),
                       ),
@@ -205,12 +207,8 @@ class ScheduleMonthView extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                l10n.scheduleMonthStatsTitle.toUpperCase(),
-                style: AppText.sans(
-                  11.5,
-                  FontWeight.w700,
-                  letterSpacingEm: .06,
-                ).copyWith(color: colors.muted),
+                l10n.scheduleMonthStatsTitle,
+                style: AppText.heading.copyWith(color: colors.ink),
               ),
               const SizedBox(height: AppSpacing.gap),
               ScheduleMonthTypeChart(lessons: all),
@@ -306,7 +304,7 @@ class _MonthCell extends StatelessWidget {
     required this.day,
     required this.selected,
     required this.now,
-    required this.month,
+    required this.dateLabel,
     required this.lessons,
     required this.markers,
     required this.onTap,
@@ -314,32 +312,28 @@ class _MonthCell extends StatelessWidget {
   final DateTime day;
   final DateTime selected;
   final DateTime now;
-  final int month;
+  final String dateLabel;
   final List<LessonSchedulePart> lessons;
   final List<(String, Color, bool)> markers;
   final ValueChanged<DateTime> onTap;
 
   @override
   Widget build(BuildContext context) {
-    if (day.month != month) {
-      return const SizedBox(height: AppControlSize.navCircle);
-    }
     final picked = isSameDate(day, selected);
     final today = isSameDate(day, now);
+    final calendar = RussianWorkCalendar.dayInfo(day);
     final colors = context.colors;
     return AppPressState(
       key: ValueKey('schedule-month-day-${day.day}'),
       semanticsLabel: [
-        DateFormat.yMMMMd(
-          Localizations.localeOf(context).toString(),
-        ).format(day),
+        dateLabel,
         ...markers.map((marker) => marker.$1),
         ...lessons.map(
           (lesson) =>
               '${lessonTypeName(context.l10n, lesson.lessonType)} · '
               '${lesson.subject}',
         ),
-        if (RussianWorkCalendar.dayInfo(day).kind == RussianDayKind.weekend)
+        if (calendar.kind == RussianDayKind.weekend)
           scheduleDayLabel(context, day),
       ].join(', '),
       semanticsSelected: picked,
@@ -371,7 +365,7 @@ class _MonthCell extends StatelessWidget {
               style: AppText.time.copyWith(
                 color: picked
                     ? colors.onAccent
-                    : RussianWorkCalendar.dayInfo(day).isNonWorking
+                    : calendar.isNonWorking
                     ? colors.muted2
                     : colors.ink,
               ),

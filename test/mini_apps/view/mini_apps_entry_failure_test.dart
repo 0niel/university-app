@@ -8,7 +8,6 @@ import 'package:http/testing.dart';
 import 'package:mini_apps_repository/mini_apps_repository.dart';
 import 'package:rtu_mirea_app/l10n/l10n.dart';
 import 'package:rtu_mirea_app/mini_apps/view/mini_apps_page.dart';
-import 'package:rtu_mirea_app/mini_apps/widgets/mini_app_card.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../helpers/pump_app.dart';
@@ -72,14 +71,14 @@ void main() {
 
     final l10n = tester.element(find.byType(MiniAppsPage)).l10n;
     expect(find.text(l10n.loadingError), findsOneWidget);
-    expect(find.byType(MiniAppCard), findsNothing);
+    expect(find.byKey(const ValueKey('catalog-app-1')), findsNothing);
     expect(tester.takeException(), isNull);
     await tester.tap(find.text(l10n.retry));
     await tester.pumpAndSettle();
 
     expect(catalogRequests, 2);
     expect(find.text('Notes'), findsOneWidget);
-    expect(find.byType(MiniAppCard), findsOneWidget);
+    expect(find.byKey(const ValueKey('catalog-app-1')), findsOneWidget);
     expect(find.text(l10n.loadingError), findsNothing);
     expect(tester.takeException(), isNull);
   });

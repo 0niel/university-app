@@ -135,7 +135,7 @@ class _AppSheetSurface extends StatelessWidget {
         position: DecorationPosition.foreground,
         decoration: BoxDecoration(
           borderRadius: radius,
-          border: AppSurfaceStyle.outline(context),
+          border: AppSurfaceStyle.contentOutline(context),
         ),
         child: Stack(
           children: [
@@ -285,17 +285,6 @@ class AppSheetGrabber extends StatelessWidget {
         decoration: BoxDecoration(
           color: colors.muted2,
           borderRadius: BorderRadius.circular(AppRadius.xxs),
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color.alphaBlend(
-                colors.white.withValues(alpha: .18),
-                colors.muted2,
-              ),
-              colors.muted2,
-            ],
-          ),
         ),
       ),
     );

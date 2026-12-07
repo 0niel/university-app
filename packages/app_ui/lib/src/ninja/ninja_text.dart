@@ -19,10 +19,7 @@ abstract final class NinjaText {
     height: 1.2,
   );
 
-  static final TextStyle body = AppText.compact.copyWith(
-    fontWeight: FontWeight.w500,
-    height: 1.4,
-  );
+  static final TextStyle body = AppText.body;
 
   static final TextStyle subtext = AppText.subtext;
 

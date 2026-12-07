@@ -398,230 +398,225 @@ class _MapFloorAlignmentPageState extends State<MapFloorAlignmentPage> {
     final anchorIndex = (_replaceIndex ?? _anchors.length) + 1;
     return Scaffold(
       backgroundColor: context.colors.canvas,
-      body: Column(
-        children: [
-          AppInnerHeader(
-            title: 'Привязка плана',
-            titleStyle: AppText.title,
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.screen,
-              MediaQuery.paddingOf(context).top + AppSpacing.sm,
-              AppSpacing.screen,
-              AppSpacing.sm,
+      body: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: AppInnerHeader(
+              title: 'Привязка плана',
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.screen,
+                MediaQuery.paddingOf(context).top + AppSpacing.sm,
+                AppSpacing.screen,
+                AppSpacing.sm,
+              ),
+              onBack: () => Navigator.pop(context),
             ),
-            onBack: () => Navigator.pop(context),
           ),
-          Expanded(
-            child: floor == null
-                ? const Center(child: Text('Планы этажей недоступны.'))
-                : Column(
+          if (floor == null)
+            const SliverFillRemaining(
+              child: Center(child: Text('Планы этажей недоступны.')),
+            )
+          else ...[
+            SliverToBoxAdapter(
+              child: Column(
+                children: [
+                  MapEditorFloorPicker(
+                    floors: widget.campus.floors,
+                    selected: floor.floor.id,
+                    onSelected: _selectFloor,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: AppChip(
+                            label: 'План',
+                            selected: !_showMap,
+                            onTap: () => setState(() => _showMap = false),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: AppChip(
+                            label: 'Здание',
+                            selected: _showMap,
+                            onTap: () => setState(() => _showMap = true),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  MapEditorHint(
+                    label: _showMap && _pending != null
+                        ? 'Точка $anchorIndex: тот же угол на карте'
+                        : _anchors.length == 3 && _replaceIndex == null
+                        ? 'Проверьте наложение контуров'
+                        : _showMap
+                        ? 'Найдите здание на карте'
+                        : 'Точка $anchorIndex: выберите угол на плане',
+                    help:
+                        'Выберите узнаваемый угол здания на плане, '
+                        'затем тот же угол на реальной карте. '
+                        'Так соедините три пары точек.\n\n'
+                        'Разнесите точки по зданию: они не должны лежать '
+                        'на одной линии. Нажмите номер готовой пары, чтобы '
+                        'заменить её. Перед отправкой откройте наложение '
+                        'и проверьте совпадение контуров.',
+                  ),
+                ],
+              ),
+            ),
+            MapEditorWorkspace(
+              canvas: IndexedStack(
+                index: _showMap ? 1 : 0,
+                children: [
+                  MapEditorFloorCanvas(
+                    campus: widget.campus,
+                    key: ValueKey(floor.floor.id),
+                    floor: floor,
+                    repository: widget.repository,
+                    places: widget.campus.rooms,
+                    onTap: _planTap,
+                    painter: _AnchorPainter(
+                      floor: floor,
+                      anchors: List.of(_anchors),
+                      pending: _pending,
+                      color: context.colors.accent,
+                      background: context.colors.surface,
+                      foreground: context.colors.onAccent,
+                    ),
+                  ),
+                  _map(),
+                ],
+              ),
+              actions: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      MapEditorFloorPicker(
-                        floors: widget.campus.floors,
-                        selected: floor.floor.id,
-                        onSelected: _selectFloor,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
                         child: Row(
                           children: [
-                            Expanded(
-                              child: AppChip(
-                                label: 'План',
-                                selected: !_showMap,
-                                onTap: () => setState(() => _showMap = false),
+                            for (
+                              var pairIndex = 0;
+                              pairIndex < _anchors.length;
+                              pairIndex++
+                            )
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                  right: 8,
+                                ),
+                                child: Tooltip(
+                                  message:
+                                      'Изменить пару '
+                                      '${pairIndex + 1}',
+                                  child: AppChip(
+                                    label: '${pairIndex + 1}',
+                                    selected: _replaceIndex == pairIndex,
+                                    onTap: () => setState(() {
+                                      _replaceIndex = pairIndex;
+                                      _pending = null;
+                                      _showMap = false;
+                                      _error = null;
+                                    }),
+                                  ),
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: AppChip(
-                                label: 'Здание',
-                                selected: _showMap,
-                                onTap: () => setState(() => _showMap = true),
+                            if (_anchors.isNotEmpty || _pending != null)
+                              AppIconButton(
+                                icon: const Icon(Icons.undo_rounded),
+                                tooltip: 'Отменить точку',
+                                onPressed: () => setState(() {
+                                  if (_pending == null && _anchors.isNotEmpty) {
+                                    _anchors.removeLast();
+                                  }
+                                  _pending = null;
+                                  _replaceIndex = null;
+                                  _showMap = false;
+                                  _error = null;
+                                  _dirty.add(floor.floor.id);
+                                  _measurement.clear();
+                                }),
                               ),
-                            ),
                           ],
                         ),
                       ),
-                      MapEditorHint(
-                        label: _showMap && _pending != null
-                            ? 'Точка $anchorIndex: тот же угол на карте'
-                            : _anchors.length == 3 && _replaceIndex == null
-                            ? 'Проверьте наложение контуров'
-                            : _showMap
-                            ? 'Найдите здание на карте'
-                            : 'Точка $anchorIndex: выберите угол на плане',
-                        help:
-                            'Выберите узнаваемый угол здания на плане, '
-                            'затем тот же угол на реальной карте. '
-                            'Так соедините три пары точек.\n\n'
-                            'Разнесите точки по зданию: они не должны лежать '
-                            'на одной линии. Нажмите номер готовой пары, чтобы '
-                            'заменить её. Перед отправкой откройте наложение '
-                            'и проверьте совпадение контуров.',
-                      ),
-                      Expanded(
-                        child: IndexedStack(
-                          index: _showMap ? 1 : 0,
-                          children: [
-                            MapEditorFloorCanvas(
-                              campus: widget.campus,
-                              key: ValueKey(floor.floor.id),
-                              floor: floor,
-                              repository: widget.repository,
-                              places: widget.campus.rooms,
-                              onTap: _planTap,
-                              painter: _AnchorPainter(
-                                floor: floor,
-                                anchors: List.of(_anchors),
-                                pending: _pending,
-                                color: context.colors.accent,
-                                background: context.colors.surface,
-                                foreground: context.colors.onAccent,
-                              ),
-                            ),
-                            _map(),
-                          ],
-                        ),
-                      ),
-                      SafeArea(
-                        top: false,
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxHeight: MediaQuery.heightOf(context) * .30,
+                      if (_anchors.length == 3)
+                        ExpansionTile(
+                          tilePadding: EdgeInsets.zero,
+                          childrenPadding: const EdgeInsets.only(
+                            bottom: 12,
                           ),
-                          child: SingleChildScrollView(
-                            padding: const EdgeInsets.all(16),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                SingleChildScrollView(
-                                  scrollDirection: Axis.horizontal,
-                                  child: Row(
-                                    children: [
-                                      for (
-                                        var pairIndex = 0;
-                                        pairIndex < _anchors.length;
-                                        pairIndex++
-                                      )
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            right: 8,
-                                          ),
-                                          child: Tooltip(
-                                            message:
-                                                'Изменить пару '
-                                                '${pairIndex + 1}',
-                                            child: AppChip(
-                                              label: '${pairIndex + 1}',
-                                              selected:
-                                                  _replaceIndex == pairIndex,
-                                              onTap: () => setState(() {
-                                                _replaceIndex = pairIndex;
-                                                _pending = null;
-                                                _showMap = false;
-                                                _error = null;
-                                              }),
-                                            ),
-                                          ),
-                                        ),
-                                      if (_anchors.isNotEmpty ||
-                                          _pending != null)
-                                        AppIconButton(
-                                          icon: const Icon(Icons.undo_rounded),
-                                          tooltip: 'Отменить точку',
-                                          onPressed: () => setState(() {
-                                            if (_pending == null &&
-                                                _anchors.isNotEmpty) {
-                                              _anchors.removeLast();
-                                            }
-                                            _pending = null;
-                                            _replaceIndex = null;
-                                            _showMap = false;
-                                            _error = null;
-                                            _dirty.add(floor.floor.id);
-                                            _measurement.clear();
-                                          }),
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                                if (_anchors.length == 3)
-                                  ExpansionTile(
-                                    tilePadding: EdgeInsets.zero,
-                                    childrenPadding: const EdgeInsets.only(
-                                      bottom: 12,
+                          title: const Text('Масштаб по измерению'),
+                          children: [
+                            AppInputField(
+                              controller: _measurement,
+                              label: 'Между точками 1 и 2, м',
+                              placeholder: 'По замеру или чертежу',
+                              keyboardType: _measurementKeyboard,
+                              onChanged: (value) => setState(
+                                () => _dirty.add(floor.floor.id),
+                              ),
+                            ),
+                          ],
+                        ),
+                      if (_error != null) ...[
+                        AppBanner(
+                          message: _error!,
+                          tone: AppBannerTone.warn,
+                        ),
+                        const SizedBox(height: 8),
+                      ],
+                      Row(
+                        children: [
+                          AppIconButton(
+                            icon: _loadingPreview
+                                ? const SizedBox.square(
+                                    dimension: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
                                     ),
-                                    title: const Text('Масштаб по измерению'),
-                                    children: [
-                                      AppInputField(
-                                        controller: _measurement,
-                                        label: 'Между точками 1 и 2, м',
-                                        placeholder: 'По замеру или чертежу',
-                                        keyboardType: _measurementKeyboard,
-                                        onChanged: (value) => setState(
-                                          () => _dirty.add(floor.floor.id),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                if (_error != null) ...[
-                                  AppBanner(
-                                    message: _error!,
-                                    tone: AppBannerTone.warn,
-                                  ),
-                                  const SizedBox(height: 8),
-                                ],
-                                Row(
-                                  children: [
-                                    AppIconButton(
-                                      icon: _loadingPreview
-                                          ? const SizedBox.square(
-                                              dimension: 20,
-                                              child: CircularProgressIndicator(
-                                                strokeWidth: 2,
-                                              ),
-                                            )
-                                          : const Icon(Icons.layers_outlined),
-                                      tooltip: 'Предпросмотр наложения',
-                                      onPressed:
-                                          _anchors.length == 3 &&
-                                              !_loadingPreview
-                                          ? () => unawaited(_preview())
-                                          : null,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                      child: AppButton.primary(
-                                        label: 'Проверить',
-                                        onPressed:
-                                            _anchors.length == 3 &&
-                                                _dirty.contains(floor.floor.id)
-                                            ? () => unawaited(_review())
-                                            : null,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                AppButton.text(
-                                  label: 'Пульс МИРЭА',
-                                  size: AppButtonSize.small,
-                                  onPressed: () => unawaited(
-                                    launchUrl(
-                                      Uri.parse(
-                                        'https://pulse.mirea.ru/services/maps',
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
+                                  )
+                                : const Icon(Icons.layers_outlined),
+                            tooltip: 'Предпросмотр наложения',
+                            onPressed: _anchors.length == 3 && !_loadingPreview
+                                ? () => unawaited(_preview())
+                                : null,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: AppButton.primary(
+                              label: 'Проверить',
+                              onPressed:
+                                  _anchors.length == 3 &&
+                                      _dirty.contains(floor.floor.id)
+                                  ? () => unawaited(_review())
+                                  : null,
+                            ),
+                          ),
+                        ],
+                      ),
+                      AppButton.text(
+                        label: 'Пульс МИРЭА',
+                        size: AppButtonSize.small,
+                        onPressed: () => unawaited(
+                          launchUrl(
+                            Uri.parse(
+                              'https://pulse.mirea.ru/services/maps',
                             ),
                           ),
                         ),
                       ),
                     ],
                   ),
-          ),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

@@ -473,6 +473,7 @@ void main() {
     final darkNavigator = tester.state<NavigatorState>(
       find.byType(Navigator).first,
     );
+    expect(darkNavigator, same(lightNavigator));
     theme.setGlassEnabled(enabled: true);
     await tester.pumpAndSettle();
     expectPalette(darkColors);

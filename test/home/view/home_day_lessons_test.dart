@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rtu_mirea_app/home/view/home_dashboard_metrics.dart';
 import 'package:rtu_mirea_app/home/view/home_day_lessons.dart';
+import 'package:rtu_mirea_app/home/view/home_labels.dart';
 import 'package:rtu_mirea_app/schedule/models/models.dart';
 import 'package:schedule_repository/schedule_repository.dart';
 
@@ -123,6 +124,22 @@ void main() {
   test('remaining minutes round up and never become negative', () {
     expect(homeMinutesUntil(day.add(const Duration(seconds: 1)), day), 1);
     expect(homeMinutesUntil(day.subtract(const Duration(seconds: 1)), day), 0);
+  });
+
+  test('next exam includes an ongoing credit and skips finished exams', () {
+    final current = lesson(9).copyWith(lessonType: LessonType.credit);
+    final later = lesson(11).copyWith(lessonType: LessonType.exam);
+    final schedule = [later, lesson(8), current];
+    final ongoing = homeNextExam(schedule, day.add(const Duration(hours: 10)));
+    expect(ongoing?.lesson, current);
+    expect(ongoing?.isCurrent, isTrue);
+    final next = homeNextExam(
+      schedule,
+      day.add(const Duration(hours: 10, minutes: 30)),
+    );
+    expect(next?.lesson, later);
+    expect(next?.isNext, isTrue);
+    expect(homeNextExam(schedule, day.add(const Duration(days: 1))), isNull);
   });
 
   test('week selection crosses month boundaries from Monday to Sunday', () {

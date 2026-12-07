@@ -6,69 +6,101 @@ class _RecentMiniApps extends StatelessWidget {
   final List<MiniApp> apps;
   final ValueChanged<MiniApp> onOpen;
 
-  static double height(BuildContext context) =>
-      68 + MediaQuery.textScalerOf(context).scale(13) * 2.4;
+  static const double iconSize = AppControlSize.buttonLarge;
+  static const int labelLines = 2;
+  static const double gap = AppSpacing.md;
+  static const EdgeInsets insets = EdgeInsets.symmetric(
+    horizontal: AppSpacing.screen,
+  );
 
-  static double width(BuildContext context) =>
-      (66 + MediaQuery.textScalerOf(context).scale(13) * 2).clamp(92, 148);
+  static double labelHeight(BuildContext context) {
+    final style = AppText.compact;
+    final size = MediaQuery.textScalerOf(context).scale(style.fontSize!);
+    return (size * style.height!).ceilToDouble() * labelLines;
+  }
+
+  static double tileWidth(BuildContext context, double width) {
+    final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    final columns = ((width + gap) / (96 * scale + gap)).floor().clamp(1, 5);
+    return (width - gap * (columns - 1)) / columns;
+  }
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    height: height(context),
-    child: ListView.separated(
-      key: const ValueKey('mini-apps-recents'),
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
-      scrollDirection: Axis.horizontal,
-      physics: const BouncingScrollPhysics(),
-      itemCount: apps.length,
-      separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.xs),
-      itemBuilder: (context, index) {
-        final app = apps[index];
-        final colors = context.colors;
-        final accent = MiniAppIconTile.resolveAccent(
-          app.accentColor,
-          fallback: colors.accent,
-        );
-        return SizedBox(
-          width: width(context),
-          child: AppReveal(
-            index: index,
-            identity: app.id,
-            child: AppPressable(
-              key: ValueKey('recent-${app.id}'),
-              semanticsLabel: app.name,
-              semanticsButton: true,
-              haptics: true,
-              onTap: () => onOpen(app),
-              child: ExcludeSemantics(
-                child: Column(
-                  children: [
-                    MediaQuery.withNoTextScaling(
-                      child: MiniAppIconTile(
-                        emoji: app.iconEmoji,
-                        accent: accent,
-                        size: 52,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      app.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: AppText.sans(
-                        13,
-                        FontWeight.w500,
-                        height: 1.2,
-                      ).copyWith(color: colors.ink),
-                    ),
-                  ],
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final width = tileWidth(
+        context,
+        constraints.maxWidth - insets.horizontal,
+      );
+      return AppHorizontalScrollView(
+        key: const ValueKey('mini-apps-recents'),
+        padding: insets,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: gap,
+          children: [
+            for (final app in apps)
+              SizedBox(
+                width: width,
+                child: _RecentMiniApp(
+                  app: app,
+                  onOpen: () => onOpen(app),
                 ),
               ),
+          ],
+        ),
+      );
+    },
+  );
+}
+
+class _RecentMiniApp extends StatelessWidget {
+  const _RecentMiniApp({required this.app, required this.onOpen});
+
+  final MiniApp app;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final l10n = context.l10n;
+    return AppPressable(
+      key: ValueKey('recent-${app.id}'),
+      semanticsLabel:
+          '${app.name}, '
+          '${l10n.miniAppsStatsRating}: ${MiniAppCardMeta.rating(app)}, '
+          '${l10n.miniAppsLaunches(app.launchCount)}',
+      semanticsButton: true,
+      haptics: true,
+      onTap: onOpen,
+      child: Column(
+        children: [
+          MiniAppIconTile(
+            emoji: app.iconEmoji,
+            iconUrl: app.iconUrl,
+            accent: MiniAppIconTile.resolveAccent(
+              app.accentColor,
+              fallback: colors.accent,
+            ),
+            size: _RecentMiniApps.iconSize,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: _RecentMiniApps.labelHeight(context),
+            ),
+            child: Text(
+              app.name,
+              maxLines: _RecentMiniApps.labelLines,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: AppText.compact.copyWith(color: colors.ink),
             ),
           ),
-        );
-      },
-    ),
-  );
+          const SizedBox(height: AppSpacing.xs),
+          MiniAppCardMeta(app: app, stacked: true),
+        ],
+      ),
+    );
+  }
 }

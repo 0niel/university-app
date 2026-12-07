@@ -2,18 +2,24 @@ import 'dart:async';
 
 import 'package:app_ui/app_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mini_apps_repository/mini_apps_repository.dart';
 import 'package:rtu_mirea_app/l10n/l10n.dart';
 import 'package:rtu_mirea_app/mini_apps/cubit/mini_apps_catalog_cubit.dart';
 import 'package:rtu_mirea_app/mini_apps/view/mini_apps_catalog.dart';
-import 'package:rtu_mirea_app/mini_apps/widgets/mini_app_card.dart';
+
+import '../../gallery/gallery_fonts.dart';
 
 class _CatalogDriver {
   _CatalogDriver(MiniAppsCatalogState initial, {this.refreshCompletion})
-    : state = ValueNotifier(initial);
+    : state = ValueNotifier(initial),
+      allApps = initial.apps;
 
   final ValueNotifier<MiniAppsCatalogState> state;
+  final List<MiniApp> allApps;
+  final opened = <String>[];
+  final actions = <String>[];
   final queries = <String>[];
   final sorts = <MiniAppSort>[];
   final categories = <MiniAppCategory?>[];
@@ -35,7 +41,13 @@ class _CatalogDriver {
 
   void categoryChanged(MiniAppCategory? category) {
     categories.add(category);
-    state.value = state.value.copyWith(category: category);
+    state.value = state.value.copyWith(
+      category: category,
+      apps: [
+        for (final app in allApps)
+          if (category == null || app.category == category) app,
+      ],
+    );
   }
 
   void sortChanged(MiniAppSort sort) {
@@ -67,8 +79,8 @@ class _CatalogDriver {
       onSortChanged: sortChanged,
       onSearchToggled: searchToggled,
       onResetFilters: resetFilters,
-      onOpen: (_) {},
-      onActions: (_) {},
+      onOpen: (app) => opened.add(app.id),
+      onActions: (app) => actions.add(app.id),
       onCreate: () {},
     ),
   );
@@ -78,11 +90,12 @@ Future<void> _pumpCatalog(
   WidgetTester tester,
   _CatalogDriver driver, {
   double width = 320,
+  double height = 900,
   double textScale = 2,
   bool reduceMotion = true,
 }) async {
   tester.view
-    ..physicalSize = Size(width, 900)
+    ..physicalSize = Size(width, height)
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   addTearDown(driver.state.dispose);
@@ -107,6 +120,8 @@ Future<void> _pumpCatalog(
 }
 
 void main() {
+  setUpAll(loadGalleryFonts);
+
   const app = MiniApp(
     id: 'campus',
     slug: 'campus',
@@ -119,13 +134,234 @@ void main() {
     apps: [app],
   );
 
-  Finder toggleSearch() => find.descendant(
-    of: find.byType(AppInnerHeader),
-    matching: find.byType(AppHeaderCircleButton),
-  );
+  Finder toggleSearch(WidgetTester tester, _CatalogDriver driver) {
+    final context = tester.element(find.byType(MiniAppsCatalog));
+    return find.byTooltip(
+      driver.state.value.isSearching
+          ? MaterialLocalizations.of(context).closeButtonTooltip
+          : context.l10n.miniAppsSearch,
+    );
+  }
+
   Finder field() => find.descendant(
     of: find.byType(AppSearchField),
     matching: find.byType(TextField),
+  );
+
+  Finder verticalList() => find
+      .descendant(
+        of: find.byType(CustomScrollView),
+        matching: find.byType(Scrollable),
+      )
+      .first;
+
+  testWidgets(
+    'eight apps per page stay interactive after swipes',
+    (tester) async {
+      final apps = List.generate(
+        17,
+        (index) => MiniApp(
+          id: 'app-$index',
+          slug: 'app-$index',
+          name: 'Приложение $index',
+        ),
+      );
+      final driver = _CatalogDriver(populated.copyWith(apps: apps));
+      await _pumpCatalog(
+        tester,
+        driver,
+        width: 768,
+        textScale: 1,
+        reduceMotion: false,
+      );
+      Finder tile(int index) => find.byKey(ValueKey('catalog-app-$index'));
+      final pager = find.byType(PageView);
+      expect(tile(0).hitTestable(), findsOneWidget);
+      expect(tile(7), findsOneWidget);
+      expect(tile(8).hitTestable(), findsNothing);
+      await tester.drag(pager, const Offset(-700, 0));
+      await tester.pumpAndSettle();
+      expect(tile(0).hitTestable(), findsNothing);
+      await tester.tap(tile(8));
+      await tester.longPress(tile(8));
+      expect(driver.opened, ['app-8']);
+      expect(driver.actions, ['app-8']);
+      await tester.drag(pager, const Offset(-700, 0));
+      await tester.pumpAndSettle();
+      expect(tile(16).hitTestable(), findsOneWidget);
+      expect(tile(17), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('catalog-page-0')));
+      await tester.pumpAndSettle();
+      expect(tile(0).hitTestable(), findsOneWidget);
+      tester.widget<PageView>(pager).controller!.jumpToPage(2);
+      await tester.pump();
+      expect(tile(16).hitTestable(), findsOneWidget);
+      expect(tester.binding.transientCallbackCount, 0);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'one featured app returns to search and category results',
+    (tester) async {
+      const featured = MiniApp(
+        id: 'floor-plan',
+        slug: 'floor-plan',
+        name: 'План этажей',
+        description: 'Найдите аудиторию по номеру корпуса и этажу.',
+        category: MiniAppCategory.campus,
+        isFeatured: true,
+      );
+      const quiz = MiniApp(
+        id: 'quiz',
+        slug: 'quiz',
+        name: 'Карточки терминов',
+        description: 'Повторяйте термины перед семинаром.',
+        category: MiniAppCategory.study,
+        isFeatured: true,
+      );
+      final driver = _CatalogDriver(
+        populated.copyWith(apps: [app, featured, quiz]),
+      );
+      await _pumpCatalog(tester, driver, width: 390, textScale: 1);
+      final l10n = tester.element(find.byType(MiniAppsCatalog)).l10n;
+      final hero = find.byKey(const ValueKey('featured-floor-plan'));
+      final tile = find.byKey(const ValueKey('catalog-floor-plan'));
+      final quizTile = find.byKey(const ValueKey('catalog-quiz'));
+      expect(hero.hitTestable(), findsOneWidget);
+      expect(
+        find.descendant(of: hero, matching: find.text(featured.name)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: hero, matching: find.text(featured.description)),
+        findsOneWidget,
+      );
+      expect(tile, findsNothing);
+      expect(find.byKey(const ValueKey('featured-quiz')), findsNothing);
+      expect(
+        find.descendant(of: quizTile, matching: find.text(quiz.description)),
+        findsOneWidget,
+      );
+      await tester.tap(hero);
+      await tester.longPress(hero);
+      expect(driver.opened, [featured.id]);
+      expect(driver.actions, [featured.id]);
+      final focus = tester
+          .widget<FocusableActionDetector>(
+            find.descendant(
+              of: hero,
+              matching: find.byType(FocusableActionDetector),
+            ),
+          )
+          .focusNode!;
+      focus.requestFocus();
+      await tester.pump();
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.f10);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      expect(driver.actions, [featured.id, featured.id]);
+
+      await tester.tap(toggleSearch(tester, driver));
+      await tester.pumpAndSettle();
+      expect(hero, findsNothing);
+      expect(
+        find.descendant(of: tile, matching: find.text(featured.description)),
+        findsOneWidget,
+      );
+      await tester.tap(tile);
+      expect(driver.opened, [featured.id, featured.id]);
+      await tester.tap(toggleSearch(tester, driver));
+      await tester.pumpAndSettle();
+      expect(hero, findsOneWidget);
+      final campusRow = find.byKey(const ValueKey('browse-category-campus'));
+      await tester.scrollUntilVisible(
+        campusRow,
+        180,
+        scrollable: verticalList(),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(campusRow);
+      await tester.pumpAndSettle();
+      expect(hero, findsNothing);
+      expect(tile.hitTestable(), findsOneWidget);
+      expect(quizTile, findsNothing);
+      expect(find.text(l10n.miniAppsSearchResultsCount(2)), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'categories scroll to matches and Back or All restores browsing',
+    (tester) async {
+      const study = MiniApp(
+        id: 'study-app',
+        slug: 'study-app',
+        name: 'Зачётка',
+        category: MiniAppCategory.study,
+      );
+      final driver = _CatalogDriver(
+        populated.copyWith(
+          apps: [
+            app,
+            for (var i = 0; i < 18; i++)
+              MiniApp(id: 'extra-$i', slug: 'extra-$i', name: 'Сервис $i'),
+            study,
+          ],
+        ),
+      );
+      await _pumpCatalog(tester, driver, width: 390, height: 510, textScale: 1);
+      final l10n = tester.element(find.byType(MiniAppsCatalog)).l10n;
+      final studyRow = find.byKey(const ValueKey('browse-category-study'));
+      final chips = find.byKey(const ValueKey('mini-apps-categories'));
+      for (final useBack in [true, false]) {
+        await tester.scrollUntilVisible(
+          studyRow,
+          180,
+          scrollable: verticalList(),
+        );
+        await tester.pumpAndSettle();
+        expect(studyRow.hitTestable(), findsOneWidget);
+        expect(
+          tester.state<ScrollableState>(verticalList()).position.pixels,
+          greaterThan(0),
+        );
+        await tester.tap(studyRow);
+        await tester.pumpAndSettle();
+        expect(
+          tester.state<ScrollableState>(verticalList()).position.pixels,
+          0,
+        );
+        expect(chips.hitTestable(), findsOneWidget);
+        expect(find.text(l10n.miniAppsSearchResultsCount(1)), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('catalog-study-app')).hitTestable(),
+          findsOneWidget,
+        );
+        expect(find.byKey(const ValueKey('catalog-campus')), findsNothing);
+        await tester.tap(
+          useBack
+              ? find.byTooltip(l10n.back)
+              : find.descendant(
+                  of: chips,
+                  matching: find.text(l10n.miniAppsCategoryAll),
+                ),
+        );
+        await tester.pumpAndSettle();
+        expect(chips.hitTestable(), findsNothing);
+        expect(
+          find.byKey(const ValueKey('catalog-campus')).hitTestable(),
+          findsOneWidget,
+        );
+      }
+      expect(driver.categories, [
+        MiniAppCategory.study,
+        null,
+        MiniAppCategory.study,
+        null,
+      ]);
+      expect(tester.takeException(), isNull);
+    },
   );
 
   testWidgets('sort popover changes once and ignores the active option', (
@@ -136,6 +372,12 @@ void main() {
     final l10n = tester.element(find.byType(MiniAppsCatalog)).l10n;
     final sortButton = find.byKey(const ValueKey('mini-apps-sort-button'));
     final createButton = find.byKey(const ValueKey('mini-apps-create-button'));
+    await tester.scrollUntilVisible(
+      sortButton,
+      180,
+      scrollable: verticalList(),
+    );
+    await tester.pumpAndSettle();
     expect(
       tester.getRect(sortButton).overlaps(tester.getRect(createButton)),
       isFalse,
@@ -186,12 +428,10 @@ void main() {
         textScale: 1,
         reduceMotion: false,
       );
-      await tester.tap(toggleSearch());
+      await tester.tap(toggleSearch(tester, driver));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 220));
       await tester.pump();
       final input = tester.widget<TextField>(field());
-      final inputElement = tester.element(field());
       expect(input.focusNode!.hasFocus, isTrue);
 
       await tester.enterText(field(), 'phys');
@@ -205,24 +445,26 @@ void main() {
 
       await tester.enterText(field(), 'late query');
       await tester.pump(const Duration(milliseconds: 100));
-      await tester.tap(toggleSearch());
+      await tester.tap(toggleSearch(tester, driver));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(driver.queries, ['physics']);
       expect(driver.state.value.isSearching, isFalse);
       expect(field().hitTestable(), findsNothing);
 
-      await tester.tap(toggleSearch());
+      await tester.tap(toggleSearch(tester, driver));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 40));
-      await tester.tap(toggleSearch());
+      await tester.tap(toggleSearch(tester, driver));
       await tester.pump();
-      await tester.tap(toggleSearch());
+      await tester.tap(toggleSearch(tester, driver));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 220));
       await tester.pump();
       expect(driver.state.value.isSearching, isTrue);
-      expect(tester.element(field()), same(inputElement));
+      final reopened = tester.widget<TextField>(field());
+      expect(reopened.controller, same(input.controller));
+      expect(reopened.focusNode, same(input.focusNode));
       expect(input.controller!.text, isEmpty);
       expect(input.focusNode!.hasFocus, isTrue);
       expect(driver.queries, ['physics']);
@@ -307,10 +549,7 @@ void main() {
     );
     await _pumpCatalog(tester, driver);
     final l10n = tester.element(find.byType(MiniAppsCatalog)).l10n;
-    final card = find.descendant(
-      of: find.byKey(const ValueKey('catalog-campus')),
-      matching: find.byType(MiniAppCard),
-    );
+    final card = find.byKey(const ValueKey('catalog-campus'));
     final element = tester.element(card);
     await tester.drag(find.byType(CustomScrollView), const Offset(0, 350));
     await tester.pump();

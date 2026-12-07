@@ -25,50 +25,62 @@ class LostFoundBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return NinjaStateSwitcher(child: _content(context));
-  }
-
-  Widget _content(BuildContext context) {
     final l10n = context.l10n;
     if (state.status == .loading && state.items.isEmpty) {
-      return const LostFoundSkeleton(key: ValueKey('lost-found-loading'));
+      return const SliverToBoxAdapter(
+        child: LostFoundSkeleton(key: ValueKey('lost-found-loading')),
+      );
     }
     if (state.status == .failure && state.items.isEmpty) {
-      return NinjaErrorState(
-        key: const ValueKey('lost-found-failure'),
-        title: l10n.lostFoundLoadError,
-        message: l10n.lostFoundLoadErrorSub,
-        retryLabel: l10n.retry,
-        onRetry: onRetry,
+      return SliverToBoxAdapter(
+        child: NinjaErrorState(
+          key: const ValueKey('lost-found-failure'),
+          title: l10n.lostFoundLoadError,
+          message: l10n.lostFoundLoadErrorSub,
+          retryLabel: l10n.retry,
+          onRetry: onRetry,
+        ),
       );
     }
-    final items = state.items.where(tab.matches).toList(growable: false);
+    final items = tab == LostFoundTab.all
+        ? state.items
+        : state.items.where(tab.matches).toList(growable: false);
     if (items.isEmpty) {
-      return AppListGroup(
-        key: ValueKey('lost-found-empty-${tab.name}'),
-        children: [
-          NinjaEmptyState.compact(
-            title: switch (tab) {
-              LostFoundTab.all => l10n.lostFoundEmptyAll,
-              LostFoundTab.found => l10n.lostFoundEmptyFound,
-              LostFoundTab.lost => l10n.lostFoundEmptyLost,
-            },
-            message: l10n.lostFoundEmptySub,
-          ),
-        ],
+      return SliverToBoxAdapter(
+        child: AppListGroup(
+          key: ValueKey('lost-found-empty-${tab.name}'),
+          children: [
+            NinjaEmptyState.compact(
+              title: switch (tab) {
+                LostFoundTab.all => l10n.lostFoundEmptyAll,
+                LostFoundTab.found => l10n.lostFoundEmptyFound,
+                LostFoundTab.lost => l10n.lostFoundEmptyLost,
+              },
+              message: l10n.lostFoundEmptySub,
+            ),
+          ],
+        ),
       );
     }
-    return AppListGroup(
-      key: ValueKey('lost-found-list-${tab.name}'),
-      children: [
-        for (final (index, item) in items.indexed)
-          LostFoundRow(
+    return DecoratedSliver(
+      decoration: BoxDecoration(
+        color: context.colors.surface,
+        border: AppSurfaceStyle.contentOutline(context),
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
+      sliver: SliverList.builder(
+        key: ValueKey('lost-found-list-${tab.name}'),
+        itemCount: items.length,
+        itemBuilder: (_, index) {
+          final item = items[index];
+          return LostFoundRow(
             key: ValueKey(item.id),
             item: item,
             onTap: () => onItemTap(item),
             onContact: () => onContact(item),
-          ).animateListItem(index: index),
-      ],
+          );
+        },
+      ),
     );
   }
 }

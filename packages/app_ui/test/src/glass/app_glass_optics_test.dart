@@ -24,16 +24,16 @@ void main() {
       expect(dark.refractionAmount, lessThanOrEqualTo(10));
       expect(dark.highlight, lessThanOrEqualTo(.12));
       expect(dark.contourStrength, lessThanOrEqualTo(.15));
-      expect(dark.frost, preset.frost);
-      expect(
-        AppGlassOptics.settingsFor(Brightness.light),
-        renderer.LiquidGlassSettings.ios27RegularLight(),
-      );
+      final light = AppGlassOptics.settingsFor(Brightness.light);
+      expect(dark.frost, 0);
+      expect(light.frost, 0);
+      expect(light.refractionAmount, inInclusiveRange(1, 16));
+      expect(light.refractionHeight, inInclusiveRange(1, 8));
     },
   );
 
   test(
-    'dark surfaces are denser while selected accents and light stay stable',
+    'control tints keep text legible over a moving backdrop',
     () {
       const neutral = Color.fromRGBO(25, 27, 30, .8);
       const selected = Color.fromRGBO(80, 120, 240, .18);
@@ -41,7 +41,7 @@ void main() {
       final light = AppGlassOptics.tintFor(neutral, Brightness.light);
       expect(dark.a, greaterThan(.74));
       expect(dark.a, lessThan(neutral.a));
-      expect(light, neutral.withValues(alpha: neutral.a * .22));
+      expect(light.a, inExclusiveRange(.6, dark.a));
       expect(dark.withValues(alpha: 1), neutral.withValues(alpha: 1));
       for (final brightness in Brightness.values) {
         expect(AppGlassOptics.tintFor(selected, brightness), selected);

@@ -10,6 +10,7 @@ class AppHeaderAction {
     this.badge = false,
     this.badgeColor,
     this.semanticsLabel,
+    this.selected,
   });
 
   final AppLineIcon? icon;
@@ -19,4 +20,5 @@ class AppHeaderAction {
   final bool badge;
   final Color? badgeColor;
   final String? semanticsLabel;
+  final bool? selected;
 }

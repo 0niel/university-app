@@ -11,7 +11,7 @@ class NinjaPeopleHeader extends StatelessWidget {
   });
 
   final String title;
-  final Widget search;
+  final AppHeaderAction search;
   final String addLabel;
   final VoidCallback onAdd;
 
@@ -23,7 +23,7 @@ class NinjaPeopleHeader extends StatelessWidget {
         : null,
     backSemanticsLabel: MaterialLocalizations.of(context).backButtonTooltip,
     actions: [
-      AppHeaderAction(child: search, hasOwnSurface: true),
+      search,
       AppHeaderAction(
         icon: AppLineIcon.plus,
         semanticsLabel: addLabel,

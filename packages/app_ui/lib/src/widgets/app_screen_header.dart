@@ -7,9 +7,10 @@ import 'package:app_ui/src/typography/typography.dart';
 import 'package:app_ui/src/widgets/app_control_surface.dart';
 import 'package:app_ui/src/widgets/app_header_action.dart';
 import 'package:app_ui/src/widgets/app_header_text_action.dart';
+import 'package:app_ui/src/widgets/app_header_title.dart';
 import 'package:app_ui/src/widgets/app_line_icon.dart';
 import 'package:app_ui/src/widgets/app_pressable.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 
 export 'app_control_surface_tone.dart';
 export 'app_header_action.dart';
@@ -22,12 +23,13 @@ class AppScreenHeader extends StatelessWidget {
     this.overline,
     this.subtitle,
     this.actions = const <AppHeaderAction>[],
+    this.leading,
     this.trailing,
     this.textAction,
     this.padding,
     this.applyTopInset = true,
     this.titleStyle,
-    this.controlTone = AppControlSurfaceTone.glass,
+    this.controlTone = AppControlSurfaceTone.quiet,
   }) : assert(
          trailing == null || textAction == null,
          'Use either trailing or textAction.',
@@ -37,6 +39,7 @@ class AppScreenHeader extends StatelessWidget {
   final String? overline;
   final String? subtitle;
   final List<AppHeaderAction> actions;
+  final Widget? leading;
   final Widget? trailing;
   final AppHeaderTextAction? textAction;
   final EdgeInsetsGeometry? padding;
@@ -87,7 +90,7 @@ class AppScreenHeader extends StatelessWidget {
             constraints: BoxConstraints(
               minHeight: actions.isEmpty && textAction == null
                   ? 0
-                  : AppControlSize.touchTarget,
+                  : AppControlSize.buttonMedium,
             ),
             child: Padding(
               padding: insets,
@@ -96,6 +99,10 @@ class AppScreenHeader extends StatelessWidget {
                     ? CrossAxisAlignment.center
                     : CrossAxisAlignment.end,
                 children: [
+                  if (leading != null) ...[
+                    leading!,
+                    const SizedBox(width: AppSpacing.md),
+                  ],
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -110,22 +117,17 @@ class AppScreenHeader extends StatelessWidget {
                           ),
                           const SizedBox(height: AppSpacing.xsm),
                         ],
-                        Text(
+                        AppHeaderTitle(
                           title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: (titleStyle ?? AppText.display).copyWith(
-                            color: colors.ink,
-                          ),
+                          style: titleStyle ?? AppText.screenHeader,
                         ),
                         if (subtitle != null) ...[
                           const SizedBox(height: AppSpacing.xsm),
                           Text(
                             subtitle,
-                            style: AppText.sans(
-                              13,
-                              FontWeight.w500,
-                            ).copyWith(color: colors.muted),
+                            style: AppText.subtext.copyWith(
+                              color: colors.muted,
+                            ),
                           ),
                         ],
                       ],
@@ -159,7 +161,7 @@ class AppScreenHeader extends StatelessWidget {
                   actions.length *
                       (AppControlSize.iconButtonCompact + AppSpacing.sm),
               width: labelWidth,
-              height: math.max(labelHeight, AppControlSize.touchTarget),
+              height: math.max(labelHeight, AppControlSize.buttonMedium),
               child: AppPressable(
                 key: textAction.key,
                 onTap: textAction.onTap,
@@ -213,7 +215,7 @@ class AppScreenHeader extends StatelessWidget {
           ellipsis: '…',
         )..layout(maxWidth: availableWidth * .45);
         final labelWidth = math.max(
-          AppControlSize.touchTarget,
+          AppControlSize.buttonMedium,
           textPainter.width,
         );
         final labelHeight = textPainter.height + AppSpacing.sm * 2;
@@ -231,10 +233,26 @@ class AppHeaderCircleButton extends StatelessWidget {
     this.size = AppControlSize.iconButtonCompact,
     this.background,
     this.foreground,
-    this.iconSize = AppIconSize.md,
+    this.iconSize = AppIconSize.lg,
     this.visualAlignment = Alignment.center,
-    this.controlTone = AppControlSurfaceTone.glass,
+    this.controlTone = AppControlSurfaceTone.quiet,
   });
+
+  AppHeaderCircleButton.back({
+    required VoidCallback? onTap,
+    String? semanticsLabel,
+    super.key,
+    this.size = AppControlSize.iconButtonCompact,
+    this.background,
+    this.foreground,
+    this.iconSize = AppIconSize.lg,
+    this.visualAlignment = Alignment.center,
+    this.controlTone = AppControlSurfaceTone.quiet,
+  }) : action = AppHeaderAction(
+         icon: AppLineIcon.chevronL,
+         onTap: onTap,
+         semanticsLabel: semanticsLabel,
+       );
 
   final AppHeaderAction action;
   final double size;
@@ -247,59 +265,77 @@ class AppHeaderCircleButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final fg = foreground ?? colors.ink;
-
-    return AppPressable(
-      onTap: action.onTap,
-      enabled: action.onTap != null,
-      semanticsLabel: action.semanticsLabel,
-      semanticsButton: true,
-      child: SizedBox.square(
-        dimension: math.max(size, AppControlSize.touchTarget),
-        child: Align(
-          alignment: visualAlignment,
-          child: AppControlSurface(
-            color: action.hasOwnSurface
-                ? const Color(0x00000000)
-                : background ?? colors.surface,
-            borderRadius: AppRadius.full,
-            tone: action.hasOwnSurface
-                ? AppControlSurfaceTone.quiet
-                : controlTone,
-            enabled: action.onTap != null,
-            child: SizedBox.square(
-              dimension: size,
-              child: Stack(
-                clipBehavior: Clip.none,
-                fit: StackFit.expand,
-                children: [
-                  Center(
-                    child: action.child == null
-                        ? AppLineIconWidget(
-                            action.icon ?? AppLineIcon.more,
-                            size: iconSize,
-                            color: fg,
-                          )
-                        : AppGlassBatch.exclude(child: action.child!),
-                  ),
-                  if (action.badge)
-                    Positioned(
-                      top: size * .18,
-                      right: size * .18,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: action.badgeColor ?? colors.accent,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const SizedBox.square(dimension: 7),
+    final fg = foreground ?? (action.onTap == null ? colors.muted : colors.ink);
+    final isBack = action.icon == AppLineIcon.chevronL;
+    final icon = isBack && Directionality.of(context) == TextDirection.rtl
+        ? AppLineIcon.chevronR
+        : action.icon ?? AppLineIcon.more;
+    final label =
+        action.semanticsLabel ??
+        (isBack
+            ? Localizations.of<MaterialLocalizations>(
+                context,
+                MaterialLocalizations,
+              )?.backButtonTooltip
+            : null);
+    final visual = SizedBox.square(
+      dimension: math.max(size, AppControlSize.buttonMedium),
+      child: Align(
+        alignment: visualAlignment,
+        child: AppControlSurface(
+          color: action.hasOwnSurface
+              ? const Color(0x00000000)
+              : background ??
+                    (controlTone == AppControlSurfaceTone.quiet
+                        ? Colors.transparent
+                        : colors.surface),
+          borderRadius: AppRadius.full,
+          tone: action.hasOwnSurface
+              ? AppControlSurfaceTone.quiet
+              : controlTone,
+          enabled: action.onTap != null,
+          child: SizedBox.square(
+            dimension: size,
+            child: Stack(
+              clipBehavior: Clip.none,
+              fit: StackFit.expand,
+              children: [
+                Center(
+                  child: action.child == null
+                      ? AppLineIconWidget(
+                          icon,
+                          size: iconSize,
+                          color: fg,
+                        )
+                      : AppGlassBatch.exclude(child: action.child!),
+                ),
+                if (action.badge)
+                  PositionedDirectional(
+                    top: size * .18,
+                    end: size * .18,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: action.badgeColor ?? colors.accent,
+                        shape: BoxShape.circle,
                       ),
+                      child: const SizedBox.square(dimension: 7),
                     ),
-                ],
-              ),
+                  ),
+              ],
             ),
           ),
         ),
       ),
+    );
+    return AppPressable(
+      onTap: action.onTap,
+      enabled: action.onTap != null,
+      semanticsLabel: label,
+      semanticsButton: true,
+      semanticsSelected: action.selected,
+      child: label == null
+          ? visual
+          : Tooltip(message: label, excludeFromSemantics: true, child: visual),
     );
   }
 }
@@ -320,7 +356,7 @@ class _HeaderActionOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const visualSize = AppControlSize.iconButtonCompact;
-    const targetSize = AppControlSize.touchTarget;
+    const targetSize = AppControlSize.buttonMedium;
     const spare = targetSize - visualSize;
     final direction = Directionality.of(context);
     return LayoutBuilder(

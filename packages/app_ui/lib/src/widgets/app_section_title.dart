@@ -32,8 +32,42 @@ class AppSectionTitle extends StatelessWidget {
     final subtitleText = subtitle;
     final actionText = action;
     final metaText = meta;
-    final titleStyle = AppText.section.copyWith(color: colors.ink, height: 1.5);
+    final titleStyle = AppText.section.copyWith(color: colors.ink);
     final actionStyle = AppText.label.copyWith(color: colors.accent);
+
+    final sectionPadding = EdgeInsets.only(
+      top: topMargin,
+      bottom: bottomPadding,
+    );
+    final titleBlock = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Semantics(
+          headingLevel: 2,
+          child: Text(title, style: titleStyle),
+        ),
+        if (subtitleText != null) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            subtitleText,
+            style: AppText.subtext.copyWith(
+              color: colors.muted,
+            ),
+          ),
+        ],
+      ],
+    );
+    if (actionText == null && metaText == null) {
+      return Padding(
+        padding: sectionPadding,
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          heightFactor: 1,
+          child: titleBlock,
+        ),
+      );
+    }
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -52,7 +86,7 @@ class AppSectionTitle extends StatelessWidget {
             : math.min(
                 maximumActionWidth,
                 math.max(
-                  AppControlSize.touchTarget,
+                  AppControlSize.buttonMedium,
                   actionSize.width + AppSpacing.md,
                 ),
               );
@@ -68,34 +102,16 @@ class AppSectionTitle extends StatelessWidget {
           children: [
             ConstrainedBox(
               constraints: BoxConstraints(
-                minHeight: actionText == null ? 0 : AppControlSize.touchTarget,
+                minHeight: actionText == null ? 0 : AppControlSize.buttonMedium,
               ),
               child: Padding(
-                padding: EdgeInsets.only(
-                  top: topMargin,
-                  bottom: bottomPadding,
-                ),
+                padding: sectionPadding,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.baseline,
                   textBaseline: TextBaseline.alphabetic,
                   children: [
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(title, style: titleStyle),
-                          if (subtitleText != null) ...[
-                            const SizedBox(height: AppSpacing.xs),
-                            Text(
-                              subtitleText,
-                              style: AppText.subtext.copyWith(
-                                color: colors.muted,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
+                      child: titleBlock,
                     ),
                     if (actionSize != null)
                       Baseline(
@@ -120,10 +136,9 @@ class AppSectionTitle extends StatelessWidget {
                             maxLines: 3,
                             overflow: TextOverflow.ellipsis,
                             textAlign: TextAlign.end,
-                            style: AppText.sans(
-                              13,
-                              FontWeight.w500,
-                            ).copyWith(color: colors.muted),
+                            style: AppText.subtext.copyWith(
+                              color: colors.muted,
+                            ),
                           ),
                         ),
                       ),
@@ -141,7 +156,7 @@ class AppSectionTitle extends StatelessWidget {
                   builder: (context, actionConstraints) {
                     final height = math.min(
                       actionConstraints.maxHeight,
-                      math.max(AppControlSize.touchTarget, actionSize.height),
+                      math.max(AppControlSize.buttonMedium, actionSize.height),
                     );
                     final visualTop =
                         topMargin +

@@ -159,7 +159,9 @@ void main() {
         tester.getSize(find.byType(BestMatchSkeletonCard)).height,
         greaterThanOrEqualTo(220),
       );
-      final clear = find.bySemanticsLabel(RegExp('Clear field|Очистить поле'));
+      final clear = find.bySemanticsLabel(
+        MaterialLocalizations.of(tester.element(input)).clearButtonTooltip,
+      );
       expect(tester.getSize(clear), const Size(44, 44));
       await tester.tap(clear);
       await tester.pump();

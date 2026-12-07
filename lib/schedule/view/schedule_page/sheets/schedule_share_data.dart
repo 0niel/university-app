@@ -17,17 +17,14 @@ List<LessonSchedulePart> scheduleShareLessons(
   required int period,
 }) {
   final (first, last) = scheduleShareRange(day: day, period: period);
-  return [
-    for (final lesson in lessons)
-      if (lesson.dates.any(
-        (date) => !date.isBefore(first) && date.isBefore(last),
-      ))
-        lesson.copyWith(
-          dates: lesson.dates
-              .where((date) => !date.isBefore(first) && date.isBefore(last))
-              .toList(),
-        ),
-  ];
+  final result = <LessonSchedulePart>[];
+  for (final lesson in lessons) {
+    final dates = lesson.dates
+        .where((date) => !date.isBefore(first) && date.isBefore(last))
+        .toList();
+    if (dates.isNotEmpty) result.add(lesson.copyWith(dates: dates));
+  }
+  return result;
 }
 
 (DateTime, DateTime) scheduleShareRange({
@@ -81,7 +78,7 @@ String scheduleShareText(
 int scheduleShareOccurrenceCount(
   List<LessonSchedulePart> lessons, {
   List<ScheduleShareEvent> events = const [],
-}) => _occurrences(lessons).length + events.length;
+}) => _uniqueOccurrences(lessons).length + events.length;
 
 String _eventTime(AppLocalizations l10n, ScheduleShareEvent event) {
   if (event.allDay) return l10n.exportAllDay;
@@ -101,7 +98,7 @@ List<(DateTime, LessonSchedulePart?, ScheduleShareEvent?)> _shareOccurrences(
   for (final event in events) (event.start ?? event.date, null, event),
 ]..sort((a, b) => a.$1.compareTo(b.$1));
 
-List<(DateTime, LessonSchedulePart)> _occurrences(
+Iterable<(DateTime, LessonSchedulePart)> _uniqueOccurrences(
   List<LessonSchedulePart> lessons,
 ) {
   final unique = <String, (DateTime, LessonSchedulePart)>{};
@@ -111,8 +108,12 @@ List<(DateTime, LessonSchedulePart)> _occurrences(
       unique[_identity(date, lesson)] = (date, lesson);
     }
   }
-  return unique.values.toList()..sort((a, b) => a.$1.compareTo(b.$1));
+  return unique.values;
 }
+
+List<(DateTime, LessonSchedulePart)> _occurrences(
+  List<LessonSchedulePart> lessons,
+) => _uniqueOccurrences(lessons).toList()..sort((a, b) => a.$1.compareTo(b.$1));
 
 String _identity(DateTime date, LessonSchedulePart lesson) => jsonEncode([
   lesson.uid,

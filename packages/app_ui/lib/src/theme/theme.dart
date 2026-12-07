@@ -105,7 +105,7 @@ class AppTheme {
         shadowColor: Colors.transparent,
         titleSpacing: AppSpacing.screen,
         centerTitle: false,
-        titleTextStyle: AppText.sectionLarge.copyWith(color: colors.ink),
+        titleTextStyle: AppText.appBarTitle.copyWith(color: colors.ink),
         iconTheme: IconThemeData(color: colors.ink),
         actionsIconTheme: IconThemeData(color: colors.ink),
         systemOverlayStyle: SystemUiOverlayStyle(

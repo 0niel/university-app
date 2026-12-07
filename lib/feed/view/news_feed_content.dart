@@ -109,44 +109,51 @@ class NewsFeedContent extends StatelessWidget {
           top: first ? const Radius.circular(AppRadius.card) : Radius.zero,
           bottom: last ? const Radius.circular(AppRadius.card) : Radius.zero,
         );
-        final side = AppSurfaceStyle.outline(context).left;
+        final row = FeedPostRow(
+          key: ValueKey('newsFeed_row_${post.id}'),
+          title: post.title,
+          source: _source(context, post),
+          meta: feedRelativeTime(l10n, post.publishedAt),
+          imageUrl: post.imageUrl,
+          onTap: () => _open(context, post),
+        );
+        final content = Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (first || last)
+              ClipRRect(
+                key: ValueKey('newsFeed_group_${post.id}'),
+                borderRadius: radius,
+                child: row,
+              )
+            else
+              row,
+            if (!last)
+              ColoredBox(
+                color: colors.surface,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                  ),
+                  child: AppDivider(color: colors.line),
+                ),
+              ),
+          ],
+        );
+        final outline = AppSurfaceStyle.contentOutline(context)?.left;
+        if (outline == null) return content;
         return DecoratedBox(
-          key: ValueKey('newsFeed_group_${post.id}'),
           position: DecorationPosition.foreground,
           decoration: BoxDecoration(
             borderRadius: radius,
             border: Border(
-              left: side,
-              right: side,
-              top: first ? side : BorderSide.none,
-              bottom: last ? side : BorderSide.none,
+              left: outline,
+              right: outline,
+              top: first ? outline : BorderSide.none,
+              bottom: last ? outline : BorderSide.none,
             ),
           ),
-          child: ClipRRect(
-            borderRadius: radius,
-            child: ColoredBox(
-              color: colors.surface,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  FeedPostRow(
-                    key: ValueKey('newsFeed_row_${post.id}'),
-                    title: post.title,
-                    source: _source(context, post),
-                    meta: feedRelativeTime(l10n, post.publishedAt),
-                    imageUrl: post.imageUrl,
-                    onTap: () => _open(context, post),
-                  ),
-                  if (!last)
-                    AppDivider(
-                      color: colors.line.withValues(
-                        alpha: colors.line.a * (colors.isDark ? .62 : .75),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
+          child: content,
         );
       },
     );

@@ -29,10 +29,9 @@ class TeacherDashboardHeader extends StatelessWidget {
         children: [
           Align(
             alignment: Alignment.centerLeft,
-            child: AppIconButton(
-              icon: const AppLineIconWidget(AppLineIcon.chevronL),
-              tooltip: l10n.back,
-              onPressed: onBack,
+            child: AppHeaderCircleButton.back(
+              semanticsLabel: l10n.back,
+              onTap: onBack,
             ),
           ),
           const SizedBox(height: AppSpacing.md),
