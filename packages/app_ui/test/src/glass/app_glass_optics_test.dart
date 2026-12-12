@@ -21,12 +21,18 @@ void main() {
       expect(dark.highlight, inExclusiveRange(0, preset.highlight));
       expect(dark.contourStrength, inExclusiveRange(0, preset.contourStrength));
       expect(dark.bevelShadowStrength, lessThan(preset.bevelShadowStrength));
-      expect(dark.refractionAmount, lessThanOrEqualTo(10));
-      expect(dark.highlight, lessThanOrEqualTo(.12));
-      expect(dark.contourStrength, lessThanOrEqualTo(.15));
       final light = AppGlassOptics.settingsFor(Brightness.light);
-      expect(dark.frost, 0);
-      expect(light.frost, 0);
+      expect(
+        dark.refractionAmount,
+        inExclusiveRange(8, light.refractionAmount),
+      );
+      expect(dark.highlight, inExclusiveRange(.2, light.highlight));
+      expect(dark.contourStrength, inExclusiveRange(.2, light.contourStrength));
+      expect(dark.frost, preset.frost);
+      expect(
+        light.frost,
+        renderer.LiquidGlassSettings.ios27RegularLight().frost,
+      );
       expect(light.refractionAmount, inInclusiveRange(1, 16));
       expect(light.refractionHeight, inInclusiveRange(1, 8));
     },
@@ -49,9 +55,9 @@ void main() {
     },
   );
 
-  test('dark navigation and menus keep a dense refractive background', () {
+  test('dark navigation and menus retain contrast and refraction', () {
     for (final (role, minimumOpacity) in [
-      (AppGlassRole.navigation, .78),
+      (AppGlassRole.navigation, .69),
       (AppGlassRole.overlay, .87),
     ]) {
       final style = AppGlassStyle.surface(

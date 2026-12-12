@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -11,26 +12,45 @@ import 'package:http/http.dart' as http;
 /// {@endtemplate}
 class DiscourseApiClient {
   /// {@macro discourse_api_client}
-  DiscourseApiClient({required String baseUrl, http.Client? httpClient})
-    : this._(baseUrl: baseUrl, httpClient: httpClient);
-
-  DiscourseApiClient._({
+  DiscourseApiClient({
     required this._baseUrl,
     http.Client? httpClient,
+    this._hotFallback,
   }) : _httpClient = httpClient ?? http.Client();
 
   final String _baseUrl;
   final http.Client _httpClient;
+  final Future<Map<String, dynamic>> Function()? _hotFallback;
 
-  Future<Top> getTop({int page = 0}) async {
+  Future<Top> getTop({int page = 0}) =>
+      _getTopics('top', page, period: 'yearly');
+
+  Future<Top> getHot({int page = 0}) async {
+    final direct = _getTopics('hot', page);
+    final fallback = _hotFallback;
+    if (page != 0 || fallback == null) return direct;
+
+    try {
+      return await direct.timeout(const Duration(milliseconds: 1500));
+    } on Object {
+      final backup = Future.sync(
+        fallback,
+      ).then(Top.fromJson).timeout(const Duration(seconds: 10));
+      return Future.any([
+        direct.onError<Object>((_, _) => backup),
+        backup.onError<Object>((_, _) => direct),
+      ]);
+    }
+  }
+
+  Future<Top> _getTopics(String feed, int page, {String? period}) async {
     if (page < 0) throw ArgumentError.value(page, 'page');
-    final uri = Uri.parse('$_baseUrl/top.json').replace(
-      queryParameters: {'period': 'yearly', 'page': '$page'},
+    final uri = Uri.parse('$_baseUrl/$feed.json').replace(
+      queryParameters: {'period': ?period, 'page': '$page'},
     );
-    final response = await _httpClient.get(
-      uri,
-      headers: _requestHeaders,
-    );
+    final response = await _httpClient
+        .get(uri, headers: _requestHeaders)
+        .timeout(const Duration(seconds: 12));
 
     final body = response.json();
 

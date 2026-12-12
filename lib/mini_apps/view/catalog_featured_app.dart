@@ -20,7 +20,7 @@ class _CatalogFeaturedApp extends StatelessWidget {
       fallback: colors.accent,
     );
     final tint = Color.alphaBlend(
-      accent.withValues(alpha: colors.isDark ? .17 : .105),
+      accent.withValues(alpha: colors.isDark ? .09 : .06),
       colors.surface,
     );
     final description = app.description.trim();
@@ -38,10 +38,6 @@ class _CatalogFeaturedApp extends StatelessWidget {
         onActions: onActions,
         child: AppCard(
           color: tint,
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.md,
-          ),
           onTap: onOpen,
           onLongPress: onActions,
           child: Column(
@@ -49,6 +45,15 @@ class _CatalogFeaturedApp extends StatelessWidget {
             children: [
               Row(
                 children: [
+                  ExcludeSemantics(
+                    child: MiniAppIconTile(
+                      emoji: app.iconEmoji,
+                      iconUrl: app.iconUrl,
+                      accent: accent,
+                      size: _CatalogAppPages.iconSize,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -69,13 +74,11 @@ class _CatalogFeaturedApp extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.md),
-                  ExcludeSemantics(
-                    child: MiniAppIconTile(
-                      emoji: app.iconEmoji,
-                      iconUrl: app.iconUrl,
-                      accent: accent,
-                    ),
+                  const SizedBox(width: AppSpacing.sm),
+                  AppLineIconWidget(
+                    AppLineIcon.chevronR,
+                    size: AppIconSize.sm,
+                    color: colors.muted,
                   ),
                 ],
               ),
@@ -87,7 +90,7 @@ class _CatalogFeaturedApp extends StatelessWidget {
                   overflow: largeText
                       ? TextOverflow.visible
                       : TextOverflow.ellipsis,
-                  style: AppText.bodyRegular.copyWith(color: colors.ink),
+                  style: AppText.subtext.copyWith(color: colors.muted),
                 ),
               ],
               const SizedBox(height: AppSpacing.sm),

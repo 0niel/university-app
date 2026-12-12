@@ -1,6 +1,8 @@
 import 'package:app_ui/src/colors/colors.dart';
+import 'package:app_ui/src/glass/app_glass_backend.dart';
 import 'package:app_ui/src/glass/app_glass_lens.dart';
 import 'package:app_ui/src/glass/app_glass_style.dart';
+import 'package:app_ui/src/glass/app_glass_theme.dart';
 import 'package:app_ui/src/spacing/app_spacing.dart';
 import 'package:flutter/material.dart';
 
@@ -37,13 +39,18 @@ class AppGlassSurface extends StatelessWidget {
             ? Color.alphaBlend(accent.withValues(alpha: .13), colors.surface)
             : colors.surface);
     final background = Color.alphaBlend(base, colors.surface);
-    if (role == AppGlassRole.content) {
+    final flatSheet =
+        role == AppGlassRole.sheet && AppGlassBackend.compositesSheets;
+    if (role == AppGlassRole.content || flatSheet) {
       final radius = BorderRadius.circular(borderRadius);
       return ClipRRect(
         borderRadius: radius,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: background,
+            color:
+                flatSheet && !highContrast && AppGlassTheme.of(context).enabled
+                ? background.withValues(alpha: .97)
+                : background,
             borderRadius: radius,
             border: highContrast
                 ? Border.all(color: colors.ink.withValues(alpha: .24))

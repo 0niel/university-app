@@ -4,6 +4,36 @@ import 'package:app_ui/src/theme/app_surface_style.dart';
 import 'package:app_ui/src/widgets/app_divider.dart';
 import 'package:flutter/widgets.dart';
 
+class AppSliverListGroup extends StatelessWidget {
+  const AppSliverListGroup({
+    required this.itemCount,
+    required this.itemBuilder,
+    required this.dividerIndent,
+    super.key,
+  });
+
+  final int itemCount;
+  final IndexedWidgetBuilder itemBuilder;
+  final double dividerIndent;
+
+  @override
+  Widget build(BuildContext context) => DecoratedSliver(
+    decoration: BoxDecoration(
+      color: context.colors.surface,
+      borderRadius: BorderRadius.circular(AppRadius.card),
+      border: AppSurfaceStyle.contentOutline(context),
+    ),
+    sliver: SliverList.separated(
+      itemCount: itemCount,
+      itemBuilder: itemBuilder,
+      separatorBuilder: (_, _) => AppDivider(
+        indent: dividerIndent,
+        endIndent: AppSpacing.lg,
+      ),
+    ),
+  );
+}
+
 class AppListGroup extends StatelessWidget {
   const AppListGroup({
     required this.children,

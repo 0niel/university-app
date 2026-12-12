@@ -1,3 +1,4 @@
+import 'package:app_ui/app_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:rtu_mirea_app/services/models/service_entry.dart';
 import 'package:rtu_mirea_app/services/view/widgets/service_row.dart';
@@ -48,20 +49,22 @@ class ServicesGrid extends StatelessWidget {
     int count,
     IndexedWidgetBuilder itemBuilder,
     BuildContext context,
-  ) => Row(
-    children: [
-      for (var column = 0; column < columns; column++) ...[
-        if (column != 0) const SizedBox(width: 12),
-        Expanded(
-          child: offset + column < count
-              ? IndexedSemantics(
-                  index: offset + column,
-                  child: itemBuilder(context, offset + column),
-                )
-              : const SizedBox.shrink(),
-        ),
+  ) => Padding(
+    padding: EdgeInsets.only(top: offset == 0 ? 0 : AppSpacing.cardGap),
+    child: Row(
+      spacing: AppSpacing.cardGap,
+      children: [
+        for (var column = 0; column < columns; column++)
+          Expanded(
+            child: offset + column < count
+                ? IndexedSemantics(
+                    index: offset + column,
+                    child: itemBuilder(context, offset + column),
+                  )
+                : const SizedBox.shrink(),
+          ),
       ],
-    ],
+    ),
   );
 
   Widget _buildItem(BuildContext context, int index) {

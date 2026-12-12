@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$TopicList {
 
-@JsonKey(name: 'can_create_topic') bool get canCreateTopic;@JsonKey(name: 'for_period') String get forPeriod;@JsonKey(name: 'per_page') int get perPage;@JsonKey(name: 'top_tags') List<Object?> get topTags; List<Topic> get topics;@JsonKey(name: 'more_topics_url') String? get moreTopicsUrl;
+@JsonKey(name: 'can_create_topic') bool get canCreateTopic;@JsonKey(name: 'for_period') String? get forPeriod;@JsonKey(name: 'per_page') int get perPage;@JsonKey(name: 'top_tags') List<Object?> get topTags; List<Topic> get topics;@JsonKey(name: 'more_topics_url') String? get moreTopicsUrl;
 /// Create a copy of TopicList
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -48,7 +48,7 @@ abstract mixin class $TopicListCopyWith<$Res>  {
   factory $TopicListCopyWith(TopicList value, $Res Function(TopicList) _then) = _$TopicListCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'can_create_topic') bool canCreateTopic,@JsonKey(name: 'for_period') String forPeriod,@JsonKey(name: 'per_page') int perPage,@JsonKey(name: 'top_tags') List<Object?> topTags, List<Topic> topics,@JsonKey(name: 'more_topics_url') String? moreTopicsUrl
+@JsonKey(name: 'can_create_topic') bool canCreateTopic,@JsonKey(name: 'for_period') String? forPeriod,@JsonKey(name: 'per_page') int perPage,@JsonKey(name: 'top_tags') List<Object?> topTags, List<Topic> topics,@JsonKey(name: 'more_topics_url') String? moreTopicsUrl
 });
 
 
@@ -65,11 +65,11 @@ class _$TopicListCopyWithImpl<$Res>
 
 /// Create a copy of TopicList
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? canCreateTopic = null,Object? forPeriod = null,Object? perPage = null,Object? topTags = null,Object? topics = null,Object? moreTopicsUrl = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? canCreateTopic = null,Object? forPeriod = freezed,Object? perPage = null,Object? topTags = null,Object? topics = null,Object? moreTopicsUrl = freezed,}) {
   return _then(_self.copyWith(
 canCreateTopic: null == canCreateTopic ? _self.canCreateTopic : canCreateTopic // ignore: cast_nullable_to_non_nullable
-as bool,forPeriod: null == forPeriod ? _self.forPeriod : forPeriod // ignore: cast_nullable_to_non_nullable
-as String,perPage: null == perPage ? _self.perPage : perPage // ignore: cast_nullable_to_non_nullable
+as bool,forPeriod: freezed == forPeriod ? _self.forPeriod : forPeriod // ignore: cast_nullable_to_non_nullable
+as String?,perPage: null == perPage ? _self.perPage : perPage // ignore: cast_nullable_to_non_nullable
 as int,topTags: null == topTags ? _self.topTags : topTags // ignore: cast_nullable_to_non_nullable
 as List<Object?>,topics: null == topics ? _self.topics : topics // ignore: cast_nullable_to_non_nullable
 as List<Topic>,moreTopicsUrl: freezed == moreTopicsUrl ? _self.moreTopicsUrl : moreTopicsUrl // ignore: cast_nullable_to_non_nullable
@@ -158,7 +158,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'can_create_topic')  bool canCreateTopic, @JsonKey(name: 'for_period')  String forPeriod, @JsonKey(name: 'per_page')  int perPage, @JsonKey(name: 'top_tags')  List<Object?> topTags,  List<Topic> topics, @JsonKey(name: 'more_topics_url')  String? moreTopicsUrl)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'can_create_topic')  bool canCreateTopic, @JsonKey(name: 'for_period')  String? forPeriod, @JsonKey(name: 'per_page')  int perPage, @JsonKey(name: 'top_tags')  List<Object?> topTags,  List<Topic> topics, @JsonKey(name: 'more_topics_url')  String? moreTopicsUrl)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TopicList() when $default != null:
 return $default(_that.canCreateTopic,_that.forPeriod,_that.perPage,_that.topTags,_that.topics,_that.moreTopicsUrl);case _:
@@ -179,7 +179,7 @@ return $default(_that.canCreateTopic,_that.forPeriod,_that.perPage,_that.topTags
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'can_create_topic')  bool canCreateTopic, @JsonKey(name: 'for_period')  String forPeriod, @JsonKey(name: 'per_page')  int perPage, @JsonKey(name: 'top_tags')  List<Object?> topTags,  List<Topic> topics, @JsonKey(name: 'more_topics_url')  String? moreTopicsUrl)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'can_create_topic')  bool canCreateTopic, @JsonKey(name: 'for_period')  String? forPeriod, @JsonKey(name: 'per_page')  int perPage, @JsonKey(name: 'top_tags')  List<Object?> topTags,  List<Topic> topics, @JsonKey(name: 'more_topics_url')  String? moreTopicsUrl)  $default,) {final _that = this;
 switch (_that) {
 case _TopicList():
 return $default(_that.canCreateTopic,_that.forPeriod,_that.perPage,_that.topTags,_that.topics,_that.moreTopicsUrl);case _:
@@ -199,7 +199,7 @@ return $default(_that.canCreateTopic,_that.forPeriod,_that.perPage,_that.topTags
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'can_create_topic')  bool canCreateTopic, @JsonKey(name: 'for_period')  String forPeriod, @JsonKey(name: 'per_page')  int perPage, @JsonKey(name: 'top_tags')  List<Object?> topTags,  List<Topic> topics, @JsonKey(name: 'more_topics_url')  String? moreTopicsUrl)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'can_create_topic')  bool canCreateTopic, @JsonKey(name: 'for_period')  String? forPeriod, @JsonKey(name: 'per_page')  int perPage, @JsonKey(name: 'top_tags')  List<Object?> topTags,  List<Topic> topics, @JsonKey(name: 'more_topics_url')  String? moreTopicsUrl)?  $default,) {final _that = this;
 switch (_that) {
 case _TopicList() when $default != null:
 return $default(_that.canCreateTopic,_that.forPeriod,_that.perPage,_that.topTags,_that.topics,_that.moreTopicsUrl);case _:
@@ -218,7 +218,7 @@ class _TopicList implements TopicList {
   factory _TopicList.fromJson(Map<String, dynamic> json) => _$TopicListFromJson(json);
 
 @override@JsonKey(name: 'can_create_topic') final  bool canCreateTopic;
-@override@JsonKey(name: 'for_period') final  String forPeriod;
+@override@JsonKey(name: 'for_period') final  String? forPeriod;
 @override@JsonKey(name: 'per_page') final  int perPage;
  final  List<Object?> _topTags;
 @override@JsonKey(name: 'top_tags') List<Object?> get topTags {
@@ -269,7 +269,7 @@ abstract mixin class _$TopicListCopyWith<$Res> implements $TopicListCopyWith<$Re
   factory _$TopicListCopyWith(_TopicList value, $Res Function(_TopicList) _then) = __$TopicListCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'can_create_topic') bool canCreateTopic,@JsonKey(name: 'for_period') String forPeriod,@JsonKey(name: 'per_page') int perPage,@JsonKey(name: 'top_tags') List<Object?> topTags, List<Topic> topics,@JsonKey(name: 'more_topics_url') String? moreTopicsUrl
+@JsonKey(name: 'can_create_topic') bool canCreateTopic,@JsonKey(name: 'for_period') String? forPeriod,@JsonKey(name: 'per_page') int perPage,@JsonKey(name: 'top_tags') List<Object?> topTags, List<Topic> topics,@JsonKey(name: 'more_topics_url') String? moreTopicsUrl
 });
 
 
@@ -286,11 +286,11 @@ class __$TopicListCopyWithImpl<$Res>
 
 /// Create a copy of TopicList
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? canCreateTopic = null,Object? forPeriod = null,Object? perPage = null,Object? topTags = null,Object? topics = null,Object? moreTopicsUrl = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? canCreateTopic = null,Object? forPeriod = freezed,Object? perPage = null,Object? topTags = null,Object? topics = null,Object? moreTopicsUrl = freezed,}) {
   return _then(_TopicList(
 canCreateTopic: null == canCreateTopic ? _self.canCreateTopic : canCreateTopic // ignore: cast_nullable_to_non_nullable
-as bool,forPeriod: null == forPeriod ? _self.forPeriod : forPeriod // ignore: cast_nullable_to_non_nullable
-as String,perPage: null == perPage ? _self.perPage : perPage // ignore: cast_nullable_to_non_nullable
+as bool,forPeriod: freezed == forPeriod ? _self.forPeriod : forPeriod // ignore: cast_nullable_to_non_nullable
+as String?,perPage: null == perPage ? _self.perPage : perPage // ignore: cast_nullable_to_non_nullable
 as int,topTags: null == topTags ? _self._topTags : topTags // ignore: cast_nullable_to_non_nullable
 as List<Object?>,topics: null == topics ? _self._topics : topics // ignore: cast_nullable_to_non_nullable
 as List<Topic>,moreTopicsUrl: freezed == moreTopicsUrl ? _self.moreTopicsUrl : moreTopicsUrl // ignore: cast_nullable_to_non_nullable

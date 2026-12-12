@@ -360,10 +360,14 @@ void main() {
     ).thenAnswer((_) async => [earnedBadge]);
     await pumpProfile(tester);
     expect(find.byType(AppToast), findsOneWidget);
-    expect(find.text('Новое достижение'), findsOneWidget);
+    final message = tester
+        .element(find.byType(AppToast))
+        .l10n
+        .profileBadgeUnlocked;
+    expect(find.text(message), findsOneWidget);
     await tester.pump(const Duration(seconds: 4));
     await tester.pumpAndSettle();
-    expect(find.text('Новое достижение'), findsNothing);
+    expect(find.text(message), findsNothing);
   });
 
   testWidgets('offers an inline retry for achievements that failed', (

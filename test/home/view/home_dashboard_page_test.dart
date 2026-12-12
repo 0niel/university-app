@@ -28,6 +28,7 @@ void main() {
       final repository = MockScheduleRepository();
       when(repository.getDeadlines).thenAnswer((_) async => []);
       final community = _Community();
+      when(community.readCachedTopTopics).thenAnswer((_) async => null);
       when(community.getTopTopics).thenAnswer(
         (_) async => const TopTopicsResponse(users: [], topics: []),
       );
@@ -77,7 +78,7 @@ void main() {
               ),
             )
             .value;
-        Future<void> showHome(bool visible) async {
+        Future<void> showHome({required bool visible}) async {
           enabled.value = visible;
           await tester.pump();
           await tester.pump();
@@ -85,10 +86,11 @@ void main() {
 
         final initial = content();
         final initialProgress = lessonProgress();
-        await showHome(false);
+        verify(community.getTopTopics).called(1);
+        await showHome(visible: false);
         expect(content(), same(initial));
         now = DateTime(2026, 9, 1, 11, 22, 55);
-        await showHome(true);
+        await showHome(visible: true);
         expect(content(), same(initial));
         await tester.pump(const Duration(milliseconds: 4999));
         expect(content(), same(initial));
@@ -97,23 +99,26 @@ void main() {
         expect(content().now, now);
         expect(lessonProgress(), greaterThan(initialProgress));
 
-        await showHome(false);
+        await showHome(visible: false);
         now = DateTime(2026, 9, 1, 11, 25, 30);
-        await showHome(true);
+        await showHome(visible: true);
         expect(content().now, now);
         expect(lessonProgress(), closeTo(45.5 / 90, .00001));
+        verifyNever(community.getTopTopics);
 
-        await showHome(false);
+        await showHome(visible: false);
         now = DateTime(2026, 9, 2, 0, 0, 15);
-        await showHome(true);
+        verifyNever(community.getTopTopics);
+        await showHome(visible: true);
+        verify(community.getTopTopics).called(1);
         expect(content().now, now);
         expect(content().selectedDay, DateTime(2026, 9, 2));
         final chosenDay = DateTime(2026, 9, 7);
         content().onSelectedDay(chosenDay);
         await tester.pump();
-        await showHome(false);
+        await showHome(visible: false);
         now = DateTime(2026, 9, 3);
-        await showHome(true);
+        await showHome(visible: true);
         expect(content().selectedDay, chosenDay);
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox.shrink());

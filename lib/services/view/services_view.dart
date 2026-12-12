@@ -375,9 +375,11 @@ class _ServicesViewState extends State<ServicesView> {
                 AppSpacing.screen,
                 0,
               ),
-              sliver: SliverList.builder(
+              sliver: SliverList.separated(
                 key: ValueKey('services-section-${selected?.key ?? 'all'}'),
                 itemCount: directory.length,
+                separatorBuilder: (_, _) =>
+                    const SizedBox(height: AppSpacing.cardGap),
                 itemBuilder: (context, index) {
                   final entry = directory[index];
                   return ServiceRow(

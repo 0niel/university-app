@@ -32,13 +32,9 @@ class _CatalogSkeleton extends StatelessWidget {
                       row < _CatalogAppPages.rowsPerPage(context);
                       row++
                     )
-                      SizedBox(
-                        height: _CatalogAppPages.rowHeight(
-                          scaler.scale(AppText.bodyStrong.fontSize!),
-                          descriptionSize: scaler.scale(
-                            AppText.caption.fontSize!,
-                          ),
-                          metricSize: metricSize,
+                      Padding(
+                        padding: EdgeInsets.only(
+                          top: row == 0 ? 0 : AppSpacing.cardGap,
                         ),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -126,7 +122,6 @@ class _CatalogSkeleton extends StatelessWidget {
             const _CatalogSectionLabelSkeleton(
               width: 108,
               topMargin: AppCategorySection.titleTopMargin,
-              bottomPadding: AppCategorySection.titleBottomPadding,
             ),
             for (var index = 0; index < 3; index++)
               SizedBox(
@@ -190,9 +185,6 @@ class _CatalogRowSkeleton extends StatelessWidget {
       ],
     );
     if (!hasDescription) return content;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.actionInset),
-      child: content,
-    );
+    return AppCard(child: content);
   }
 }

@@ -5,7 +5,7 @@ export class RequestBodyError extends Error {
 }
 
 export async function readBoundedJson(
-  request: Request,
+  request: Request | Response,
   maxBytes: number,
 ): Promise<Record<string, unknown>> {
   if (Number(request.headers.get("content-length")) > maxBytes) {

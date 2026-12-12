@@ -11,7 +11,7 @@ void main() {
   setUp(() => AppGlassBackend.compositingOverride = true);
   tearDown(AppGlassBackend.reset);
 
-  test('Android glass does not warm GPU shaders', () async {
+  test('Android without shader filters skips GPU warmup', () async {
     AppGlassBackend.capabilityProbeOverride = () =>
         fail('Unexpected GPU probe');
     await AppGlass.warmUp();
@@ -19,7 +19,7 @@ void main() {
 
   for (final colors in [AppColors.light, AppColors.dark]) {
     testWidgets(
-      'Android glass over a scrolling backdrop, dark=${colors.isDark}',
+      'Android fallback transmits a scrolling backdrop, dark=${colors.isDark}',
       (
         tester,
       ) async {
@@ -162,7 +162,10 @@ void main() {
           final transmission = onWhite[i].r - onBlack[i].r;
           expect(
             transmission,
-            inExclusiveRange(.01, .095),
+            switch (i) {
+              0 || 1 || 5 => inExclusiveRange(.13, .33),
+              _ => inExclusiveRange(.05, .13),
+            },
             reason: 'surface $i',
           );
           for (final pixel in [onWhite[i], onBlack[i]]) {

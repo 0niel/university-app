@@ -1,9 +1,11 @@
+import 'dart:convert';
+
 import 'package:community_repository/src/contributors_response.dart';
 import 'package:discourse_api_client/discourse_api_client.dart' as discourse;
 import 'package:equatable/equatable.dart';
 import 'package:github/github.dart';
 
-abstract class CommunityFailure with EquatableMixin implements Exception {
+abstract class CommunityFailure extends Equatable implements Exception {
   const CommunityFailure(this.error);
 
   final Object error;
@@ -28,20 +30,30 @@ class GetPostCommentsFailure extends CommunityFailure {
   const GetPostCommentsFailure(super.error);
 }
 
+abstract interface class ForumFeedCache {
+  Future<String?> read();
+  Future<void> write(String value);
+}
+
 class CommunityRepository {
   CommunityRepository({
     discourse.DiscourseApiClient? discourseClient,
     GithubClient? githubClient,
     String? discourseBaseUrl,
+    ForumFeedCache? cache,
+    Future<Map<String, dynamic>> Function()? hotFallback,
   }) : _discourse =
            discourseClient ??
            discourse.DiscourseApiClient(
              baseUrl: _requireDiscourseBaseUrl(discourseBaseUrl),
+             hotFallback: hotFallback,
            ),
-       _github = githubClient ?? GithubClient();
+       _github = githubClient ?? GithubClient(),
+       _cache = cache;
 
   final discourse.DiscourseApiClient _discourse;
   final GithubClient _github;
+  final ForumFeedCache? _cache;
 
   static String _requireDiscourseBaseUrl(String? value) {
     if (value == null || value.isEmpty) {
@@ -63,49 +75,87 @@ class CommunityRepository {
 
   Future<TopTopicsResponse> getTopTopics({int page = 0}) async {
     try {
-      final top = await _discourse.getTop(page: page);
-      return TopTopicsResponse(
-        hasMore: top.topicList.moreTopicsUrl?.isNotEmpty ?? false,
-        topics:
-            top.topicList.topics
-                .map(
-                  (t) => DiscourseTopic(
-                    id: t.id,
-                    title: t.title,
-                    postsCount: t.postsCount,
-                    replyCount: t.replyCount,
-                    likeCount: t.likeCount,
-                    views: t.views,
-                    lastPostedAt: DateTime.tryParse(t.lastPostedAt),
-                    createdAt: DateTime.tryParse(t.createdAt),
-                    imageUrl: t.imageUrl,
-                    excerpt: t.excerpt,
-                    posters:
-                        t.posters
-                            .map(
-                              (p) => DiscourseTopicPoster(
-                                userId: (p['user_id'] as num?)?.toInt() ?? 0,
-                              ),
-                            )
-                            .toList(),
-                  ),
-                )
-                .toList(),
-        users:
-            top.users
-                .map(
-                  (u) => DiscourseUser(
-                    id: u.id,
-                    username: u.username,
-                    avatarTemplate: u.avatarTemplate,
-                  ),
-                )
-                .toList(),
-      );
+      final top = await _discourse.getHot(page: page);
+      final result = _topics(top);
+      if (page == 0) await _saveTopics(top);
+      return result;
     } catch (error, stackTrace) {
       Error.throwWithStackTrace(GetTopTopicsFailure(error), stackTrace);
     }
   }
+
+  Future<void> _saveTopics(discourse.Top top) async {
+    final cache = _cache;
+    if (cache == null) return;
+    try {
+      await cache.write(
+        jsonEncode({
+          'timestamp': DateTime.now().millisecondsSinceEpoch,
+          'feed': top.toJson(),
+        }),
+      );
+    } on Exception {
+      return;
+    }
+  }
+
+  Future<TopTopicsResponse?> readCachedTopTopics() async {
+    try {
+      final raw = await _cache?.read();
+      if (raw == null) return null;
+      final data = jsonDecode(raw) as Map<String, dynamic>;
+      final saved = DateTime.fromMillisecondsSinceEpoch(
+        data['timestamp'] as int,
+      );
+      final age = DateTime.now().difference(saved);
+      if (age.isNegative || age >= const Duration(days: 1)) return null;
+      return _topics(
+        discourse.Top.fromJson(data['feed'] as Map<String, dynamic>),
+      );
+    } on Object {
+      return null;
+    }
+  }
+
+  TopTopicsResponse _topics(discourse.Top top) => TopTopicsResponse(
+    hasMore: top.topicList.moreTopicsUrl?.isNotEmpty ?? false,
+    topics:
+        top.topicList.topics
+            .where((t) => !t.pinned && !t.pinnedGlobally)
+            .map(
+              (t) => DiscourseTopic(
+                id: t.id,
+                title: t.title,
+                postsCount: t.postsCount,
+                replyCount: t.replyCount,
+                likeCount: t.likeCount,
+                views: t.views,
+                lastPostedAt: DateTime.tryParse(t.lastPostedAt),
+                createdAt: DateTime.tryParse(t.createdAt),
+                imageUrl: t.imageUrl,
+                excerpt: t.excerpt,
+                posters:
+                    t.posters
+                        .map(
+                          (p) => DiscourseTopicPoster(
+                            userId: (p['user_id'] as num?)?.toInt() ?? 0,
+                          ),
+                        )
+                        .toList(),
+              ),
+            )
+            .toList(),
+    users:
+        top.users
+            .map(
+              (u) => DiscourseUser(
+                id: u.id,
+                username: u.username,
+                avatarTemplate: u.avatarTemplate,
+              ),
+            )
+            .toList(),
+  );
 
   Future<DiscoursePost> getPost(int id) async {
     try {

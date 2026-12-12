@@ -20,6 +20,26 @@ class _Account extends MockCubit<AccountPersonaState>
     implements AccountPersonaCubit {}
 
 void main() {
+  testWidgets('scrolled dashboard stays below the status bar', (tester) async {
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    tester.view.padding = const FakeViewPadding(top: 36);
+    await tester.pumpApp(
+      Scaffold(body: homeDashboardFixture(controller: controller)),
+      size: const Size(390, 844),
+    );
+    controller.jumpTo(120);
+    await tester.pumpAndSettle();
+    final list = tester.renderObject(find.byType(ListView).first);
+    bool hitsList(double y) => tester
+        .hitTestOnBinding(Offset(180, y))
+        .path
+        .any((entry) => entry.target == list);
+    expect(hitsList(20), isFalse);
+    expect(hitsList(56), isTrue);
+    expect(controller.offset, 120);
+  });
+
   testWidgets('marking a story seen preserves the schedule subtree', (
     tester,
   ) async {

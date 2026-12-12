@@ -19,6 +19,9 @@ void main() {
 
     setUp(() {
       communityRepository = MockCommunityRepository();
+      when(
+        communityRepository.readCachedTopTopics,
+      ).thenAnswer((_) async => null);
     });
 
     Widget buildSubject({TextScaler textScaler = TextScaler.noScaling}) {

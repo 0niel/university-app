@@ -13,7 +13,7 @@ class ProfileView extends StatelessWidget {
         context.watch<AccountPersonaCubit?>()?.state.isTeacher ?? false;
     return Scaffold(
       backgroundColor: colors.canvas,
-      body: AppAmbientBackground(
+      body: AppStatusBarViewport(
         child: BlocListener<ProfileCubit, ProfileState>(
           listenWhen: (previous, current) {
             return current.newlyEarnedBadges.isNotEmpty &&
