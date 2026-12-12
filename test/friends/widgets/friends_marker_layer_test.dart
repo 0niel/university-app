@@ -1,11 +1,15 @@
 import 'package:app_ui/app_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:friends_repository/friends_repository.dart';
+import 'package:gamification_repository/gamification_repository.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:rtu_mirea_app/friends/widgets/friend_marker.dart';
 import 'package:rtu_mirea_app/friends/widgets/friends_marker_layer.dart';
+import 'package:rtu_mirea_app/gamification/cubit/featured_badges_cubit.dart';
+import 'package:rtu_mirea_app/gamification/view/badge_glyph.dart';
 import 'package:rtu_mirea_app/l10n/l10n.dart';
 
 Friend _friendAt({
@@ -144,6 +148,61 @@ void main() {
       expect(decorations.every((d) => d.border == null), isTrue);
       expect(decorations.every((d) => d.boxShadow == null), isTrue);
       expect(decorations.any((d) => d.color == colors.surface), isTrue);
+    });
+
+    testWidgets('featured badge keeps the marker position and tap target', (
+      tester,
+    ) async {
+      final friend = _friendAt(latitude: 55.67, longitude: 37.48);
+      const badge = GamificationBadgeSummary(
+        id: 'map_navigator',
+        name: 'Навигатор',
+        emoji: '🧭',
+        rarity: 'rare',
+      );
+      final cubit = FeaturedBadgesCubit(
+        viewerId: 'viewer',
+        lookup: (ids) async => {
+          if (ids.contains(friend.userId)) friend.userId: badge,
+        },
+        save: (_) async => null,
+      );
+      Friend? opened;
+      await tester.pumpWidget(
+        BlocProvider.value(
+          value: cubit,
+          child: _wrap(
+            FlutterMap(
+              options: const MapOptions(
+                initialCenter: LatLng(55.67, 37.48),
+                initialZoom: 15,
+              ),
+              children: [
+                FriendsMarkerLayer(
+                  friends: [friend],
+                  onFriendTap: (friend) => opened = friend,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      final marker = find.byType(FriendMarker);
+      final bounds = tester.getRect(marker);
+      await tester.pump(const Duration(milliseconds: 35));
+      await tester.pumpAndSettle();
+
+      final artwork = find.byType(BadgeGlyph);
+      expect(artwork, findsOneWidget);
+      expect(
+        tester.widget<BadgeGlyph>(artwork).color,
+        tester.element(marker).colors.accent,
+      );
+      expect(tester.getRect(marker), bounds);
+      await tester.tapAt(tester.getCenter(artwork));
+      expect(opened, friend);
+      expect(tester.takeException(), isNull);
+      await cubit.close();
     });
 
     testWidgets('my own marker keeps the single brand accent', (tester) async {

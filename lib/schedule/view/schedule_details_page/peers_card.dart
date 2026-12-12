@@ -33,7 +33,15 @@ class _PeersCard extends StatelessWidget {
                 overflowCount: peers.length - shown.length,
                 items: [
                   for (final peer in shown)
-                    AppAvatarGroupItem(_initialsOf(peer.fullName)),
+                    AppAvatarGroupItem(
+                      _initialsOf(peer.fullName),
+                      wrapAvatar: (avatar) => FeaturedBadgeAvatar(
+                        userId: peer.userId,
+                        alignment: AlignmentDirectional.topStart,
+                        badgeSize: 13,
+                        child: avatar,
+                      ),
+                    ),
                 ],
               ),
               const SizedBox(width: AppSpacing.md),

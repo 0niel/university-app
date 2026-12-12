@@ -5,6 +5,12 @@ import 'package:supabase/supabase.dart';
 class GamificationRepository {
   const GamificationRepository({required this._supabase});
 
+  static final _userUuid = RegExp(
+    r'^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$',
+    caseSensitive: false,
+  );
+  static const _featuredBadgeBatchSize = 100;
+
   final SupabaseClient _supabase;
 
   Future<AccountPersona> getAccountPersona({
@@ -194,6 +200,70 @@ class GamificationRepository {
       response,
       operation: 'get badges',
       factory: GamificationBadge.fromJson,
+    );
+  }
+
+  Future<GamificationBadgeSummary?> getFeaturedBadge() async {
+    final response = await _supabase
+        .rpc<Object?>('get_featured_badge')
+        .timeout(const Duration(seconds: 8));
+    return _decodeFeaturedBadge(response, operation: 'get featured badge');
+  }
+
+  Future<GamificationBadgeSummary?> setFeaturedBadge(String? badgeId) async {
+    final response = await _supabase
+        .rpc<Object?>('set_featured_badge', params: {'p_badge_id': badgeId})
+        .timeout(const Duration(seconds: 8));
+    return _decodeFeaturedBadge(response, operation: 'set featured badge');
+  }
+
+  Future<Map<String, GamificationBadgeSummary>> getFeaturedBadges(
+    Iterable<String> userIds,
+  ) async {
+    final requested = userIds.where(_userUuid.hasMatch).toSet();
+    if (requested.isEmpty) return const {};
+    final ids = {
+      for (final id in requested) id.toLowerCase(),
+    }.toList(growable: false);
+
+    final badges = {
+      for (var start = 0; start < ids.length; start += _featuredBadgeBatchSize)
+        ...await _getFeaturedBadgesPage(
+          ids.skip(start).take(_featuredBadgeBatchSize).toList(growable: false),
+        ),
+    };
+    return {
+      for (final id in requested) id: ?badges[id.toLowerCase()],
+    };
+  }
+
+  Future<Map<String, GamificationBadgeSummary>> _getFeaturedBadgesPage(
+    List<String> userIds,
+  ) async {
+    final response = await _supabase
+        .rpc<Object?>('get_featured_badges', params: {'p_user_ids': userIds})
+        .timeout(const Duration(seconds: 8));
+    const operation = 'get featured badges';
+    final badges = _decodeObject(response, operation: operation);
+    return {
+      for (final entry in badges.entries)
+        entry.key: _decodeModel(
+          _decodeObject(entry.value, operation: operation),
+          operation: operation,
+          factory: GamificationBadgeSummary.fromJson,
+        ),
+    };
+  }
+
+  static GamificationBadgeSummary? _decodeFeaturedBadge(
+    Object? response, {
+    required String operation,
+  }) {
+    if (response == null) return null;
+    return _decodeModel(
+      _decodeObject(response, operation: operation),
+      operation: operation,
+      factory: GamificationBadgeSummary.fromJson,
     );
   }
 

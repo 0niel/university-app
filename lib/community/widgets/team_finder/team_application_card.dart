@@ -2,6 +2,7 @@ import 'package:app_ui/app_ui.dart';
 import 'package:campus_repository/campus_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:rtu_mirea_app/community/view/team_finder_labels.dart';
+import 'package:rtu_mirea_app/gamification/view/featured_badge.dart';
 import 'package:rtu_mirea_app/l10n/l10n.dart';
 
 class TeamApplicationCard extends StatelessWidget {
@@ -39,7 +40,12 @@ class TeamApplicationCard extends StatelessWidget {
           Row(
             spacing: 12,
             children: [
-              AppAvatar(name: application.applicantName, size: 40),
+              FeaturedBadgeAvatar(
+                userId: application.attachProfile
+                    ? application.applicantId
+                    : null,
+                child: AppAvatar(name: application.applicantName, size: 40),
+              ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

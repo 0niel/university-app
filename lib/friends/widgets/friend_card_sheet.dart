@@ -29,7 +29,14 @@ class FriendCardSheet extends StatelessWidget {
     return Column(
       mainAxisSize: .min,
       children: [
-        AppAvatar(name: friend.fullName, size: FriendsLayout.detailAvatar),
+        FeaturedBadgeAvatar(
+          userId: friend.userId,
+          badgeSize: 30,
+          child: AppAvatar(
+            name: friend.fullName,
+            size: FriendsLayout.detailAvatar,
+          ),
+        ),
         const SizedBox(height: AppSpacing.md),
         Text(
           friend.fullName,

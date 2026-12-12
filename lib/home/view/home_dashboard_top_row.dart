@@ -27,8 +27,8 @@ class HomeDashboardTopRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final photo = context.select<AppBloc, String?>(
-      (bloc) => bloc.state.user.photo,
+    final user = context.select<AppBloc, ({String id, String? photo})>(
+      (bloc) => (id: bloc.state.user.id, photo: bloc.state.user.photo),
     );
     final level = context.select<HomeGamificationCubit, int?>((cubit) {
       final profile = cubit.state;
@@ -45,7 +45,8 @@ class HomeDashboardTopRow extends StatelessWidget {
     );
     return HomeTopRow(
       userName: userName,
-      photoUrl: photo,
+      userId: user.id,
+      photoUrl: user.photo,
       level: level,
       now: now,
       dotColor: switch (kind) {

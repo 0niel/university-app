@@ -1,5 +1,6 @@
 import 'package:app_ui/app_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:rtu_mirea_app/gamification/view/featured_badge.dart';
 import 'package:rtu_mirea_app/search/widgets/item_type.dart';
 
 export 'item_type.dart';
@@ -12,12 +13,14 @@ class SearchResultItem extends StatelessWidget {
     super.key,
     this.subtitle,
     this.tagLabel,
+    this.userId,
   });
 
   final String name;
   final ItemType type;
   final String? subtitle;
   final String? tagLabel;
+  final String? userId;
   final VoidCallback onPressed;
 
   AppLineIcon get _icon => switch (type) {
@@ -99,6 +102,7 @@ class SearchResultItem extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.xs),
+            FeaturedBadgeMark(userId: userId, size: 24),
             AppLineIconWidget(
               AppLineIcon.chevronR,
               size: 16,

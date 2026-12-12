@@ -8489,8 +8489,104 @@ abstract class AppLocalizations {
   /// No description provided for @profileAchievements.
   ///
   /// In en, this message translates to:
-  /// **'Achievements'**
+  /// **'Badges'**
   String get profileAchievements;
+
+  /// No description provided for @badgeTierCommon.
+  ///
+  /// In en, this message translates to:
+  /// **'Common'**
+  String get badgeTierCommon;
+
+  /// No description provided for @badgeTierRare.
+  ///
+  /// In en, this message translates to:
+  /// **'Rare'**
+  String get badgeTierRare;
+
+  /// No description provided for @badgeTierEpic.
+  ///
+  /// In en, this message translates to:
+  /// **'Epic'**
+  String get badgeTierEpic;
+
+  /// No description provided for @badgeTierLegendary.
+  ///
+  /// In en, this message translates to:
+  /// **'Legendary'**
+  String get badgeTierLegendary;
+
+  /// No description provided for @badgeFeaturedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured badge'**
+  String get badgeFeaturedLabel;
+
+  /// No description provided for @badgeFeaturedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your badge'**
+  String get badgeFeaturedEmpty;
+
+  /// No description provided for @badgeFeaturedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your badge follows you to your profile, search and the map wherever others can see you.'**
+  String get badgeFeaturedHint;
+
+  /// No description provided for @badgeFeaturedChooseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open an earned badge to feature it.'**
+  String get badgeFeaturedChooseHint;
+
+  /// No description provided for @badgeEquip.
+  ///
+  /// In en, this message translates to:
+  /// **'Show on profile'**
+  String get badgeEquip;
+
+  /// No description provided for @badgeUnequip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove featured badge'**
+  String get badgeUnequip;
+
+  /// No description provided for @badgeSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get badgeSaving;
+
+  /// No description provided for @badgeSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your badge. Try again.'**
+  String get badgeSaveFailed;
+
+  /// No description provided for @badgeFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get badgeFilterAll;
+
+  /// No description provided for @badgeFilterEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'Earned'**
+  String get badgeFilterEarned;
+
+  /// No description provided for @badgeFilterLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get badgeFilterLocked;
+
+  /// No description provided for @badgeFilterEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No badges here yet'**
+  String get badgeFilterEmpty;
 
   /// No description provided for @profileMaxRank.
   ///
@@ -8525,13 +8621,13 @@ abstract class AppLocalizations {
   /// No description provided for @profileStatBadges.
   ///
   /// In en, this message translates to:
-  /// **'achievements'**
+  /// **'badges'**
   String get profileStatBadges;
 
   /// No description provided for @profileBadgesSection.
   ///
   /// In en, this message translates to:
-  /// **'Achievements'**
+  /// **'Badges'**
   String get profileBadgesSection;
 
   /// No description provided for @profileStatGroupRank.
@@ -8543,7 +8639,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileBadgeUnlocked.
   ///
   /// In en, this message translates to:
-  /// **'New achievement'**
+  /// **'New badge'**
   String get profileBadgeUnlocked;
 
   /// No description provided for @profileBadgeEarned.
@@ -17087,7 +17183,7 @@ abstract class AppLocalizations {
   /// Profile achievements empty state
   ///
   /// In en, this message translates to:
-  /// **'Your first achievement is close'**
+  /// **'Your first badge is close'**
   String get profileBadgesEmpty;
 
   /// Profile friends row meta

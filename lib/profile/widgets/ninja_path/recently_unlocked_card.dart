@@ -9,23 +9,14 @@ class _RecentlyUnlockedCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final l10n = context.l10n;
-    return Container(
-      padding: const .all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: .circular(AppRadius.card),
-      ),
+    return AppCard(
+      onTap: () => unawaited(showBadgeDetails(context, badge)),
       child: Row(
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            alignment: .center,
-            decoration: BoxDecoration(
-              color: colors.tint,
-              borderRadius: .circular(AppRadius.tile),
-            ),
-            child: Text(badge.emoji, style: const TextStyle(fontSize: 21)),
+          BadgeStage(
+            badgeId: badge.id,
+            tier: BadgeTier.fromRarity(badge.rarity),
+            size: 46,
           ),
           const SizedBox(width: AppSpacing.sectionGap),
           Expanded(

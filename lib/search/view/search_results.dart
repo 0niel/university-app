@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:app_ui/app_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -72,6 +70,7 @@ class SearchResults extends StatelessWidget {
       for (final person in state.people)
         SearchHit(
           name: person.fullName,
+          userId: person.userId,
           subtitle: [
             if (person.handle case final handle? when handle.isNotEmpty)
               '@$handle',
@@ -81,12 +80,10 @@ class SearchResults extends StatelessWidget {
           tagLabel: l10n.searchTagPerson,
           onPressed: () {
             commitQuery(person.fullName);
-            unawaited(
-              Navigator.of(context, rootNavigator: true).push(
-                FindFriendsPage.route(
-                  initialQuery: person.fullName,
-                  initialUserId: person.userId,
-                ),
+            Navigator.of(context, rootNavigator: true).push(
+              FindFriendsPage.route(
+                initialQuery: person.fullName,
+                initialUserId: person.userId,
               ),
             );
           },
@@ -174,6 +171,7 @@ class SearchResults extends StatelessWidget {
             query: query,
             tagLabel: best.tagLabel,
             subtitle: best.subtitle,
+            userId: best.userId,
             onPressed: best.onPressed,
           ),
         ),
@@ -199,6 +197,7 @@ class SearchResults extends StatelessWidget {
                   SearchResultItem(
                     name: hit.name,
                     subtitle: hit.subtitle,
+                    userId: hit.userId,
                     type: hit.type,
                     tagLabel: hit.tagLabel,
                     onPressed: hit.onPressed,

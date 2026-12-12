@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:friends_repository/friends_repository.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rtu_mirea_app/common/utils/ninja_initials.dart';
+import 'package:rtu_mirea_app/gamification/view/featured_badge.dart';
 import 'package:rtu_mirea_app/l10n/l10n.dart';
 import 'package:rtu_mirea_app/people/cubit/cubit.dart';
 import 'package:rtu_mirea_app/people/widgets/people_cold_error.dart';

@@ -4909,7 +4909,58 @@ class AppLocalizationsRu extends AppLocalizations {
   String get profileGroupLeaderboard => 'Лидерборд группы';
 
   @override
-  String get profileAchievements => 'Достижения';
+  String get profileAchievements => 'Значки';
+
+  @override
+  String get badgeTierCommon => 'Обычный';
+
+  @override
+  String get badgeTierRare => 'Редкий';
+
+  @override
+  String get badgeTierEpic => 'Эпический';
+
+  @override
+  String get badgeTierLegendary => 'Легендарный';
+
+  @override
+  String get badgeFeaturedLabel => 'На витрине';
+
+  @override
+  String get badgeFeaturedEmpty => 'Выбери свой значок';
+
+  @override
+  String get badgeFeaturedHint =>
+      'Значок появится в профиле, поиске и на карте — там, где тебя видят другие.';
+
+  @override
+  String get badgeFeaturedChooseHint =>
+      'Открой полученный значок, чтобы поставить его на витрину.';
+
+  @override
+  String get badgeEquip => 'Показать в профиле';
+
+  @override
+  String get badgeUnequip => 'Снять с витрины';
+
+  @override
+  String get badgeSaving => 'Сохраняем…';
+
+  @override
+  String get badgeSaveFailed =>
+      'Не удалось сохранить значок. Попробуй ещё раз.';
+
+  @override
+  String get badgeFilterAll => 'Все';
+
+  @override
+  String get badgeFilterEarned => 'Полученные';
+
+  @override
+  String get badgeFilterLocked => 'Закрытые';
+
+  @override
+  String get badgeFilterEmpty => 'Здесь пока нет значков';
 
   @override
   String get profileMaxRank => 'максимальный ранг';
@@ -4933,16 +4984,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get profileStatStreakDays => 'дней подряд';
 
   @override
-  String get profileStatBadges => 'достижений';
+  String get profileStatBadges => 'значков';
 
   @override
-  String get profileBadgesSection => 'Достижения';
+  String get profileBadgesSection => 'Значки';
 
   @override
   String get profileStatGroupRank => 'место в группе';
 
   @override
-  String get profileBadgeUnlocked => 'Новое достижение';
+  String get profileBadgeUnlocked => 'Новый значок';
 
   @override
   String get profileBadgeEarned => 'Получено';
@@ -5026,7 +5077,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get ninjaPathTitle => 'Путь ниндзя';
 
   @override
-  String get ninjaPathTabBadges => 'Ачивки';
+  String get ninjaPathTabBadges => 'Значки';
 
   @override
   String get ninjaPathTabQuests => 'Квесты';
@@ -9969,7 +10020,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get profileBadgesEmpty => 'Первое достижение уже близко';
+  String get profileBadgesEmpty => 'Первый значок уже близко';
 
   @override
   String profileFriendsMeta(int count, int campus) {

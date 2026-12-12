@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rtu_mirea_app/friends/cubit/friends_map_cubit.dart';
 import 'package:rtu_mirea_app/friends/friends_layout.dart';
 import 'package:rtu_mirea_app/friends/widgets/friends_circle_button.dart';
+import 'package:rtu_mirea_app/gamification/view/featured_badge.dart';
 import 'package:rtu_mirea_app/l10n/l10n.dart';
 
 part 'request_card.dart';
@@ -51,6 +52,7 @@ class NinjaFriendRequestsSheet extends StatelessWidget {
               children: [
                 for (final (index, request) in state.requests.indexed)
                   _RequestCard(
+                    userId: request.userId,
                     fullName: request.fullName,
                     group: request.group,
                     busy: state.pendingResponseIds.contains(

@@ -5,6 +5,7 @@ import 'package:friends_repository/friends_repository.dart';
 import 'package:rtu_mirea_app/friends/cubit/friends_list_cubit.dart';
 import 'package:rtu_mirea_app/friends/friends_layout.dart';
 import 'package:rtu_mirea_app/friends/widgets/friends_pill_button.dart';
+import 'package:rtu_mirea_app/gamification/view/featured_badge.dart';
 import 'package:rtu_mirea_app/l10n/l10n.dart';
 
 part 'ninja_friends_panel_skeleton.dart';

@@ -1,6 +1,7 @@
 import 'package:app_ui/app_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:friends_repository/friends_repository.dart';
+import 'package:rtu_mirea_app/gamification/view/featured_badge.dart';
 import 'package:rtu_mirea_app/l10n/l10n.dart';
 
 part 'avatar_bubble.dart';
@@ -44,7 +45,7 @@ class FriendMarker extends StatelessWidget {
       child: Column(
         mainAxisSize: .min,
         children: [
-          _AvatarBubble(name: friend.fullName),
+          _AvatarBubble(friend: friend),
           const SizedBox(height: 3),
           _NamePill(label: friendFirstName(friend.fullName)),
         ],

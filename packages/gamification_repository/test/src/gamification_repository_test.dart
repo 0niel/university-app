@@ -147,6 +147,105 @@ void main() {
     );
   });
 
+  test(
+    'featured badge selection reads, equips and clears an optional badge',
+    () async {
+      const badge = GamificationBadgeSummary(
+        id: 'streak_100',
+        name: 'Красная комета',
+        emoji: '🔴',
+        rarity: 'legendary',
+      );
+      final requests = <({String path, Object? body})>[];
+      final responses = <Object?>[null, badge.toJson(), null].iterator;
+      final client = SupabaseClient(
+        'https://project.supabase.co',
+        'key',
+        httpClient: MockClient((request) async {
+          requests.add((
+            path: request.url.path,
+            body: jsonDecode(request.body),
+          ));
+          expect(responses.moveNext(), isTrue);
+          return http.Response(
+            jsonEncode(responses.current),
+            200,
+            headers: {'content-type': 'application/json'},
+            request: request,
+          );
+        }),
+      );
+      addTearDown(client.dispose);
+      final repository = GamificationRepository(supabase: client);
+
+      expect(await repository.getFeaturedBadge(), isNull);
+      expect(await repository.setFeaturedBadge(badge.id), badge);
+      expect(await repository.setFeaturedBadge(null), isNull);
+      expect(requests.map((request) => request.path), [
+        '/rest/v1/rpc/get_featured_badge',
+        '/rest/v1/rpc/set_featured_badge',
+        '/rest/v1/rpc/set_featured_badge',
+      ]);
+      expect(requests.map((request) => request.body), [
+        null,
+        {'p_badge_id': badge.id},
+        {'p_badge_id': null},
+      ]);
+    },
+  );
+
+  test(
+    'featured badge lookup deduplicates and batches beyond the RPC limit',
+    () async {
+      const badge = GamificationBadgeSummary(
+        id: 'quests_50',
+        name: 'Квест-пилигрим',
+        emoji: '🧭',
+        rarity: 'epic',
+      );
+      final userIds = List.generate(
+        101,
+        (index) =>
+            '00000000-0000-0000-0000-${index.toString().padLeft(12, '0')}',
+      );
+      final batches = <List<String>>[];
+      final client = SupabaseClient(
+        'https://project.supabase.co',
+        'key',
+        httpClient: MockClient((request) async {
+          final params = (jsonDecode(request.body) as Map)
+              .cast<String, Object?>();
+          final ids = (params['p_user_ids']! as List).cast<String>();
+          expect(request.url.path, '/rest/v1/rpc/get_featured_badges');
+          batches.add(ids);
+          return http.Response(
+            jsonEncode({ids.first: badge.toJson()}),
+            200,
+            headers: {'content-type': 'application/json'},
+            request: request,
+          );
+        }),
+      );
+      addTearDown(client.dispose);
+      final repository = GamificationRepository(supabase: client);
+
+      expect(await repository.getFeaturedBadges([]), isEmpty);
+      expect(await repository.getFeaturedBadges(['fixture-id']), isEmpty);
+      expect(
+        await repository.getFeaturedBadges([
+          ...userIds,
+          'fixture-id',
+          userIds.first,
+        ]),
+        {userIds.first: badge, userIds.last: badge},
+      );
+      expect(batches, [
+        userIds.take(100).toList(),
+        [userIds.last],
+      ]);
+    },
+  );
+
   test('setUserIdentity maps a handle conflict to its domain exception', () {
     final repository = repositoryReturning(
       const {

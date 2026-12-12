@@ -218,6 +218,7 @@ class _SearchSheetState extends State<SearchSheet> {
         SearchSheetHit(
           kind: l10n.searchTagPerson,
           title: person.fullName,
+          userId: person.userId,
           subtitle: [
             if (person.handle case final handle? when handle.isNotEmpty)
               '@$handle',
@@ -226,12 +227,10 @@ class _SearchSheetState extends State<SearchSheet> {
           onTap: () {
             _commit(person.fullName);
             _close();
-            unawaited(
-              navigator.push(
-                FindFriendsPage.route(
-                  initialQuery: person.fullName,
-                  initialUserId: person.userId,
-                ),
+            navigator.push(
+              FindFriendsPage.route(
+                initialQuery: person.fullName,
+                initialUserId: person.userId,
               ),
             );
           },

@@ -85,6 +85,7 @@ class NinjaFindFriendsResults extends StatelessWidget {
       children: [
         for (final (index, user) in results.indexed)
           NinjaFindFriendCard(
+            userId: user.userId,
             name: user.fullName,
             subtitle: [
               if (user.handle != null) '@${user.handle}',

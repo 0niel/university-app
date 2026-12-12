@@ -2,6 +2,7 @@ part of 'ninja_invite_sheet.dart';
 
 class NinjaInviteSearchResultCard extends StatelessWidget {
   const NinjaInviteSearchResultCard({
+    required this.userId,
     required this.name,
     required this.subtitle,
     required this.invited,
@@ -9,6 +10,7 @@ class NinjaInviteSearchResultCard extends StatelessWidget {
     super.key,
   });
 
+  final String userId;
   final String name;
   final String subtitle;
   final bool invited;
@@ -37,7 +39,10 @@ class NinjaInviteSearchResultCard extends StatelessWidget {
           child: Row(
             spacing: 14,
             children: [
-              NinjaAvatar(initials: ninjaInitials(name)),
+              FeaturedBadgeAvatar(
+                userId: userId,
+                child: NinjaAvatar(initials: ninjaInitials(name)),
+              ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: .start,

@@ -2,6 +2,7 @@ import 'package:app_ui/app_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:friends_repository/friends_repository.dart';
 import 'package:rtu_mirea_app/friends/cubit/friends_list_cubit.dart';
+import 'package:rtu_mirea_app/gamification/view/featured_badge.dart';
 import 'package:rtu_mirea_app/l10n/l10n.dart';
 
 class FriendsListRow extends StatelessWidget {
@@ -34,10 +35,13 @@ class FriendsListRow extends StatelessWidget {
         if (friend.group case final group? when group.isNotEmpty) group,
         status,
       ].join(' · '),
-      leading: AppAvatar(
-        name: friend.fullName,
-        size: 44,
-        online: presence == FriendPresence.live,
+      leading: FeaturedBadgeAvatar(
+        userId: friend.userId,
+        child: AppAvatar(
+          name: friend.fullName,
+          size: 44,
+          online: presence == FriendPresence.live,
+        ),
       ),
       showChevron: false,
     );

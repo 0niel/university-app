@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:friends_repository/friends_repository.dart';
 import 'package:rtu_mirea_app/common/utils/ninja_initials.dart';
+import 'package:rtu_mirea_app/gamification/view/featured_badge.dart';
 import 'package:rtu_mirea_app/l10n/l10n.dart';
 import 'package:rtu_mirea_app/navigation/deep_links.dart';
 import 'package:share_plus/share_plus.dart';
@@ -235,6 +236,7 @@ class _NinjaInviteSheetState extends State<NinjaInviteSheet> {
           final user = _results[index];
           final group = user.group;
           return NinjaInviteSearchResultCard(
+            userId: user.userId,
             name: user.fullName,
             subtitle: [
               if (user.handle != null) '@${user.handle}',

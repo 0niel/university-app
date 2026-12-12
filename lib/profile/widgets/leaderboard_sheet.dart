@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gamification_repository/gamification_repository.dart';
 import 'package:rtu_mirea_app/config/config.dart';
+import 'package:rtu_mirea_app/gamification/view/featured_badge.dart';
 import 'package:rtu_mirea_app/l10n/l10n.dart';
 import 'package:rtu_mirea_app/profile/cubit/ninja_path_cubit.dart';
 import 'package:rtu_mirea_app/profile/cubit/profile_cubit.dart';
@@ -159,7 +160,10 @@ class _LeaderboardList extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: AppSpacing.md),
-                      AppAvatar(name: entry.displayName, size: 40),
+                      FeaturedBadgeAvatar(
+                        userId: entry.userId,
+                        child: AppAvatar(name: entry.displayName, size: 40),
+                      ),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
                         child: Text(

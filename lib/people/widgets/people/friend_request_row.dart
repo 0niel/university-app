@@ -28,7 +28,10 @@ class FriendRequestRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          NinjaAvatar(initials: ninjaInitials(request.fullName)),
+          FeaturedBadgeAvatar(
+            userId: request.userId,
+            child: NinjaAvatar(initials: ninjaInitials(request.fullName)),
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(

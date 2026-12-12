@@ -1,17 +1,20 @@
 import 'package:app_ui/app_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:rtu_mirea_app/friends/friends_layout.dart';
+import 'package:rtu_mirea_app/gamification/view/featured_badge.dart';
 
 class NinjaFindFriendCard extends StatelessWidget {
   const NinjaFindFriendCard({
     required this.name,
     required this.subtitle,
     required this.trailing,
+    this.userId,
     this.selected = false,
     super.key,
   });
 
   final String name;
+  final String? userId;
   final String subtitle;
   final Widget trailing;
   final bool selected;
@@ -43,7 +46,10 @@ class NinjaFindFriendCard extends StatelessWidget {
                         FriendsLayout.largeTextScale;
                 final identity = Row(
                   children: [
-                    AppAvatar(name: name, size: FriendsLayout.avatar),
+                    FeaturedBadgeAvatar(
+                      userId: userId,
+                      child: AppAvatar(name: name, size: FriendsLayout.avatar),
+                    ),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: Column(

@@ -1,5 +1,6 @@
 import 'package:app_ui/app_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:rtu_mirea_app/gamification/view/featured_badge.dart';
 import 'package:rtu_mirea_app/search/widgets/highlighted_title.dart';
 
 class SearchBestMatchCard extends StatelessWidget {
@@ -10,12 +11,14 @@ class SearchBestMatchCard extends StatelessWidget {
     required this.onPressed,
     super.key,
     this.subtitle,
+    this.userId,
   });
 
   final String name;
   final String query;
   final String tagLabel;
   final String? subtitle;
+  final String? userId;
   final VoidCallback onPressed;
 
   @override
@@ -65,6 +68,7 @@ class SearchBestMatchCard extends StatelessWidget {
                       ),
                     ),
                   ),
+                  FeaturedBadgeMark(userId: userId, size: 32),
                   DecoratedBox(
                     decoration: BoxDecoration(
                       color: colors.ink.withValues(alpha: .12),

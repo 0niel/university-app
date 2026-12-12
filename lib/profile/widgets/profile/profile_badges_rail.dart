@@ -12,7 +12,7 @@ class ProfileBadgesRail extends StatelessWidget {
   final List<GamificationBadge> badges;
   final int totalBadges;
   final VoidCallback? onAll;
-  final VoidCallback? onBadge;
+  final ValueChanged<GamificationBadge>? onBadge;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +30,10 @@ class ProfileBadgesRail extends StatelessWidget {
             topMargin: 28,
             bottomPadding: 14,
           ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
+          child: FeaturedBadgeSlot(onTap: onAll),
         ),
         if (badges.isEmpty)
           Padding(
@@ -49,11 +53,14 @@ class ProfileBadgesRail extends StatelessWidget {
               ),
               itemCount: badges.length,
               separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
-              itemBuilder: (context, index) => _BadgeCard(
-                badge: badges[index],
-                index: index,
-                onTap: onBadge,
-              ),
+              itemBuilder: (context, index) {
+                final badge = badges[index];
+                final onBadge = this.onBadge;
+                return _BadgeCard(
+                  badge: badge,
+                  onTap: onBadge == null ? null : () => onBadge(badge),
+                );
+              },
             ),
           ),
       ],
@@ -86,75 +93,62 @@ class ProfileBadgesRail extends StatelessWidget {
 }
 
 class _BadgeCard extends StatelessWidget {
-  const _BadgeCard({required this.badge, required this.index, this.onTap});
+  const _BadgeCard({required this.badge, this.onTap});
 
   final GamificationBadge badge;
-  final int index;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final l10n = context.l10n;
-    final (bg, fg) = !badge.isEarned
-        ? (colors.surface, colors.muted2)
-        : switch (index % 3) {
-            0 => (colors.practiceTint, colors.practice),
-            1 => (colors.lectureTint, colors.lecture),
-            _ => (colors.labTint, colors.lab),
-          };
+    final tier = BadgeTier.fromRarity(badge.rarity);
+    final fg = badge.isEarned ? tier.ink(colors) : colors.muted;
+    final bg = badge.isEarned ? colors.tintOf(fg, .10) : colors.surface;
     final sub = badge.isEarned
         ? badge.description
         : l10n.profileBadgeSoon((badge.progress * 100).round());
     final status = badge.isEarned
         ? l10n.profileBadgeEarned
         : l10n.profileBadgeLocked;
-    return Opacity(
-      opacity: badge.isEarned ? 1 : 0.6,
-      child: AppCard(
-        width: 112,
-        radius: AppRadius.row,
-        color: bg,
-        padding: const EdgeInsets.all(AppSpacing.sectionGap),
-        onTap: onTap,
-        semanticsLabel: '${badge.name}, $status, $sub',
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 36,
-              height: 36,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: colors.surface,
-                shape: BoxShape.circle,
-              ),
-              child: AppLineIconWidget(
-                AppLineIcon.trophy,
-                size: 18,
-                color: fg,
-                strokeWidth: 2.2,
-              ),
+    return AppCard(
+      width: 112,
+      radius: AppRadius.row,
+      color: bg,
+      padding: const EdgeInsets.all(AppSpacing.sectionGap),
+      onTap: onTap,
+      semanticsLabel: '${badge.name}, $status, $sub',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: colors.surface,
+              shape: BoxShape.circle,
             ),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              badge.name,
-              style: AppText.sans(
-                13,
-                FontWeight.w700,
-                height: 1.2,
-              ).copyWith(color: colors.ink),
-            ),
-            const SizedBox(height: 3),
-            Text(
-              sub,
-              style: AppText.sans(
-                11,
-                FontWeight.w500,
-              ).copyWith(color: colors.muted),
-            ),
-          ],
-        ),
+            child: BadgeGlyph(badgeId: badge.id, color: fg, size: 23),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            badge.name,
+            style: AppText.sans(
+              13,
+              FontWeight.w700,
+              height: 1.2,
+            ).copyWith(color: colors.ink),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            sub,
+            style: AppText.sans(
+              11,
+              FontWeight.w500,
+            ).copyWith(color: colors.muted),
+          ),
+        ],
       ),
     );
   }
