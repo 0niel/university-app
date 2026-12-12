@@ -77,7 +77,7 @@ void main() {
         badges: [earnedStreak],
         totalBadges: 17,
         onAll: () => allTapped++,
-        onBadge: () => badgeTapped++,
+        onBadge: (_) => badgeTapped++,
       ),
     );
 
@@ -103,7 +103,7 @@ void main() {
       ProfileBadgesRail(
         badges: [earnedStreak, earnedFriend, lockedMaterial],
         totalBadges: 17,
-        onBadge: () => opened++,
+        onBadge: (_) => opened++,
       ),
       size: const Size(320, 700),
       textScaler: const TextScaler.linear(2),

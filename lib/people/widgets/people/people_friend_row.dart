@@ -27,7 +27,10 @@ class PeopleFriendRow extends StatelessWidget {
     final group = friend.group;
     return Row(
       children: [
-        NinjaAvatar(initials: ninjaInitials(friend.fullName)),
+        FeaturedBadgeAvatar(
+          userId: friend.userId,
+          child: NinjaAvatar(initials: ninjaInitials(friend.fullName)),
+        ),
         const SizedBox(width: 12),
         Expanded(
           child: Column(

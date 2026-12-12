@@ -37,7 +37,6 @@ class NinjaPathSkeleton extends StatelessWidget {
   }
 
   Widget _badgeCategory(BuildContext context) {
-    final spec = badgeGridSpec(context);
     return Column(
       crossAxisAlignment: .stretch,
       children: [
@@ -53,17 +52,22 @@ class NinjaPathSkeleton extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.md),
-        GridView.count(
-          crossAxisCount: spec.columns,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 8,
-          crossAxisSpacing: 8,
-          childAspectRatio: spec.aspectRatio,
-          children: [
-            for (var index = 0; index < spec.columns * 2; index++)
-              _badgeTile(context),
-          ],
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final spec = badgeGridSpec(context, constraints.maxWidth);
+            return GridView.count(
+              crossAxisCount: spec.columns,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: AppSpacing.sm,
+              crossAxisSpacing: AppSpacing.sm,
+              mainAxisExtent: spec.extent,
+              children: [
+                for (var index = 0; index < spec.columns * 2; index++)
+                  _badgeTile(context),
+              ],
+            );
+          },
         ),
       ],
     );

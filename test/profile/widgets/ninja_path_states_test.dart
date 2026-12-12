@@ -126,7 +126,7 @@ void main() {
         final delegate =
             grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
         expect(delegate.crossAxisCount, 2);
-        expect(delegate.childAspectRatio, .4);
+        expect(delegate.mainAxisExtent, lessThan(220));
       },
     );
   }

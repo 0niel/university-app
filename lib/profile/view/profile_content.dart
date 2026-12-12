@@ -55,12 +55,10 @@ class _ProfileContentState extends State<_ProfileContent> {
       _scrollController.jumpTo(position.minScrollExtent);
       return;
     }
-    unawaited(
-      _scrollController.animateTo(
-        position.minScrollExtent,
-        duration: NinjaMotion.base,
-        curve: Curves.easeOutCubic,
-      ),
+    _scrollController.animateTo(
+      position.minScrollExtent,
+      duration: NinjaMotion.base,
+      curve: Curves.easeOutCubic,
     );
   }
 
@@ -143,6 +141,7 @@ class _ProfileContentState extends State<_ProfileContent> {
               ProfileIdentityRow(
                 name: _displayName(l10n),
                 meta: _meta(l10n),
+                userId: state.user.id,
                 onTap: () => showEditProfileSheet(context),
               ),
               if (isTeacher) ...[
@@ -181,7 +180,7 @@ class _ProfileContentState extends State<_ProfileContent> {
           badges: badges,
           totalBadges: state.overview.totalBadges,
           onAll: () => openNinjaPath(context),
-          onBadge: () => openNinjaPath(context),
+          onBadge: (badge) => unawaited(showBadgeDetails(context, badge)),
         ),
         if (state.hasFailed(ProfileSection.badges))
           Padding(

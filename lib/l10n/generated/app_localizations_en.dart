@@ -4813,7 +4813,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileGroupLeaderboard => 'Group leaderboard';
 
   @override
-  String get profileAchievements => 'Achievements';
+  String get profileAchievements => 'Badges';
+
+  @override
+  String get badgeTierCommon => 'Common';
+
+  @override
+  String get badgeTierRare => 'Rare';
+
+  @override
+  String get badgeTierEpic => 'Epic';
+
+  @override
+  String get badgeTierLegendary => 'Legendary';
+
+  @override
+  String get badgeFeaturedLabel => 'Featured badge';
+
+  @override
+  String get badgeFeaturedEmpty => 'Choose your badge';
+
+  @override
+  String get badgeFeaturedHint =>
+      'Your badge follows you to your profile, search and the map wherever others can see you.';
+
+  @override
+  String get badgeFeaturedChooseHint => 'Open an earned badge to feature it.';
+
+  @override
+  String get badgeEquip => 'Show on profile';
+
+  @override
+  String get badgeUnequip => 'Remove featured badge';
+
+  @override
+  String get badgeSaving => 'Saving…';
+
+  @override
+  String get badgeSaveFailed => 'Could not save your badge. Try again.';
+
+  @override
+  String get badgeFilterAll => 'All';
+
+  @override
+  String get badgeFilterEarned => 'Earned';
+
+  @override
+  String get badgeFilterLocked => 'Locked';
+
+  @override
+  String get badgeFilterEmpty => 'No badges here yet';
 
   @override
   String get profileMaxRank => 'max rank';
@@ -4837,16 +4886,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileStatStreakDays => 'day streak';
 
   @override
-  String get profileStatBadges => 'achievements';
+  String get profileStatBadges => 'badges';
 
   @override
-  String get profileBadgesSection => 'Achievements';
+  String get profileBadgesSection => 'Badges';
 
   @override
   String get profileStatGroupRank => 'rank in group';
 
   @override
-  String get profileBadgeUnlocked => 'New achievement';
+  String get profileBadgeUnlocked => 'New badge';
 
   @override
   String get profileBadgeEarned => 'Earned';
@@ -9805,7 +9854,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get profileBadgesEmpty => 'Your first achievement is close';
+  String get profileBadgesEmpty => 'Your first badge is close';
 
   @override
   String profileFriendsMeta(int count, int campus) {

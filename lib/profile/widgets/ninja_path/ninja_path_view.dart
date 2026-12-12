@@ -29,75 +29,83 @@ class _NinjaPathViewState extends State<NinjaPathView> {
 
     return Scaffold(
       backgroundColor: colors.canvas,
-      body: CustomScrollView(
-        physics: const BouncingScrollPhysics(
-          parent: AlwaysScrollableScrollPhysics(),
-        ),
-        slivers: [
-          SliverToBoxAdapter(
-            child: AppInnerHeader(
-              title: l10n.ninjaPathTitle,
-              backSemanticsLabel: l10n.back,
-              onBack: () => Navigator.of(context).pop(),
-            ),
+      body: SafeArea(
+        bottom: false,
+        child: CustomScrollView(
+          physics: const BouncingScrollPhysics(
+            parent: AlwaysScrollableScrollPhysics(),
           ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.screen,
-              24,
-              AppSpacing.screen,
-              0,
+          slivers: [
+            SliverToBoxAdapter(
+              child: AppInnerHeader(
+                title: l10n.ninjaPathTitle,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.screen,
+                ).copyWith(top: AppSpacing.md),
+                backSemanticsLabel: l10n.back,
+                onBack: () => Navigator.of(context).pop(),
+              ),
             ),
-            sliver: SliverList.list(
-              children: [
-                NinjaPathHero(
-                  xp: profile.xp,
-                  badgeCount: profileState.overview.earnedBadges,
-                  streakDays: profile.streakDays,
-                  shurikens: profile.shurikens,
-                ),
-                const SizedBox(height: AppSpacing.fieldGap),
-                AppSegmentedControl<int>(
-                  value: _tab,
-                  isOnCanvas: true,
-                  options: [
-                    AppSegmentedOption(
-                      value: 0,
-                      label: l10n.ninjaPathTabBadges,
-                    ),
-                    AppSegmentedOption(
-                      value: 1,
-                      label: l10n.ninjaPathTabQuests,
-                    ),
-                    AppSegmentedOption(
-                      value: 2,
-                      label: l10n.ninjaPathTabRating,
-                    ),
-                  ],
-                  onChanged: (value) => setState(() => _tab = value),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-              ],
-            ),
-          ),
-          SliverPadding(
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.screen,
-              0,
-              AppSpacing.screen,
-              ninjaBottomInset(context) + AppSpacing.lg,
-            ),
-            sliver: _tab == 0
-                ? const BadgesTab(key: ValueKey('badges'))
-                : SliverToBoxAdapter(
-                    child: NinjaStateSwitcher(
-                      child: _tab == 1
-                          ? const QuestsTab(key: ValueKey('quests'))
-                          : const LeaderboardTab(key: ValueKey('leaderboard')),
-                    ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.screen,
+                24,
+                AppSpacing.screen,
+                0,
+              ),
+              sliver: SliverList.list(
+                children: [
+                  NinjaPathHero(
+                    xp: profile.xp,
+                    badgeCount: profileState.overview.earnedBadges,
+                    streakDays: profile.streakDays,
+                    shurikens: profile.shurikens,
                   ),
-          ),
-        ],
+                  const SizedBox(height: AppSpacing.fieldGap),
+                  AppSegmentedControl<int>(
+                    value: _tab,
+                    isOnCanvas: true,
+                    options: [
+                      AppSegmentedOption(
+                        value: 0,
+                        label: l10n.ninjaPathTabBadges,
+                      ),
+                      AppSegmentedOption(
+                        value: 1,
+                        label: l10n.ninjaPathTabQuests,
+                      ),
+                      AppSegmentedOption(
+                        value: 2,
+                        label: l10n.ninjaPathTabRating,
+                      ),
+                    ],
+                    onChanged: (value) => setState(() => _tab = value),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                ],
+              ),
+            ),
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.screen,
+                0,
+                AppSpacing.screen,
+                ninjaBottomInset(context) + AppSpacing.lg,
+              ),
+              sliver: _tab == 0
+                  ? const BadgesTab(key: ValueKey('badges'))
+                  : SliverToBoxAdapter(
+                      child: NinjaStateSwitcher(
+                        child: _tab == 1
+                            ? const QuestsTab(key: ValueKey('quests'))
+                            : const LeaderboardTab(
+                                key: ValueKey('leaderboard'),
+                              ),
+                      ),
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }

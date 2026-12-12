@@ -21,6 +21,7 @@ import 'package:rtu_mirea_app/profile/view/ninja_path_page.dart';
 import 'package:rtu_mirea_app/profile/widgets/edit_profile_sheet.dart';
 import 'package:rtu_mirea_app/profile/widgets/guest_upgrade_sheet.dart';
 import 'package:rtu_mirea_app/profile/widgets/leaderboard_sheet.dart';
+import 'package:rtu_mirea_app/profile/widgets/ninja_path/badge_details_sheet.dart';
 import 'package:rtu_mirea_app/profile/widgets/profile/profile_widgets.dart';
 import 'package:rtu_mirea_app/profile/widgets/profile_activity_card.dart';
 import 'package:rtu_mirea_app/profile/widgets/rows/settings_rows.dart';
@@ -70,13 +71,11 @@ class ProfilePage extends StatelessWidget {
 
 void openNinjaPath(BuildContext context, {int initialTab = 0}) {
   final profileCubit = context.read<ProfileCubit>();
-  unawaited(
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => BlocProvider.value(
-          value: profileCubit,
-          child: NinjaPathPage(initialTab: initialTab),
-        ),
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => BlocProvider.value(
+        value: profileCubit,
+        child: NinjaPathPage(initialTab: initialTab),
       ),
     ),
   );

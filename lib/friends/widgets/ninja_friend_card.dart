@@ -48,10 +48,13 @@ class _NinjaFriendCard extends StatelessWidget {
             padding: const .all(AppSpacing.lg),
             child: Row(
               children: [
-                AppAvatar(
-                  name: friend.fullName,
-                  size: FriendsLayout.avatar,
-                  online: live,
+                FeaturedBadgeAvatar(
+                  userId: friend.userId,
+                  child: AppAvatar(
+                    name: friend.fullName,
+                    size: FriendsLayout.avatar,
+                    online: live,
+                  ),
                 ),
                 const SizedBox(width: AppSpacing.sectionGap),
                 Expanded(

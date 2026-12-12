@@ -325,3 +325,4 @@ flutter:
 
   assets:
     - shorebird.yaml
+    - assets/badge_glyphs/

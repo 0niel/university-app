@@ -8,11 +8,13 @@ class SearchHit {
     required this.tagLabel,
     required this.onPressed,
     this.subtitle,
+    this.userId,
   });
 
   final String name;
   final ItemType type;
   final String tagLabel;
   final String? subtitle;
+  final String? userId;
   final VoidCallback onPressed;
 }

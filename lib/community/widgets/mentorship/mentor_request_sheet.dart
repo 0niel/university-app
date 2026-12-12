@@ -10,6 +10,7 @@ import 'package:rtu_mirea_app/community/cubit/mentorship/mentorship.dart';
 import 'package:rtu_mirea_app/community/models/models.dart';
 import 'package:rtu_mirea_app/community/view/mentorship_labels.dart';
 import 'package:rtu_mirea_app/config/config.dart';
+import 'package:rtu_mirea_app/gamification/view/featured_badge.dart';
 import 'package:rtu_mirea_app/l10n/l10n.dart';
 
 class MentorRequestSheet extends StatefulWidget {
@@ -155,9 +156,12 @@ class _MentorRequestSheetState extends State<MentorRequestSheet> {
         AppListRow(
           title: widget.mentor.fullName,
           subtitle: widget.mentor.bio.isEmpty ? null : widget.mentor.bio,
-          leading: NinjaAvatar(
-            initials: ninjaInitials(widget.mentor.fullName),
-            size: 42,
+          leading: FeaturedBadgeAvatar(
+            userId: widget.mentor.userId,
+            child: NinjaAvatar(
+              initials: ninjaInitials(widget.mentor.fullName),
+              size: 42,
+            ),
           ),
         ),
       ],

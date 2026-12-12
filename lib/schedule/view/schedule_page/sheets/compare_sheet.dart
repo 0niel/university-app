@@ -2,6 +2,7 @@ import 'package:app_ui/app_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:friends_repository/friends_repository.dart';
+import 'package:rtu_mirea_app/gamification/view/featured_badge.dart';
 import 'package:rtu_mirea_app/l10n/l10n.dart';
 import 'package:rtu_mirea_app/schedule/cubit/cubit.dart';
 import 'package:rtu_mirea_app/schedule/models/models.dart';
@@ -106,7 +107,10 @@ class _CompareSheetState extends State<_CompareSheet> {
                 AppListRow(
                   title: friend.fullName,
                   subtitle: friend.group,
-                  leading: AppAvatar(name: friend.fullName, size: 40),
+                  leading: FeaturedBadgeAvatar(
+                    userId: friend.userId,
+                    child: AppAvatar(name: friend.fullName, size: 40),
+                  ),
                   strong: true,
                   trailing: _busy == friend.userId
                       ? const AppSpinner(size: 20)

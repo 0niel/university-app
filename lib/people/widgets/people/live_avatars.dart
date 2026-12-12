@@ -25,9 +25,14 @@ class _LiveAvatars extends StatelessWidget {
                   color: context.colors.surface,
                   shape: .circle,
                 ),
-                child: NinjaAvatar(
-                  initials: ninjaInitials(friend.fullName),
-                  size: 28,
+                child: FeaturedBadgeAvatar(
+                  userId: friend.userId,
+                  alignment: AlignmentDirectional.topStart,
+                  badgeSize: 13,
+                  child: NinjaAvatar(
+                    initials: ninjaInitials(friend.fullName),
+                    size: 28,
+                  ),
                 ),
               ),
             ),

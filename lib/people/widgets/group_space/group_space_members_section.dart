@@ -1,6 +1,7 @@
 import 'package:app_ui/app_ui.dart';
 import 'package:campus_repository/campus_repository.dart';
 import 'package:flutter/widgets.dart';
+import 'package:rtu_mirea_app/gamification/view/featured_badge.dart';
 import 'package:rtu_mirea_app/l10n/l10n.dart';
 
 class GroupSpaceMembersSection extends StatelessWidget {
@@ -30,7 +31,11 @@ class GroupSpaceMembersSection extends StatelessWidget {
                 width: 68,
                 child: Column(
                   children: [
-                    AppAvatar(name: member.fullName, size: 52),
+                    FeaturedBadgeAvatar(
+                      userId: member.userId,
+                      badgeSize: 22,
+                      child: AppAvatar(name: member.fullName, size: 52),
+                    ),
                     const SizedBox(height: 6),
                     Text(
                       member.isMe

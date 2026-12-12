@@ -148,7 +148,14 @@ class NinjaFriendsTab extends StatelessWidget {
       children: [
         Stack(
           children: [
-            NinjaAvatar(initials: ninjaInitials(friend.fullName), size: 56),
+            FeaturedBadgeAvatar(
+              userId: friend.userId,
+              badgeSize: 22,
+              child: NinjaAvatar(
+                initials: ninjaInitials(friend.fullName),
+                size: 56,
+              ),
+            ),
             Positioned(
               bottom: 0,
               right: 0,

@@ -2,6 +2,7 @@ import 'package:academic_calendar/academic_calendar.dart';
 import 'package:app_ui/app_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:rtu_mirea_app/gamification/view/featured_badge.dart';
 import 'package:rtu_mirea_app/l10n/l10n.dart';
 import 'package:rtu_mirea_app/navigation/routes/routes.dart';
 import 'package:rtu_mirea_app/notifications/notifications.dart';
@@ -15,12 +16,14 @@ class HomeTopRow extends StatelessWidget {
     required this.dotColor,
     required this.searchKey,
     super.key,
+    this.userId,
     this.photoUrl,
     this.level,
     this.unreadCount = 0,
   });
 
   final String userName;
+  final String? userId;
   final DateTime now;
   final Color dotColor;
   final GlobalKey searchKey;
@@ -58,32 +61,36 @@ class HomeTopRow extends StatelessWidget {
                         color: context.colors.accent,
                         imageUrl: photoUrl,
                       ),
-                      if (level != null)
-                        Positioned(
-                          right: -3,
-                          bottom: -3,
-                          child: Container(
-                            width: 18,
-                            height: 18,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: context.colors.accent,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: context.colors.canvas,
-                                width: 2,
-                              ),
-                            ),
-                            child: Text(
-                              '$level',
-                              style: AppText.sans(
-                                9,
-                                FontWeight.w800,
-                                height: 1,
-                              ).copyWith(color: context.colors.onAccent),
-                            ),
-                          ),
+                      PositionedDirectional(
+                        end: -3,
+                        bottom: -3,
+                        child: FeaturedBadgeMark.onAvatar(
+                          userId: userId,
+                          fallback: level == null
+                              ? null
+                              : Container(
+                                  width: 18,
+                                  height: 18,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: context.colors.accent,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: context.colors.canvas,
+                                      width: 2,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    '$level',
+                                    style: AppText.sans(
+                                      9,
+                                      FontWeight.w800,
+                                      height: 1,
+                                    ).copyWith(color: context.colors.onAccent),
+                                  ),
+                                ),
                         ),
+                      ),
                     ],
                   ),
                 ),

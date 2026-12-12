@@ -141,6 +141,7 @@ class FindFriendsDiscovery extends StatelessWidget {
           ),
           for (final (index, member) in groupmates.take(6).indexed)
             NinjaFindFriendCard(
+              userId: member.userId,
               name: member.fullName,
               subtitle: [
                 if (member.handle != null) '@${member.handle}',
@@ -167,6 +168,7 @@ class FindFriendsDiscovery extends StatelessWidget {
           NinjaFindFriendsSectionHeader(title: l10n.friendsMayKnow),
           for (final (index, suggestion) in suggestions.indexed)
             NinjaFindFriendCard(
+              userId: suggestion.userId,
               name: suggestion.fullName,
               subtitle: suggestion.mutualCount > 0
                   ? l10n.friendsMutual(suggestion.mutualCount)

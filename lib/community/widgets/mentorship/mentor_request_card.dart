@@ -3,6 +3,7 @@ import 'package:campus_repository/campus_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:rtu_mirea_app/common/utils/ninja_initials.dart';
 import 'package:rtu_mirea_app/community/view/mentorship_labels.dart';
+import 'package:rtu_mirea_app/gamification/view/featured_badge.dart';
 import 'package:rtu_mirea_app/l10n/l10n.dart';
 
 class MentorRequestCard extends StatelessWidget {
@@ -41,7 +42,14 @@ class MentorRequestCard extends StatelessWidget {
           Row(
             spacing: 12,
             children: [
-              NinjaAvatar(initials: ninjaInitials(request.counterpartName)),
+              FeaturedBadgeAvatar(
+                userId: request.isIncoming
+                    ? request.requesterId
+                    : request.mentorUserId,
+                child: NinjaAvatar(
+                  initials: ninjaInitials(request.counterpartName),
+                ),
+              ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: .start,

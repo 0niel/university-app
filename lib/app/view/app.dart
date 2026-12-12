@@ -28,6 +28,7 @@ import 'package:rtu_mirea_app/categories/categories.dart';
 import 'package:rtu_mirea_app/config/config.dart';
 import 'package:rtu_mirea_app/di/app_scope.dart';
 import 'package:rtu_mirea_app/feed/feed.dart';
+import 'package:rtu_mirea_app/gamification/cubit/featured_badges_cubit.dart';
 import 'package:rtu_mirea_app/home/cubit/home_cubit.dart';
 import 'package:rtu_mirea_app/nfc_pass/nfc_pass.dart';
 import 'package:rtu_mirea_app/profile/cubit/sync_preferences_cubit.dart';
@@ -155,6 +156,21 @@ class App extends StatelessWidget {
                     }
                   },
                 )..add(const AppOpened()),
+              ),
+              BlocProvider(
+                create: (context) {
+                  final app = context.read<AppBloc>();
+                  String? viewerId(AppState state) =>
+                      state.status.isLoggedIn && !state.user.isGuest
+                      ? state.user.id
+                      : null;
+                  return FeaturedBadgesCubit(
+                    viewerId: viewerId(app.state),
+                    viewerChanges: app.stream.map(viewerId),
+                    lookup: appScope.gamificationRepository.getFeaturedBadges,
+                    save: appScope.gamificationRepository.setFeaturedBadge,
+                  );
+                },
               ),
               BlocProvider(
                 create: (_) => AnalyticsBloc(

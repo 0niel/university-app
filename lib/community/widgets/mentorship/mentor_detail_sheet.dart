@@ -2,6 +2,7 @@ import 'package:app_ui/app_ui.dart';
 import 'package:campus_repository/campus_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:rtu_mirea_app/community/view/mentorship_labels.dart';
+import 'package:rtu_mirea_app/gamification/view/featured_badge.dart';
 import 'package:rtu_mirea_app/l10n/l10n.dart';
 
 class MentorDetailSheet extends StatelessWidget {
@@ -24,7 +25,11 @@ class MentorDetailSheet extends StatelessWidget {
       children: [
         Row(
           children: [
-            AppAvatar(name: mentor.fullName, size: 56),
+            FeaturedBadgeAvatar(
+              userId: mentor.userId,
+              badgeSize: 24,
+              child: AppAvatar(name: mentor.fullName, size: 56),
+            ),
             if (metadata.isNotEmpty) ...[
               const SizedBox(width: AppSpacing.md),
               Expanded(

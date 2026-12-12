@@ -124,10 +124,12 @@ class NinjaAvatarGroupItem {
   const NinjaAvatarGroupItem(
     this.initials, {
     this.tone = NinjaAvatarTone.surface,
+    this.wrapAvatar,
   });
 
   final String initials;
   final NinjaAvatarTone tone;
+  final Widget Function(Widget avatar)? wrapAvatar;
 }
 
 class NinjaAvatarGroup extends StatelessWidget {
@@ -157,8 +159,7 @@ class NinjaAvatarGroup extends StatelessWidget {
     final step = ringed - effectiveOverlap;
 
     final entries = <Widget>[
-      for (final item in items)
-        NinjaAvatar(initials: item.initials, size: size, tone: item.tone),
+      for (final item in items) _avatar(item),
       if (overflowCount > 0)
         Container(
           width: size,
@@ -196,5 +197,14 @@ class NinjaAvatarGroup extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Widget _avatar(NinjaAvatarGroupItem item) {
+    final avatar = NinjaAvatar(
+      initials: item.initials,
+      size: size,
+      tone: item.tone,
+    );
+    return item.wrapAvatar?.call(avatar) ?? avatar;
   }
 }

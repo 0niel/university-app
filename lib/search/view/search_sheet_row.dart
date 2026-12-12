@@ -1,5 +1,6 @@
 import 'package:app_ui/app_ui.dart';
 import 'package:flutter/widgets.dart';
+import 'package:rtu_mirea_app/gamification/view/featured_badge.dart';
 
 class SearchSheetRow extends StatelessWidget {
   const SearchSheetRow({required this.hit, super.key});
@@ -59,6 +60,7 @@ class SearchSheetRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.md),
+            FeaturedBadgeMark(userId: hit.userId),
             AppLineIconWidget(
               AppLineIcon.chevronR,
               size: AppIconSize.sm,
@@ -77,11 +79,13 @@ class SearchSheetHit {
     required this.title,
     required this.onTap,
     this.subtitle,
+    this.userId,
   });
 
   final String kind;
   final String title;
   final String? subtitle;
+  final String? userId;
   final VoidCallback onTap;
 }
 

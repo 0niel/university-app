@@ -2,12 +2,14 @@ part of 'ninja_friend_requests_sheet.dart';
 
 class _RequestCard extends StatelessWidget {
   const _RequestCard({
+    required this.userId,
     required this.fullName,
     required this.group,
     required this.busy,
     required this.onRespond,
   });
 
+  final String userId;
   final String fullName;
   final String? group;
   final bool busy;
@@ -29,7 +31,10 @@ class _RequestCard extends StatelessWidget {
           padding: const .all(AppSpacing.lg),
           child: Row(
             children: [
-              AppAvatar(name: fullName, size: FriendsLayout.avatar),
+              FeaturedBadgeAvatar(
+                userId: userId,
+                child: AppAvatar(name: fullName, size: FriendsLayout.avatar),
+              ),
               const SizedBox(width: AppSpacing.sectionGap),
               Expanded(
                 child: Column(

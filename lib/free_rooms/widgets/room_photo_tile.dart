@@ -3,6 +3,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:campus_repository/campus_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:rtu_mirea_app/free_rooms/utils/relative_time.dart';
+import 'package:rtu_mirea_app/gamification/view/featured_badge.dart';
 import 'package:rtu_mirea_app/l10n/l10n.dart';
 
 class RoomPhotoTile extends StatelessWidget {
@@ -123,7 +124,11 @@ class RoomPhotoCaption extends StatelessWidget {
     final author = photo.authorName.isEmpty ? l10n.unknown : photo.authorName;
     return Row(
       children: [
-        AppAvatar(name: author, size: 22),
+        FeaturedBadgeAvatar(
+          userId: photo.authorName.isEmpty ? null : photo.createdBy,
+          badgeSize: 13,
+          child: AppAvatar(name: author, size: 22),
+        ),
         const SizedBox(width: AppSpacing.xs),
         Expanded(
           child: Text(

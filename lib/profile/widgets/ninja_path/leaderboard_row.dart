@@ -46,7 +46,10 @@ class _LeaderboardRow extends StatelessWidget {
                     ),
               ),
             ),
-            AppAvatar(name: entry.displayName, size: 40),
+            FeaturedBadgeAvatar(
+              userId: entry.userId,
+              child: AppAvatar(name: entry.displayName, size: 40),
+            ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Text(

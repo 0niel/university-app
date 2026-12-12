@@ -67,7 +67,10 @@ class NinjaStudyGroupMemberRow extends StatelessWidget {
         child: Row(
           spacing: 14,
           children: [
-            NinjaAvatar(initials: ninjaInitials(member.fullName)),
+            FeaturedBadgeAvatar(
+              userId: member.userId,
+              child: NinjaAvatar(initials: ninjaInitials(member.fullName)),
+            ),
             Expanded(
               child: Column(
                 crossAxisAlignment: .start,
