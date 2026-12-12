@@ -41,38 +41,28 @@ class BadgesTab extends StatelessWidget {
           previous.badgesStatus != current.badgesStatus ||
           !listEquals(previous.badges, current.badges) ||
           previous.recentlyUnlocked != current.recentlyUnlocked,
-      builder: (context, state) {
-        return TweenAnimationBuilder<double>(
-          key: ValueKey(state.badgesStatus),
-          tween: Tween(begin: 0, end: 1),
-          duration: NinjaMotion.of(context),
-          curve: Curves.easeOutCubic,
-          builder: (context, opacity, child) =>
-              SliverOpacity(opacity: opacity, sliver: child),
-          child: switch (state.badgesStatus) {
-            .initial || .loading => const SliverToBoxAdapter(
-              child: NinjaPathSkeleton.badges(key: ValueKey('badges-loading')),
-            ),
-            .error => SliverToBoxAdapter(
-              child: NinjaPathTabError(
-                key: const ValueKey('badges-error'),
-                onRetry: () =>
-                    unawaited(context.read<NinjaPathCubit>().loadBadges()),
-              ),
-            ),
-            .loaded when state.badges.isEmpty => const SliverToBoxAdapter(
-              child: NinjaPathTabEmpty(
-                key: ValueKey('badges-empty'),
-                icon: AppLineIcon.trophy,
-              ),
-            ),
-            .loaded => _BadgesContent(
-              key: const ValueKey('badges-content'),
-              badges: state.badges,
-              recentlyUnlocked: state.recentlyUnlocked,
-            ),
-          },
-        );
+      builder: (context, state) => switch (state.badgesStatus) {
+        .initial || .loading => const SliverToBoxAdapter(
+          child: NinjaPathSkeleton.badges(key: ValueKey('badges-loading')),
+        ),
+        .error => SliverToBoxAdapter(
+          child: NinjaPathTabError(
+            key: const ValueKey('badges-error'),
+            onRetry: () =>
+                unawaited(context.read<NinjaPathCubit>().loadBadges()),
+          ),
+        ),
+        .loaded when state.badges.isEmpty => const SliverToBoxAdapter(
+          child: NinjaPathTabEmpty(
+            key: ValueKey('badges-empty'),
+            icon: AppLineIcon.trophy,
+          ),
+        ),
+        .loaded => _BadgesContent(
+          key: const ValueKey('badges-content'),
+          badges: state.badges,
+          recentlyUnlocked: state.recentlyUnlocked,
+        ),
       },
     );
   }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:discourse_api_client/discourse_api_client.dart';
@@ -7,6 +8,90 @@ import 'package:test/test.dart';
 
 void main() {
   group('DiscourseApiClient', () {
+    test('a fast direct response skips the backup', () async {
+      var requests = 0;
+      final client = DiscourseApiClient(
+        baseUrl: 'https://example.com',
+        httpClient: MockClient(
+          (_) async =>
+              http.Response.bytes(utf8.encode(jsonEncode(_topJson())), 200),
+        ),
+        hotFallback: () async {
+          requests++;
+          return _topJson();
+        },
+      );
+      expect((await client.getHot()).topicList.topics.single.id, 42);
+      expect(requests, 0);
+    });
+
+    test('only the first page can use the backup when offline', () async {
+      var requests = 0;
+      final client = DiscourseApiClient(
+        baseUrl: 'https://example.com',
+        httpClient: MockClient(
+          (_) async => throw http.ClientException('offline'),
+        ),
+        hotFallback: () async {
+          requests++;
+          return _topJson();
+        },
+      );
+      expect((await client.getHot()).topicList.topics.single.id, 42);
+      await expectLater(
+        client.getHot(page: 1),
+        throwsA(isA<http.ClientException>()),
+      );
+      expect(requests, 1);
+    });
+
+    test('a stalled request does not block the backup', () async {
+      final pending = Completer<http.Response>();
+      final client = DiscourseApiClient(
+        baseUrl: 'https://example.com',
+        httpClient: MockClient((_) => pending.future),
+        hotFallback: () async => _topJson(),
+      );
+      final hot = await client.getHot().timeout(const Duration(seconds: 5));
+      expect(hot.topicList.topics.single.id, 42);
+      pending.completeError(http.ClientException('late failure'));
+    });
+
+    test('reports an error when both requests fail', () async {
+      final client = DiscourseApiClient(
+        baseUrl: 'https://example.com',
+        httpClient: MockClient(
+          (_) async => throw http.ClientException('offline'),
+        ),
+        hotFallback: () async => throw const FormatException(),
+      );
+      await expectLater(client.getHot(), throwsA(isA<Exception>()));
+    });
+
+    test('hot topics paginate without a ranking period', () async {
+      final body = _topJson();
+      (body['topic_list'] as Map<String, dynamic>)
+        ..remove('for_period')
+        ..['more_topics_url'] = '/hot?page=2';
+      final client = DiscourseApiClient(
+        baseUrl: 'https://example.com',
+        httpClient: MockClient((request) async {
+          expect(request.url.path, '/hot.json');
+          expect(request.url.queryParameters, {'page': '1'});
+          return http.Response.bytes(
+            utf8.encode(jsonEncode(body)),
+            200,
+            headers: const {'content-type': 'application/json; charset=utf-8'},
+          );
+        }),
+      );
+
+      final hot = await client.getHot(page: 1);
+      expect(hot.topicList.forPeriod, isNull);
+      expect(hot.topicList.moreTopicsUrl, '/hot?page=2');
+      expect(hot.topicList.topics.single.id, 42);
+    });
+
     test('top topics use a wider period and explicit page', () async {
       final client = DiscourseApiClient(
         baseUrl: 'https://example.com',

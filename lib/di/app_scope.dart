@@ -29,6 +29,7 @@ import 'package:rtu_mirea_app/main/bootstrap/package_info_initializer.dart';
 import 'package:rtu_mirea_app/main/bootstrap/shared_preferences_initializer.dart';
 import 'package:rtu_mirea_app/main/bootstrap/supabase_initializer.dart';
 import 'package:rtu_mirea_app/notifications/data/notification_inbox_repository.dart';
+import 'package:rtu_mirea_app/top_discussions/data/forum_feed_store.dart';
 import 'package:schedule_exporter_repository/schedule_exporter_repository.dart';
 import 'package:schedule_repository/schedule_repository.dart';
 import 'package:secure_storage/secure_storage.dart';
@@ -186,10 +187,20 @@ class AppScopeContainer extends ScopeContainer implements AppScope {
     () => PreferencesRepository(supabaseClient: _supabaseClientDep.get),
   );
   late final Dep<CommunityRepository> _communityRepositoryDep = dep(
-    () => CommunityRepository(
-      discourseBaseUrl: _universityConfigDep.get.communityForumUrl,
-    ),
+    () {
+      final feed = ForumFeedStore(
+        forum: _universityConfigDep.get.communityForumUrl,
+        storage: _persistentStorageDep.get,
+        client: _supabaseClientDep.get,
+      );
+      return CommunityRepository(
+        discourseBaseUrl: feed.forum,
+        cache: feed,
+        hotFallback: feed.hotFallback,
+      );
+    },
   );
+
   late final Dep<CommunityCatalogRepository> _communityCatalogRepositoryDep =
       dep(
         () => CommunityCatalogRepository(

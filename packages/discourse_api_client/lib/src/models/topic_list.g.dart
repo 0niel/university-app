@@ -8,7 +8,7 @@ part of 'topic_list.dart';
 
 _TopicList _$TopicListFromJson(Map<String, dynamic> json) => _TopicList(
   canCreateTopic: json['can_create_topic'] as bool,
-  forPeriod: json['for_period'] as String,
+  forPeriod: json['for_period'] as String?,
   perPage: (json['per_page'] as num).toInt(),
   topTags: json['top_tags'] as List<dynamic>,
   topics: (json['topics'] as List<dynamic>)

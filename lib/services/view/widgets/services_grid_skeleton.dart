@@ -16,14 +16,16 @@ class ServicesGridSkeleton extends StatelessWidget {
           children: [
             for (var index = 0; index < 2; index++)
               ServicesGrid.row(
-                0,
+                index * columns,
                 columns,
-                columns,
-                (_, _) => const SizedBox(
-                  height: 48,
+                columns * 2,
+                (_, _) => const AppCard(
+                  height: 60,
+                  radius: AppRadius.field,
+                  padding: EdgeInsets.all(AppSpacing.gap),
                   child: Row(
                     children: [
-                      NinjaSkeleton(width: 30, height: 30),
+                      NinjaSkeleton(width: 36, height: 36),
                       SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: NinjaSkeleton.bar(height: 14),

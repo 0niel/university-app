@@ -29,6 +29,9 @@ void main() {
     setUp(() {
       communityRepository = MockCommunityRepository();
       when(
+        communityRepository.readCachedTopTopics,
+      ).thenAnswer((_) async => null);
+      when(
         () => communityRepository.getTopTopics(),
       ).thenAnswer((_) async => response);
     });
@@ -110,6 +113,26 @@ void main() {
     });
 
     group('DiscourseTopTopicsRequested', () {
+      blocTest<DiscourseBloc, DiscourseState>(
+        'keeps recent topics visible when the live forum is unavailable',
+        setUp: () {
+          when(
+            communityRepository.readCachedTopTopics,
+          ).thenAnswer((_) async => response);
+          when(
+            communityRepository.getTopTopics,
+          ).thenThrow(GetTopTopicsFailure(Exception('offline')));
+        },
+        build: buildBloc,
+        act: (bloc) => bloc.add(const DiscourseTopTopicsRequested()),
+        expect: () => const [
+          DiscourseState(status: DiscourseStatus.loading),
+          DiscourseState(status: DiscourseStatus.loading, topTopics: response),
+          DiscourseState(status: DiscourseStatus.failure, topTopics: response),
+        ],
+        errors: () => [isA<GetTopTopicsFailure>()],
+      );
+
       blocTest<DiscourseBloc, DiscourseState>(
         'emits [loading, loaded] with topics when getTopTopics succeeds',
         build: buildBloc,

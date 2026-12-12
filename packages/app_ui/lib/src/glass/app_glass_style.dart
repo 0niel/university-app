@@ -20,9 +20,9 @@ abstract final class AppGlassStyle {
     intensity: .65,
   );
   static const _darkFloatingRim = LiquidGlassLight.specular(
-    thickness: .6,
-    sharpness: .08,
-    intensity: .12,
+    thickness: 1.1,
+    sharpness: .18,
+    intensity: .27,
   );
   static const _noRim = LiquidGlassLight.specular(thickness: 0, intensity: 0);
   static const _noGlow = LiquidGlassLight.glow(thickness: 0, intensity: 0);
@@ -47,25 +47,25 @@ abstract final class AppGlassStyle {
     final (opacity, blur, refraction, band) = switch (role) {
       AppGlassRole.content => (colors.isDark ? .94 : .97, 0.0, 1.0, 0.0),
       AppGlassRole.control => (
-        colors.isDark ? .92 : .94,
+        colors.isDark ? .79 : .75,
         0.0,
-        colors.isDark ? 1.006 : 1.019,
-        colors.isDark ? 4.0 : 12.0,
+        colors.isDark ? 1.014 : 1.019,
+        colors.isDark ? 7.0 : 12.0,
       ),
-      AppGlassRole.pinned => (colors.isDark ? .94 : .96, 6.0, 1.0, 0.0),
+      AppGlassRole.pinned => (colors.isDark ? .90 : .91, 6.0, 1.0, 0.0),
       AppGlassRole.navigation => (
-        colors.isDark ? .95 : .96,
-        0.0,
-        colors.isDark ? 1.004 : 1.016,
-        colors.isDark ? 4.0 : 12.0,
+        colors.isDark ? .73 : .69,
+        5.0,
+        1.026,
+        10.0,
       ),
       AppGlassRole.overlay => (
-        colors.isDark ? .97 : .98,
+        colors.isDark ? .91 : .92,
         0.0,
-        colors.isDark ? 1.003 : 1.012,
-        colors.isDark ? 3.0 : 12.0,
+        colors.isDark ? 1.010 : 1.012,
+        colors.isDark ? 7.0 : 12.0,
       ),
-      AppGlassRole.sheet => (colors.isDark ? .96 : .97, 6.0, 1.0, 0.0),
+      AppGlassRole.sheet => (colors.isDark ? .91 : .92, 6.0, 1.0, 0.0),
     };
     return LiquidGlassStyle(
       shape: LiquidGlassShape.roundedRectangle(cornerRadius: radius),

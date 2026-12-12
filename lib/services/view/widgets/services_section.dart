@@ -35,8 +35,7 @@ class ServicesSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final title = AppSectionTitle(
       title: section.title,
-      topMargin: AppSpacing.xl,
-      bottomPadding: AppSpacing.xs,
+      topMargin: AppSpacing.xlg,
     );
     return _sliver
         ? SliverMainAxisGroup(

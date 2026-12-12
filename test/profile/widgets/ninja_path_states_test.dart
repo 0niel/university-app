@@ -161,6 +161,10 @@ void main() {
           find.byType(Scrollable).first,
         )
         .position;
+    final first = tester.widget<BadgeTile>(find.byType(BadgeTile).first);
+    position.jumpTo(24);
+    await tester.pump();
+    expect(tester.widget<BadgeTile>(find.byType(BadgeTile).first), same(first));
     position.jumpTo(position.maxScrollExtent);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('badge-299')), findsOneWidget);

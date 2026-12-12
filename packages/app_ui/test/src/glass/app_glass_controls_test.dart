@@ -24,7 +24,7 @@ void main() {
       expect(pinned.refractionIndex, 1);
       expect(pinned.refractionWidth, 0);
       expect(pinned.blur, greaterThan(0));
-      expect(navigation.blur, 0);
+      expect(navigation.blur, inInclusiveRange(3, 6));
       expect(control.blur, 0);
       expect(pinned.color.a, greaterThanOrEqualTo(.9));
       expect(pinned.specular!.thickness, 0);
@@ -36,13 +36,13 @@ void main() {
             ? inExclusiveRange(1, 1.015)
             : inExclusiveRange(1.015, 1.02),
       );
-      expect(navigation.refractionIndex, lessThan(control.refractionIndex));
+      expect(navigation.refractionIndex, greaterThan(control.refractionIndex));
       expect(navigation.refractionIndex, greaterThan(overlay.refractionIndex));
       expect(overlay.refractionIndex, greaterThan(1));
-      expect(navigation.color.a, inExclusiveRange(.94, .97));
+      expect(navigation.color.a, inExclusiveRange(.65, .76));
       expect(overlay.color.a, greaterThanOrEqualTo(.9));
       expect(overlay.color.a, greaterThan(navigation.color.a));
-      expect(navigation.color.a, greaterThan(control.color.a));
+      expect(navigation.color.a, lessThan(control.color.a));
       expect(
         AppGlassStyle.floatingRim.intensity,
         greaterThan(AppGlassStyle.rim.intensity),
@@ -63,7 +63,7 @@ void main() {
             inExclusiveRange(0, AppGlassStyle.rim.thickness),
           );
           expect(surface.glow!.thickness, 0);
-          expect(surface.refractionWidth, inExclusiveRange(0, 8));
+          expect(surface.refractionWidth, inInclusiveRange(6, 12));
         } else {
           expect(surface.specular, AppGlassStyle.floatingRim);
           expect(surface.refractionWidth, inInclusiveRange(8, 12));
@@ -160,7 +160,7 @@ void main() {
           lens.style.refractionWidth,
           dark ? inExclusiveRange(0, 8) : inInclusiveRange(8, 16),
         );
-        expect(lens.style.color.a, inInclusiveRange(.92, .94));
+        expect(lens.style.color.a, inInclusiveRange(.72, .82));
         if (dark) {
           expect(
             lens.style.specular!.intensity,
@@ -305,7 +305,7 @@ void main() {
           if (highContrast) {
             expect(contrast(pixels[0], pixels[2]), greaterThan(3));
           } else {
-            expect(pixels[1].r - pixels[0].r, inInclusiveRange(.04, .085));
+            expect(pixels[1].r - pixels[0].r, inInclusiveRange(.16, .26));
           }
           for (final pixel in pixels.take(2)) {
             expect(contrast(pixel, colors.ink), greaterThan(4.5));

@@ -12,6 +12,7 @@ import 'package:rtu_mirea_app/home/cubit/home_stories_cubit.dart';
 import 'package:rtu_mirea_app/home/view/home_dashboard_content.dart';
 import 'package:rtu_mirea_app/home/view/home_dashboard_metrics.dart';
 import 'package:rtu_mirea_app/navigation/tab_reselect_notifier.dart';
+import 'package:rtu_mirea_app/profile/cubit/ui_preferences_cubit.dart';
 import 'package:rtu_mirea_app/promo/promo.dart';
 import 'package:rtu_mirea_app/schedule/schedule.dart';
 import 'package:rtu_mirea_app/schedule/view/schedule_page/schedule_clock_ticker.dart';
@@ -44,8 +45,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage>
     super.initState();
     TabReselectNotifier.instance.addListener(_onTabReselect);
     _deadlines = DeadlinesCubit(repository: context.read());
-    _discourse = DiscourseBloc(context.read())
-      ..add(const DiscourseTopTopicsRequested());
+    _discourse = DiscourseBloc(context.read());
     _gamification = HomeGamificationCubit(context.read());
     _identity = HomeIdentityCubit(
       context.read(),
@@ -87,8 +87,14 @@ class _HomeDashboardPageState extends State<HomeDashboardPage>
   @override
   bool get isClockTickNeeded => true;
 
+  bool get _showDiscussions => context
+      .read<UiPreferencesCubit>()
+      .state
+      .isSectionEnabled(HomeSection.trending);
+
   @override
   void onClockTick() {
+    if (_showDiscussions) _discourse.refreshIfStale();
     final next = clock.now();
     if (DateUtils.isSameDay(next, _now) &&
         next.hour == _now.hour &&
@@ -115,12 +121,10 @@ class _HomeDashboardPageState extends State<HomeDashboardPage>
         MediaQuery.accessibleNavigationOf(context)) {
       _scrollController.jumpTo(0);
     } else {
-      unawaited(
-        _scrollController.animateTo(
-          0,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOutCubic,
-        ),
+      _scrollController.animateTo(
+        0,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOutCubic,
       );
     }
   }
@@ -132,13 +136,14 @@ class _HomeDashboardPageState extends State<HomeDashboardPage>
       _gamification.load(),
       _identity.load(),
       _loadChanges(force: true),
-      _discourse.stream
-          .firstWhere(
-            (state) =>
-                state.status == DiscourseStatus.loaded ||
-                state.status == DiscourseStatus.failure,
-          )
-          .then<void>((_) => null),
+      if (_showDiscussions)
+        _discourse.stream
+            .firstWhere(
+              (state) =>
+                  state.status == DiscourseStatus.loaded ||
+                  state.status == DiscourseStatus.failure,
+            )
+            .then<void>((_) => null),
       if (homeWaitsForScheduleRefresh(schedule.state.selectedSchedule))
         schedule.stream
             .firstWhere(
@@ -149,7 +154,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage>
             .then<void>((_) => null),
     ];
     schedule.add(const SelectedScheduleRefreshRequested(manual: true));
-    _discourse.add(const DiscourseTopTopicsRequested());
+    if (_showDiscussions) _discourse.add(const DiscourseTopTopicsRequested());
     await Future.wait(
       waits.map(
         (future) => future

@@ -73,33 +73,40 @@ class _RecentMiniApp extends StatelessWidget {
       semanticsButton: true,
       haptics: true,
       onTap: onOpen,
-      child: Column(
-        children: [
-          MiniAppIconTile(
-            emoji: app.iconEmoji,
-            iconUrl: app.iconUrl,
-            accent: MiniAppIconTile.resolveAccent(
-              app.accentColor,
-              fallback: colors.accent,
+      child: AppCard(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.xs,
+          vertical: AppSpacing.md,
+        ),
+        radius: AppRadius.lg,
+        child: Column(
+          children: [
+            MiniAppIconTile(
+              emoji: app.iconEmoji,
+              iconUrl: app.iconUrl,
+              accent: MiniAppIconTile.resolveAccent(
+                app.accentColor,
+                fallback: colors.accent,
+              ),
+              size: _RecentMiniApps.iconSize,
             ),
-            size: _RecentMiniApps.iconSize,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: _RecentMiniApps.labelHeight(context),
+            const SizedBox(height: AppSpacing.sm),
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: _RecentMiniApps.labelHeight(context),
+              ),
+              child: Text(
+                app.name,
+                maxLines: _RecentMiniApps.labelLines,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: AppText.compact.copyWith(color: colors.ink),
+              ),
             ),
-            child: Text(
-              app.name,
-              maxLines: _RecentMiniApps.labelLines,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: AppText.compact.copyWith(color: colors.ink),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          MiniAppCardMeta(app: app, stacked: true),
-        ],
+            const SizedBox(height: AppSpacing.xs),
+            MiniAppCardMeta(app: app, stacked: true),
+          ],
+        ),
       ),
     );
   }

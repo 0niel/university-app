@@ -31,7 +31,8 @@ class AppGlassLens extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = AppGlassTheme.of(context).enabled;
-    if (AppGlassBackend.compositesGlass) {
+    if (AppGlassBackend.compositesGlass ||
+        (inlineControl && Scrollable.maybeOf(context) != null)) {
       final corners = BorderRadius.circular(borderRadius);
       return ClipRRect(
         borderRadius: corners,
@@ -53,19 +54,6 @@ class AppGlassLens extends StatelessWidget {
     final Widget background;
     if (!enabled) {
       background = ColoredBox(color: fallbackColor);
-    } else if (inlineControl && Scrollable.maybeOf(context) != null) {
-      background = DecoratedBox(
-        decoration: BoxDecoration(
-          color: style.color,
-          borderRadius: BorderRadius.circular(borderRadius),
-          border: MediaQuery.highContrastOf(context)
-              ? Border.all(
-                  color: context.colors.ink.withValues(alpha: .7),
-                  width: 1.25,
-                )
-              : null,
-        ),
-      );
     } else if (style.liteGlass) {
       final glass = AppGlassLite(
         shape:

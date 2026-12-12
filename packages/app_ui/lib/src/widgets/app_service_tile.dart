@@ -3,6 +3,7 @@ import 'package:app_ui/src/glass/app_glass_surface.dart';
 import 'package:app_ui/src/ninja/surfaces/ninja_skeleton.dart';
 import 'package:app_ui/src/spacing/app_spacing.dart';
 import 'package:app_ui/src/typography/typography.dart';
+import 'package:app_ui/src/widgets/app_card.dart';
 import 'package:app_ui/src/widgets/app_line_icon.dart';
 import 'package:app_ui/src/widgets/app_pressable.dart';
 import 'package:flutter/widgets.dart';
@@ -180,19 +181,17 @@ class AppServiceShortcut extends StatelessWidget {
       semanticsButton: true,
       enabled: onTap != null,
       onTap: onTap,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minHeight: detail != null && !compact
-              ? 60
-              : compact
-              ? AppControlSize.touchTarget
-              : 48,
+      child: AppCard(
+        radius: AppRadius.field,
+        padding: EdgeInsets.symmetric(
+          horizontal: detail == null ? AppSpacing.gap : AppSpacing.md,
+          vertical: compact ? AppSpacing.sm : AppSpacing.gap,
         ),
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            vertical: detail != null && !compact
-                ? AppSpacing.sm
-                : AppSpacing.xs,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: compact
+                ? AppControlSize.iconTile
+                : AppControlSize.iconTileMedium,
           ),
           child: Row(
             spacing: AppSpacing.sm,
@@ -207,7 +206,7 @@ class AppServiceShortcut extends StatelessWidget {
                       end: -3,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: colors.canvas,
+                          color: colors.surface,
                           shape: BoxShape.circle,
                         ),
                         child: AppLineIconWidget(
@@ -229,17 +228,14 @@ class AppServiceShortcut extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: AppText.heading.copyWith(color: colors.ink),
+                      style: AppText.bodyStrong.copyWith(color: colors.ink),
                       maxLines: lines,
                       overflow: overflow,
                     ),
                     if (detail != null)
                       Text(
                         detail,
-                        style: (compact ? AppText.subtext : AppText.bodyRegular)
-                            .copyWith(
-                              color: colors.muted,
-                            ),
+                        style: AppText.subtext.copyWith(color: colors.muted),
                         maxLines: lines,
                         overflow: overflow,
                       ),

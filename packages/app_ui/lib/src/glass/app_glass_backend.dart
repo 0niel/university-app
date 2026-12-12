@@ -12,6 +12,8 @@ abstract final class AppGlassBackend {
   static bool get compositesGlass =>
       compositingOverride ?? capability.compositesGlass;
 
+  static bool get compositesSheets => capability.compositesSheets;
+
   @visibleForTesting
   static bool? compositingOverride;
 

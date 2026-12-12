@@ -156,7 +156,7 @@ class _HomeDashboardContentState extends State<HomeDashboardContent> {
         child: child,
       ),
     );
-    return AppAmbientBackground(
+    return AppStatusBarViewport(
       child: Stack(
         children: [
           ListView(

@@ -1,5 +1,7 @@
 import 'package:app_ui/src/spacing/app_spacing.dart';
+import 'package:app_ui/src/widgets/app_icon_tile.dart';
 import 'package:app_ui/src/widgets/app_line_icon.dart';
+import 'package:app_ui/src/widgets/app_list_group.dart';
 import 'package:app_ui/src/widgets/app_list_row.dart';
 import 'package:app_ui/src/widgets/app_section_title.dart';
 import 'package:flutter/widgets.dart';
@@ -12,7 +14,7 @@ class AppCategorySection extends StatelessWidget {
   });
 
   static const double titleTopMargin = AppSpacing.xlg;
-  static const double titleBottomPadding = AppSpacing.sm;
+  static const double titleBottomPadding = AppSpacing.md;
 
   final String title;
   final List<AppCategoryRow> rows;
@@ -26,10 +28,14 @@ class AppCategorySection extends StatelessWidget {
           child: AppSectionTitle(
             title: title,
             topMargin: titleTopMargin,
-            bottomPadding: titleBottomPadding,
           ),
         ),
-        SliverList.list(children: rows),
+        AppSliverListGroup(
+          dividerIndent:
+              AppSpacing.lg + AppCategoryRow.iconSize + AppSpacing.md,
+          itemCount: rows.length,
+          itemBuilder: (_, index) => rows[index],
+        ),
       ],
     ),
   );
@@ -43,7 +49,7 @@ class AppCategoryRow extends StatelessWidget {
     super.key,
   });
 
-  static const double iconSize = AppIconSize.md;
+  static const double iconSize = AppControlSize.iconTile;
 
   final String title;
   final AppLineIcon icon;
@@ -53,9 +59,8 @@ class AppCategoryRow extends StatelessWidget {
   Widget build(BuildContext context) => AppListRow(
     title: title,
     titleMaxLines: null,
-    leading: AppLineIconWidget(icon, size: iconSize),
-    isFirst: true,
-    horizontalPadding: 0,
+    leading: AppIconTile(icon: icon, iconSize: AppIconSize.md),
+    dense: true,
     strong: true,
     onTap: onTap,
   );

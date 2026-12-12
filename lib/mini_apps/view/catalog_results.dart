@@ -83,9 +83,10 @@ class _CatalogAppPages extends StatelessWidget {
     if (columnCount == 1) {
       return SliverPadding(
         padding: insets,
-        sliver: SliverList.builder(
+        sliver: AppSliverListGroup(
           itemCount: apps.length,
           itemBuilder: (_, index) => entry(index),
+          dividerIndent: AppSpacing.lg + iconSize + AppSpacing.md,
         ),
       );
     }
@@ -101,9 +102,14 @@ class _CatalogAppPages extends StatelessWidget {
         padding: insets,
         child: Wrap(
           spacing: AppSpacing.lg,
+          runSpacing: AppSpacing.cardGap,
           children: [
             for (var i = start; i < end; i++)
-              SizedBox(width: tileWidth, child: entry(i)),
+              AppCard(
+                width: tileWidth,
+                padding: EdgeInsets.zero,
+                child: entry(i),
+              ),
           ],
         ),
       );
@@ -118,7 +124,7 @@ class _CatalogAppPages extends StatelessWidget {
     );
     return SliverToBoxAdapter(
       child: _CatalogPager(
-        height: maxRows * maxRowHeight,
+        height: maxRows * maxRowHeight + (maxRows - 1) * AppSpacing.cardGap,
         pages: pages,
         buildPage: buildPage,
       ),
@@ -210,7 +216,6 @@ class _CatalogAppEntry extends StatelessWidget {
         titleMaxLines: 2,
         subtitle: description.isEmpty ? null : description,
         footer: MiniAppCardMeta(app: app),
-        horizontalPadding: 0,
         strong: true,
         isFirst: true,
         showChevron: false,

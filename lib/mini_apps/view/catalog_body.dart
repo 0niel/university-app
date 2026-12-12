@@ -54,10 +54,7 @@ class _CatalogBody extends StatelessWidget {
           ),
         if (featured != null && otherApps.isNotEmpty)
           SliverToBoxAdapter(
-            child: _CatalogSectionLabel(
-              title: l10n.miniAppsCatalogSection,
-              bottomPadding: 0,
-            ),
+            child: _CatalogSectionLabel(title: l10n.miniAppsCatalogSection),
           ),
         if (otherApps.isNotEmpty)
           _CatalogAppPages(
