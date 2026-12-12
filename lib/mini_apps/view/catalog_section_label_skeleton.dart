@@ -4,12 +4,10 @@ class _CatalogSectionLabelSkeleton extends StatelessWidget {
   const _CatalogSectionLabelSkeleton({
     required this.width,
     this.topMargin = AppSpacing.section,
-    this.bottomPadding = AppSpacing.md,
   });
 
   final double width;
   final double topMargin;
-  final double bottomPadding;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -17,7 +15,7 @@ class _CatalogSectionLabelSkeleton extends StatelessWidget {
       AppSpacing.screen,
       topMargin,
       AppSpacing.screen,
-      bottomPadding,
+      AppSpacing.md,
     ),
     child: Align(
       alignment: AlignmentDirectional.centerStart,
