@@ -22,6 +22,7 @@ class _LessonDetailsBody extends StatelessWidget {
     required this.onOpenMaterials,
     required this.onUploadMaterial,
     required this.onRemind,
+    this.customLessonActions,
     this.sourceChanges,
     this.sourceChangesError = false,
     this.onRetrySourceChanges,
@@ -47,6 +48,7 @@ class _LessonDetailsBody extends StatelessWidget {
   final VoidCallback onOpenMaterials;
   final VoidCallback onUploadMaterial;
   final VoidCallback onRemind;
+  final Widget? customLessonActions;
   final List<ScheduleChange>? sourceChanges;
   final bool sourceChangesError;
   final VoidCallback? onRetrySourceChanges;
@@ -120,6 +122,7 @@ class _LessonDetailsBody extends StatelessWidget {
                   ),
                 ),
               _SubjectHero(lesson: lesson, selectedDate: selectedDate),
+              ?customLessonActions,
               _TeacherCard(lesson: lesson, profile: teacherProfile),
               _LessonProgressCard(lesson: lesson, selectedDate: selectedDate),
               _LessonActionGrid(
