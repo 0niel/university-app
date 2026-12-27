@@ -22,6 +22,7 @@ import 'package:rtu_mirea_app/profile/widgets/widgets.dart'
 import 'package:rtu_mirea_app/schedule/bloc/schedule_bloc.dart';
 import 'package:rtu_mirea_app/schedule/cubit/cubit.dart';
 import 'package:rtu_mirea_app/schedule/models/models.dart';
+import 'package:rtu_mirea_app/schedule/view/custom_lesson_editor_page.dart';
 import 'package:rtu_mirea_app/schedule/view/schedule_details_page/material_badge.dart';
 import 'package:rtu_mirea_app/schedule/view/schedule_page/lesson_status.dart';
 import 'package:rtu_mirea_app/schedule/view/schedule_page/lesson_text.dart';
@@ -152,11 +153,89 @@ class _ScheduleDetailsPageState extends State<ScheduleDetailsPage>
     if (uploaded == true && mounted) await _loadDetails();
   }
 
+  CustomLesson? _findCustomLesson(
+    CustomScheduleState? state,
+    String scheduleId,
+  ) => state?.customSchedules
+      .firstWhereOrNull((schedule) => schedule.id == scheduleId)
+      ?.lessons
+      .firstWhereOrNull((lesson) => lesson.id == widget.lesson.uid);
+
+  Future<void> _editCustomLesson(String scheduleId, CustomLesson lesson) async {
+    final schedules = context.read<CustomScheduleCubit>();
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => CustomLessonEditorPage(
+          scheduleId: scheduleId,
+          lesson: lesson.toSchedulePart(widget.selectedDate),
+        ),
+      ),
+    );
+    if (mounted && _findCustomLesson(schedules.state, scheduleId) != lesson) {
+      await Navigator.of(context).maybePop();
+    }
+  }
+
+  Future<void> _deleteCustomLesson(String scheduleId) async {
+    final l10n = context.l10n;
+    final confirmed = await showAppConfirmDialog(
+      context,
+      title: l10n.deleteClass,
+      message: l10n.deleteClassConfirmation(widget.lesson.subject),
+      confirmLabel: l10n.delete,
+      cancelLabel: l10n.cancel,
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+    final result = context.read<CustomScheduleCubit>().removeLesson(
+      scheduleId,
+      widget.lesson,
+    );
+    if (result == .success) await Navigator.of(context).maybePop();
+  }
+
+  Widget? _buildCustomLessonActions(BuildContext context) {
+    final selected = context.watch<ScheduleBloc?>()?.state.selectedSchedule;
+    if (selected is! SelectedCustomSchedule || widget.sourceTeacher != null) {
+      return null;
+    }
+    final scheduleId = selected.id;
+    final lesson = context.select<CustomScheduleCubit?, CustomLesson?>(
+      (cubit) => _findCustomLesson(cubit?.state, scheduleId),
+    );
+    if (lesson == null) return null;
+
+    return AppListGroup(
+      margin: const EdgeInsets.fromLTRB(
+        AppSpacing.screen,
+        AppSpacing.sm,
+        AppSpacing.screen,
+        AppSpacing.zero,
+      ),
+      children: [
+        AppListRow(
+          title: context.l10n.editClass,
+          titleMaxLines: 2,
+          leading: const AppLineIconWidget(AppLineIcon.pencil),
+          onTap: () => unawaited(_editCustomLesson(scheduleId, lesson)),
+        ),
+        AppListRow(
+          title: context.l10n.deleteClass,
+          titleMaxLines: 2,
+          leading: const AppLineIconWidget(AppLineIcon.trash),
+          destructive: true,
+          onTap: () => unawaited(_deleteCustomLesson(scheduleId)),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.colors.canvas,
       body: _LessonDetailsBody(
+        customLessonActions: _buildCustomLessonActions(context),
         lesson: widget.lesson,
         selectedDate: widget.selectedDate,
         details: _details,
